@@ -23,34 +23,37 @@ namespace SuperstringSolutions.HSNet.STG
 
     public class Test
     {
-        public static FUN map = new FUN(map_code, 2);
-        public static CLOSURE map_code(CLOSURE[] args)
+        public static FUN map = new FUN(CLOSURE.EMPTY, 2, map_code);
+        public static CLOSURE map_code(CLOSURE[] freeVars, CLOSURE[] args)
         {
             var xs = args[1].ENTER as CON;
             switch (xs.__CONSTAG__)
             {
                 case 1: return List.Nil;
                 case 2:
-                    var h = new THUNK(args[0], new CLOSURE[] { xs.Vals[0] });
-                    var t = new THUNK(map, new CLOSURE[] { args[0], xs.Vals[1] });
+                    var h_fv = new CLOSURE[] { args[0], xs.Vals[0] };
+                    var h = new THUNK(h_fv, (fv) => STG.APPLY(fv[0], new CLOSURE[] { fv[1] }));
+                    var t_fv = new CLOSURE[] { args[0], xs.Vals[1] };
+                    var t = new THUNK(t_fv, (fv) => map.Call(new CLOSURE[] { fv[0], fv[1] }));
                     return List.Cons(h, t);
             }
             throw new Exception("Fallen out of case switch");
         }
 
-        public static FUN showIO = new FUN(showIO_code, 1);
-        public static CLOSURE showIO_code(CLOSURE[] args)
+        public static FUN showIO = new FUN(CLOSURE.EMPTY, 1, showIO_code);
+        public static CLOSURE showIO_code(CLOSURE[] freeVars, CLOSURE[] args)
         {
             Console.WriteLine(args[0].ENTER.ToString());
             return new CON(1, CLOSURE.EMPTY); // () unit
         }
 
-        public static FUN generate = new FUN(generate_code, 1);
-        public static CLOSURE generate_code(CLOSURE[] args)
+        public static FUN generate = new FUN(CLOSURE.EMPTY, 1, generate_code);
+        public static CLOSURE generate_code(CLOSURE[] freeVars, CLOSURE[] args)
         {
             var n = (args[0] as CONPRIM<int>).Val;
             if (n == 0) return List.Nil;
-            return List.Cons(new CONPRIM<int>(n), new THUNK(generate, new CLOSURE[] { new CONPRIM<int>(n - 1) }));
+            var thunk_fv = new CLOSURE[] { new CONPRIM<int>(n - 1) };
+            return List.Cons(new CONPRIM<int>(n), new THUNK(thunk_fv, (fv) => generate.Call(new CLOSURE[] { fv[0] })));
         }
 
         public static CLOSURE generateIO(int n)

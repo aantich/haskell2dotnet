@@ -20,25 +20,20 @@ namespace SuperstringSolutions.HSNet.STG
     // Heap objects - as per Push/Enter vs Eval/Apply paper
 
     // FUN - function closure
-    // Free variables are captured via C# closure semantics.
-    // The code delegate receives only call-time arguments.
+    // Free variables are passed explicitly to the code delegate (no C# closure capture needed).
+    // Delegate signature: (freeVars, args) -> result
     public class FUN : CLOSURE
     {
-        private Func<CLOSURE[], CLOSURE> code;
+        private CLOSURE[] freeVars;
+        private Func<CLOSURE[], CLOSURE[], CLOSURE> code;
         private int arity;
 
         public int Arity => arity;
+        public CLOSURE[] FreeVars => freeVars;
 
-        public FUN(CLOSURE[] freeVars, int arity, Func<CLOSURE[], CLOSURE> code)
+        public FUN(CLOSURE[] freeVars, int arity, Func<CLOSURE[], CLOSURE[], CLOSURE> code)
         {
-            // freeVars stored for GC purposes but code accesses them via C# closure capture
-            this.arity = arity;
-            this.code = code;
-        }
-
-        // Backward-compat constructor (no freeVars parameter)
-        public FUN(Func<CLOSURE[], CLOSURE> code, int arity)
-        {
+            this.freeVars = freeVars;
             this.arity = arity;
             this.code = code;
         }
@@ -53,7 +48,7 @@ namespace SuperstringSolutions.HSNet.STG
             else if (xs.Length == arity)
             {
                 // Exact application
-                return code(xs);
+                return code(freeVars, xs);
             }
             else
             {
@@ -62,7 +57,7 @@ namespace SuperstringSolutions.HSNet.STG
                 var extraArgs = new CLOSURE[xs.Length - arity];
                 Array.Copy(xs, 0, exactArgs, 0, arity);
                 Array.Copy(xs, arity, extraArgs, 0, xs.Length - arity);
-                CLOSURE result = code(exactArgs);
+                CLOSURE result = code(freeVars, exactArgs);
                 // Result must be a function — apply remaining args
                 CLOSURE r = result.ENTER;
                 if (r is FUN f)
@@ -151,44 +146,19 @@ namespace SuperstringSolutions.HSNet.STG
     }
 
     // THUNK: suspended computation, memoized on first evaluation.
-    // Free vars captured via C# closure semantics.
+    // Free variables are passed explicitly to the code delegate.
+    // Delegate signature: (freeVars) -> result
     public class THUNK : CLOSURE
     {
-        private Func<CLOSURE> code;
+        private CLOSURE[] freeVars;
+        private Func<CLOSURE[], CLOSURE> code;
         private CLOSURE val;
         private bool evaluating; // blackhole detection
 
-        // Primary constructor: code thunk (free vars captured by C# closure)
-        public THUNK(CLOSURE[] freeVars, Func<CLOSURE> code)
+        // Primary constructor: code thunk with explicit freeVars passing
+        public THUNK(CLOSURE[] freeVars, Func<CLOSURE[], CLOSURE> code)
         {
-            // freeVars stored for GC; code accesses them via C# closure capture
-            this.code = code;
-            val = null;
-            evaluating = false;
-        }
-
-        // Backward-compat constructor: function application thunk
-        public THUNK(CLOSURE f, CLOSURE[] args)
-        {
-            this.code = () =>
-            {
-                CLOSURE func = f.ENTER;
-                if (func is FUN fun)
-                    return fun.Call(args);
-                else if (func is PAP pap)
-                    return pap.Call(args);
-                else if (args.Length == 0)
-                    return func;
-                else
-                    throw new Exception("THUNK: cannot apply " + args.Length + " args to " + func.GetType().Name);
-            };
-            val = null;
-            evaluating = false;
-        }
-
-        // Simple code thunk (no freeVars parameter)
-        public THUNK(Func<CLOSURE> code)
-        {
+            this.freeVars = freeVars;
             this.code = code;
             val = null;
             evaluating = false;
@@ -205,7 +175,7 @@ namespace SuperstringSolutions.HSNet.STG
                     throw new Exception("<<loop>> — infinite evaluation detected (blackhole)");
 
                 evaluating = true;
-                val = code();
+                val = code(freeVars);
                 evaluating = false;
 
                 // Indirection shortcutting

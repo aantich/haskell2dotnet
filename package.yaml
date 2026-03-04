@@ -26,6 +26,7 @@ dependencies:
 - ghc-paths
 - ilist
 - bytestring
+- containers
 
 library:
   source-dirs: src

@@ -11,4 +11,10 @@
     <ProjectReference Include="..\rts\rts\rts\rts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.*" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.*" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="11.*" />
+  </ItemGroup>
+
 </Project>

@@ -29,10 +29,15 @@ import GHC.Driver.Config.CoreToStg.Prep (initCorePrepConfig, initCorePrepPgmConf
 import GHC.Driver.Config.CoreToStg (initCoreToStgOpts)
 import GHC.Driver.Config.Stg.Pipeline (initStgPipelineOpts)
 
+import GHC.Unit.Module.Graph (mgModSummaries)
+import GHC.Types.SourceFile (HscSource(..))
+
 import Control.Monad.Trans
+import Control.Monad (forM)
 
 import Compiler
 import CSharpGen
+import ILGen (stgToIL, generateILFile)
 
 import Control.Monad.State
 
@@ -47,39 +52,19 @@ banner msg = liftIO $ putStrLn (
   where
     n = (76 - length msg) `div` 2
 
-main :: IO ()
-main = runGhc (Just libdir) $ do
-    env <- getSession
-    dflags <- getSessionDynFlags
-    setSessionDynFlags $ dflags { backend = ncgBackend
-        , ghcLink = LinkInMemory
-    }
-    target <- guessTarget "Example.hs" Nothing Nothing
-    addTarget target
-    load LoadAllTargets
-    depanal [] True
-    modSum <- getModSummary $ mkModuleName "Example"
+-- | Compile a single module through GHC pipeline down to STG bindings
+compileModuleToSTG :: HscEnv -> DynFlags -> Logger -> ModSummary -> Ghc [CgStgTopBinding]
+compileModuleToSTG env' dflags' logger modSum = do
+    let modName = showGhc (ms_mod modSum)
+    liftIO $ putStrLn $ "  Compiling module: " ++ modName
 
-    pmod <- parseModule modSum      -- ModuleSummary
-    tmod <- typecheckModule pmod    -- TypecheckedSource
-    dmod <- desugarModule tmod      -- DesugaredModule
-    let coreMod = coreModule dmod      -- CoreModule
+    pmod <- parseModule modSum
+    tmod <- typecheckModule pmod
+    dmod <- desugarModule tmod
+    let coreMod = coreModule dmod
     let mod   = ms_mod modSum
     let loc   = ms_location modSum
-    let core  = mg_binds coreMod
     let tcs   = filter isDataTyCon (mg_tcs coreMod)
-
-    -- setting stg optimization flags
-    let dflags1 = foldl (\acc flag -> gopt_set acc flag) dflags [Opt_StgCSE,
-            Opt_DoEtaReduction,
-            Opt_CallArity,
-            Opt_StgStats
-            ]
-    let dflags' = dflags1
-    -- Update session with new flags and get fresh env
-    setSessionDynFlags dflags'
-    env' <- getSession
-    let logger = hsc_logger env'
 
     -- run core2core passes
     guts' <- liftIO $ core2core env' coreMod
@@ -96,25 +81,58 @@ main = runGhc (Just libdir) $ do
 
     -- stg2stg optimization passes
     let stgPipelineOpts = initStgPipelineOpts dflags' False
-    (stg_binds2, _) <- liftIO $ stg2stg logger [] stgPipelineOpts mod stg
+    (stg_binds, _) <- liftIO $ stg2stg logger [] stgPipelineOpts mod stg
 
-    liftIO $ banner "STG"
-    liftIO $ putStrLn $ showSDocUnsafe $ pprStgTopBindings (StgPprOpts{stgSccEnabled=False}) stg
+    return stg_binds
 
-    liftIO $ banner "Class Instances"
-    liftIO $ putStrLn $ showGhc ( mg_inst_env guts' )
+main :: IO ()
+main = runGhc (Just libdir) $ do
+    env <- getSession
+    dflags <- getSessionDynFlags
+    setSessionDynFlags $ dflags { backend = ncgBackend
+        , ghcLink = LinkInMemory
+    }
+    target <- guessTarget "Example.hs" Nothing Nothing
+    addTarget target
+    load LoadAllTargets
 
-    liftIO $ banner "Typed Toplevel Definitions"
-    liftIO $ mapM_ (putStrLn . showGhc) (mg_tcs guts')
+    -- setting stg optimization flags
+    let dflags1 = foldl (\acc flag -> gopt_set acc flag) dflags [Opt_StgCSE,
+            Opt_DoEtaReduction,
+            Opt_CallArity,
+            Opt_StgStats
+            ]
+    let dflags' = dflags1
+    setSessionDynFlags dflags'
+    env' <- getSession
+    let logger = hsc_logger env'
+
+    -- Get module graph and filter to home-package .hs modules
+    modGraph <- getModuleGraph
+    let allSummaries = mgModSummaries modGraph
+    let homeSummaries = filter (\ms -> ms_hsc_src ms == HsSrcFile) allSummaries
+
+    liftIO $ banner "Multi-Module Compilation"
+    liftIO $ putStrLn $ "Found " ++ show (length homeSummaries) ++ " home module(s)"
+
+    -- Compile each module to STG and concatenate all bindings
+    allStgBinds <- fmap concat $ forM homeSummaries $ \modSum ->
+        compileModuleToSTG env' dflags' logger modSum
 
     liftIO $ banner "OUR STG COMPILATION"
-    let csLines = stgToText stg_binds2
+    let csLines = stgToText allStgBinds
     liftIO $ mapM_ putStrLn csLines
 
     -- Write generated C# to file for end-to-end testing
     let csFile = generateCSharpFile csLines
     liftIO $ writeFile "output/Generated.cs" csFile
     liftIO $ putStrLn "\n=== Written to output/Generated.cs ==="
+
+    -- IL backend: generate .il file alongside .cs
+    let ilProgram = stgToIL allStgBinds
+    let ilText = generateILFile ilProgram
+    liftIO $ writeFile "output/Generated.il" ilText
+    liftIO $ putStrLn "=== Written to output/Generated.il ==="
 
 
 -- | Wrap generated C# lines in a proper C# class with using/namespace

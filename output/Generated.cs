@@ -6,126 +6,300 @@ namespace HsGenerated
 {
     public static class Module
     {
-        public static CLOSURE DLRcmyEq_sAl = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
-    var ds_sAm = __args[0];
-    var ds_sAn = __args[1];
-/* [CASESIMPLE][Alg Int] *//* I#["x_sAp"] */ 
-    var wild_sAo = STG.EVAL(ds_sAm);
-    var x_sAp = wild_sAo;
-    /* [CASESIMPLE][Alg Int] *//* I#["y_sAr"] */ 
-    var wild_sAq = STG.EVAL(ds_sAn);
-    var y_sAr = wild_sAq;
-    /* [CASEDEFAULT][Prim IntRep] */
-    var sat_sAs = PRIMOPS.EqEqHash(x_sAp, y_sAr);
-    return PRIMOPS.tagToEnumHash(sat_sAs);
+        public static CLOSURE dotnetSet_szN = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var ds_szO = __args[0];
+    var ds_szP = __args[1];
+    var ds_szQ = __args[2];
+    var void_0E = __args[3];
+    return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
 });
 
-        public static CLOSURE DLRfMyEqInt = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
+        public static CLOSURE dotnetSet = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
     var eta_B0 = __args[0];
     var eta_B1 = __args[1];
-    return STG.APPLY(DLRcmyEq_sAl, new CLOSURE[] {eta_B0, eta_B1});
+    var eta_B2 = __args[2];
+    var void_0E = __args[3];
+    return DOTNET.SetProp(eta_B0, eta_B1, eta_B2, STATE_TOKEN.Instance /* void# */);
 });
 
-        public static CLOSURE add = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
-    var ds_sAv = __args[0];
-    var ds_sAw = __args[1];
-/* [CASESIMPLE][Alg Int] *//* I#["x_sAy"] */ 
-    var wild_sAx = STG.EVAL(ds_sAv);
-    var x_sAy = wild_sAx;
-    /* [CASESIMPLE][Alg Int] *//* I#["y_sAA"] */ 
-    var wild_sAz = STG.EVAL(ds_sAw);
-    var y_sAA = wild_sAz;
+        public static CLOSURE dotnetSetStr_szT = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var ds_szU = __args[0];
+    var ds_szV = __args[1];
+    var ds_szW = __args[2];
+    var void_0E = __args[3];
+    return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
+});
+
+        public static CLOSURE dotnetSetStr = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    var eta_B2 = __args[2];
+    var void_0E = __args[3];
+    return DOTNET.SetPropStr(eta_B0, eta_B1, eta_B2, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetToString_sAa = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var ds_sAb = __args[0];
+    var void_0E = __args[1];
+    return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* [] */});
+});
+
+        public static CLOSURE dotnetToString = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var void_0E = __args[1];
+    return DOTNET.ToString(eta_B0, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetOn_sAe = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var ds_sAf = __args[0];
+    var ds_sAg = __args[1];
+    var ds_sAh = __args[2];
+    var void_0E = __args[3];
+    return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
+});
+
+        public static CLOSURE dotnetOn = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    var eta_B2 = __args[2];
+    var void_0E = __args[3];
+    return DOTNET.Subscribe(eta_B0, eta_B1, eta_B2, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetSetInt_sAk = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var ds_sAl = __args[0];
+    var ds_sAm = __args[1];
+    var ds_sAn = __args[2];
+    var void_0E = __args[3];
+    return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
+});
+
+        public static CLOSURE dotnetSetInt = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    var eta_B2 = __args[2];
+    var void_0E = __args[3];
+    return DOTNET.SetPropInt(eta_B0, eta_B1, eta_B2, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetAddChild_sAq = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var ds_sAr = __args[0];
+    var ds_sAs = __args[1];
+    var void_0E = __args[2];
+    return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
+});
+
+        public static CLOSURE dotnetAddChild = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    var void_0E = __args[2];
+    return DOTNET.AddChild(eta_B0, eta_B1, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetRunAvalonia_sAv = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var ds_sAw = __args[0];
+    var void_0E = __args[1];
+    return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
+});
+
+        public static CLOSURE dotnetRunAvalonia = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var void_0E = __args[1];
+    return DOTNET.RunAvalonia(eta_B0, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetRunApp_sAz = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var ds_sAA = __args[0];
+    var ds_sAB = __args[1];
+    var void_0E = __args[2];
+    return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
+});
+
+        public static CLOSURE dotnetRunApp = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    var void_0E = __args[2];
+    return DOTNET.RunApp(eta_B0, eta_B1, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE Ref = new CON(1, CLOSURE.EMPTY); /* Ref */
+
+        public static CLOSURE dotnetCallStr_sA4 = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var ds_sA5 = __args[0];
+    var ds_sA6 = __args[1];
+    var ds_sA7 = __args[2];
+    var void_0E = __args[3];
+    return new UNBOXED_TUPLE(new CLOSURE[] {Ref});
+});
+
+        public static CLOSURE dotnetCallStr = new FUN(CLOSURE.EMPTY, 4, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    var eta_B2 = __args[2];
+    var void_0E = __args[3];
+    return DOTNET.CallStr(eta_B0, eta_B1, eta_B2, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetCall_szZ = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var ds_sA0 = __args[0];
+    var ds_sA1 = __args[1];
+    var void_0E = __args[2];
+    return new UNBOXED_TUPLE(new CLOSURE[] {Ref});
+});
+
+        public static CLOSURE dotnetCall = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    var void_0E = __args[2];
+    return DOTNET.Call(eta_B0, eta_B1, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetGet_szI = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var ds_szJ = __args[0];
+    var ds_szK = __args[1];
+    var void_0E = __args[2];
+    return new UNBOXED_TUPLE(new CLOSURE[] {Ref});
+});
+
+        public static CLOSURE dotnetGet = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    var void_0E = __args[2];
+    return DOTNET.GetProp(eta_B0, eta_B1, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE dotnetNew_szE = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var ds_szF = __args[0];
+    var void_0E = __args[1];
+    return new UNBOXED_TUPLE(new CLOSURE[] {Ref});
+});
+
+        public static CLOSURE dotnetNew = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var void_0E = __args[1];
+    return DOTNET.New(eta_B0, STATE_TOKEN.Instance /* void# */);
+});
+
+        public static CLOSURE DLRcmyEq_sLX = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var ds_sLY = __args[0];
+    var ds_sLZ = __args[1];
+/* [CASESIMPLE][Alg Int] *//* I#["x_sM1"] */ 
+    var wild_sM0 = STG.EVAL(ds_sLY);
+    var x_sM1 = wild_sM0;
+    /* [CASESIMPLE][Alg Int] *//* I#["y_sM3"] */ 
+    var wild_sM2 = STG.EVAL(ds_sLZ);
+    var y_sM3 = wild_sM2;
     /* [CASEDEFAULT][Prim IntRep] */
-    var sat_sAB = PRIMOPS.PlusHash(x_sAy, y_sAA);
-    return sat_sAB /* IHash */;
+    var sat_sM4 = PRIMOPS.EqEqHash(x_sM1, y_sM3);
+    return PRIMOPS.tagToEnumHash(sat_sM4);
 });
 
-        public static CLOSURE lengthL = new FUN(CLOSURE.EMPTY, 1, (__args)=> {
-    var ds_sAD = __args[0];
+        public static CLOSURE DLRfMyEqInt = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var eta_B0 = __args[0];
+    var eta_B1 = __args[1];
+    return STG.APPLY(DLRcmyEq_sLX, new CLOSURE[] {eta_B0, eta_B1});
+});
+
+        public static CLOSURE add = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var ds_sM7 = __args[0];
+    var ds_sM8 = __args[1];
+/* [CASESIMPLE][Alg Int] *//* I#["x_sMa"] */ 
+    var wild_sM9 = STG.EVAL(ds_sM7);
+    var x_sMa = wild_sM9;
+    /* [CASESIMPLE][Alg Int] *//* I#["y_sMc"] */ 
+    var wild_sMb = STG.EVAL(ds_sM8);
+    var y_sMc = wild_sMb;
+    /* [CASEDEFAULT][Prim IntRep] */
+    var sat_sMd = PRIMOPS.PlusHash(x_sMa, y_sMc);
+    return sat_sMd /* IHash */;
+});
+
+        public static CLOSURE lengthL = new FUN(CLOSURE.EMPTY, 1, (__freeVars, __args)=> {
+    var ds_sMf = __args[0];
 /* [CASE][Alg List] */
-    var wild_sAE = STG.EVAL(ds_sAD);
-    switch (((CON)wild_sAE).__CONSTAG__) {
+    var wild_sMg = STG.EVAL(ds_sMf);
+    switch (((CON)wild_sMg).__CONSTAG__) {
         case /* Nil[] */ 1:
             return new CONPRIM<int>(0) /* IHash */;
-        case /* Cons["ds_sAF","xs_sAG"] */ 2:
-            var ds_sAF = ((CON)wild_sAE).Vals[0];
-            var xs_sAG = ((CON)wild_sAE).Vals[1];
-            /* [CASESIMPLE][Alg Int] *//* I#["y_sAI"] */ 
-            var wild_sAH = STG.EVAL(STG.APPLY(lengthL, new CLOSURE[] {xs_sAG}));
-            var y_sAI = wild_sAH;
+        case /* Cons["ds_sMh","xs_sMi"] */ 2:
+            var ds_sMh = ((CON)wild_sMg).Vals[0];
+            var xs_sMi = ((CON)wild_sMg).Vals[1];
+            /* [CASESIMPLE][Alg Int] *//* I#["y_sMk"] */ 
+            var wild_sMj = STG.EVAL(STG.APPLY(lengthL, new CLOSURE[] {xs_sMi}));
+            var y_sMk = wild_sMj;
             /* [CASEDEFAULT][Prim IntRep] */
-            var sat_sAJ = PRIMOPS.PlusHash(new CONPRIM<int>(1), y_sAI);
-            return sat_sAJ /* IHash */;
+            var sat_sMl = PRIMOPS.PlusHash(new CONPRIM<int>(1), y_sMk);
+            return sat_sMl /* IHash */;
         default:
             throw new Exception("Non-exhaustive case");
     }
 });
 
-        public static CLOSURE letTest = new FUN(CLOSURE.EMPTY, 1, (__args)=> {
-    var n_sAL = __args[0];
-/* [CASESIMPLE][Alg Int] *//* I#["x_sAN"] */ 
-    var wild_sAM = STG.EVAL(n_sAL);
-    var x_sAN = wild_sAM;
+        public static CLOSURE letTest = new FUN(CLOSURE.EMPTY, 1, (__freeVars, __args)=> {
+    var n_sMn = __args[0];
+/* [CASESIMPLE][Alg Int] *//* I#["x_sMp"] */ 
+    var wild_sMo = STG.EVAL(n_sMn);
+    var x_sMp = wild_sMo;
     /* [CASEDEFAULT][Prim IntRep] */
-    var sat_sAP = PRIMOPS.PlusHash(x_sAN, x_sAN);
+    var sat_sMr = PRIMOPS.PlusHash(x_sMp, x_sMp);
     /* [CASEDEFAULT][Prim IntRep] */
-    var sat_sAO = PRIMOPS.PlusHash(x_sAN, new CONPRIM<int>(2));
+    var sat_sMq = PRIMOPS.PlusHash(x_sMp, new CONPRIM<int>(2));
     /* [CASEDEFAULT][Prim IntRep] */
-    var sat_sAQ = PRIMOPS.PlusHash(sat_sAO, sat_sAP);
-    return sat_sAQ /* IHash */;
+    var sat_sMs = PRIMOPS.PlusHash(sat_sMq, sat_sMr);
+    return sat_sMs /* IHash */;
 });
 
-        public static CLOSURE mapL = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
-    var ds_sAS = __args[0];
-    var ds_sAT = __args[1];
+        public static CLOSURE mapL = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var ds_sMu = __args[0];
+    var ds_sMv = __args[1];
 /* [CASE][Alg List] */
-    var wild_sAU = STG.EVAL(ds_sAT);
-    switch (((CON)wild_sAU).__CONSTAG__) {
+    var wild_sMw = STG.EVAL(ds_sMv);
+    switch (((CON)wild_sMw).__CONSTAG__) {
         case /* Nil[] */ 1:
             return new CON(1, CLOSURE.EMPTY) /* Nil */;
-        case /* Cons["x_sAV","xs_sAW"] */ 2:
-            var x_sAV = ((CON)wild_sAU).Vals[0];
-            var xs_sAW = ((CON)wild_sAU).Vals[1];
+        case /* Cons["x_sMx","xs_sMy"] */ 2:
+            var x_sMx = ((CON)wild_sMw).Vals[0];
+            var xs_sMy = ((CON)wild_sMw).Vals[1];
             
-            var __fv0 = new CLOSURE[] {ds_sAS, xs_sAW};
-            var sat_sAY = new THUNK(__fv0, ()=> {
-                return STG.APPLY(mapL, new CLOSURE[] {__fv0[0], __fv0[1]});
+            var __fv0 = new CLOSURE[] {ds_sMu, xs_sMy};
+            var sat_sMA = new THUNK(__fv0, (__freeVars)=> {
+                return STG.APPLY(mapL, new CLOSURE[] {__freeVars[0], __freeVars[1]});
             });
             
-            var __fv1 = new CLOSURE[] {x_sAV, ds_sAS};
-            var sat_sAX = new THUNK(__fv1, ()=> {
-                return STG.APPLY(__fv1[1], new CLOSURE[] {__fv1[0]});
+            var __fv1 = new CLOSURE[] {x_sMx, ds_sMu};
+            var sat_sMz = new THUNK(__fv1, (__freeVars)=> {
+                return STG.APPLY(__freeVars[1], new CLOSURE[] {__freeVars[0]});
             });
-            return new CON(2, new CLOSURE[] {sat_sAX, sat_sAY}) /* Cons */;
+            return new CON(2, new CLOSURE[] {sat_sMz, sat_sMA}) /* Cons */;
         default:
             throw new Exception("Non-exhaustive case");
     }
 });
 
-        public static CLOSURE testList_sAZ = new CONPRIM<int>(1); /* IHash */
+        public static CLOSURE testList_sMB = new CONPRIM<int>(1); /* IHash */
 
-        public static CLOSURE testList_sB0 = new CONPRIM<int>(2); /* IHash */
+        public static CLOSURE testList_sMC = new CONPRIM<int>(2); /* IHash */
 
-        public static CLOSURE testList_sB1 = new CONPRIM<int>(3); /* IHash */
+        public static CLOSURE testList_sMD = new CONPRIM<int>(3); /* IHash */
 
-        public static CLOSURE @double = new FUN(CLOSURE.EMPTY, 1, (__args)=> {
-    var ds_sB6 = __args[0];
-/* [CASESIMPLE][Alg Int] *//* I#["x_sB8"] */ 
-    var wild_sB7 = STG.EVAL(ds_sB6);
-    var x_sB8 = wild_sB7;
+        public static CLOSURE @double = new FUN(CLOSURE.EMPTY, 1, (__freeVars, __args)=> {
+    var ds_sMI = __args[0];
+/* [CASESIMPLE][Alg Int] *//* I#["x_sMK"] */ 
+    var wild_sMJ = STG.EVAL(ds_sMI);
+    var x_sMK = wild_sMJ;
     /* [CASEDEFAULT][Prim IntRep] */
-    var sat_sB9 = PRIMOPS.PlusHash(x_sB8, x_sB8);
-    return sat_sB9 /* IHash */;
+    var sat_sML = PRIMOPS.PlusHash(x_sMK, x_sMK);
+    return sat_sML /* IHash */;
 });
 
-        public static CLOSURE isZero = new FUN(CLOSURE.EMPTY, 1, (__args)=> {
-    var ds_sBb = __args[0];
-/* [CASESIMPLE][Alg Int] *//* I#["x_sBd"] */ 
-    var wild_sBc = STG.EVAL(ds_sBb);
-    var x_sBd = wild_sBc;
+        public static CLOSURE isZero = new FUN(CLOSURE.EMPTY, 1, (__freeVars, __args)=> {
+    var ds_sMN = __args[0];
+/* [CASESIMPLE][Alg Int] *//* I#["x_sMP"] */ 
+    var wild_sMO = STG.EVAL(ds_sMN);
+    var x_sMP = wild_sMO;
     /* [CASE][Prim IntRep] */
-    var wild_sBe = STG.EVAL(x_sBd);
-    switch (((CONPRIM<int>)wild_sBe).Val) {
+    var wild_sMQ = STG.EVAL(x_sMP);
+    switch (((CONPRIM<int>)wild_sMQ).Val) {
         case 0:
             return new CON(2, CLOSURE.EMPTY) /* True */;
         default:
@@ -133,155 +307,248 @@ namespace HsGenerated
     }
 });
 
-        public static CLOSURE testEq = new FUN(CLOSURE.EMPTY, 3, (__args)=> {
-    var DLRdMyEq_sBg = __args[0];
-    var x_sBh = __args[1];
-    var y_sBi = __args[2];
-    return STG.APPLY(DLRdMyEq_sBg, new CLOSURE[] {x_sBh, y_sBi});
+        public static CLOSURE testEq = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var DLRdMyEq_sMS = __args[0];
+    var x_sMT = __args[1];
+    var y_sMU = __args[2];
+    return STG.APPLY(DLRdMyEq_sMS, new CLOSURE[] {x_sMT, y_sMU});
 });
 
-        public static CLOSURE putStrLn_sBj = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
-    var s_sBk = __args[0];
+        public static CLOSURE putStrLn_sMV = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var s_sMW = __args[0];
     var void_0E = __args[1];
     return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
 });
 
-        public static CLOSURE putStrLn = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
+        public static CLOSURE putStrLn = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
     var eta_B0 = __args[0];
     var void_0E = __args[1];
     return PRIMOPS.putStrLnHash_IO(eta_B0, STATE_TOKEN.Instance /* void# */);
 });
 
-        public static CLOSURE putStr_sBn = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
-    var s_sBo = __args[0];
+        public static CLOSURE putStr_sMZ = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var s_sN0 = __args[0];
     var void_0E = __args[1];
     return new UNBOXED_TUPLE(new CLOSURE[] {new CON(1, CLOSURE.EMPTY) /* () */});
 });
 
-        public static CLOSURE putStr = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
+        public static CLOSURE putStr = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
     var eta_B0 = __args[0];
     var void_0E = __args[1];
     return PRIMOPS.putStrHash_IO(eta_B0, STATE_TOKEN.Instance /* void# */);
 });
 
-        public static CLOSURE appendString = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
-    var xs_sBs = __args[0];
-    var ys_sBt = __args[1];
-    return ys_sBt;
+        public static CLOSURE appendString = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var xs_sN4 = __args[0];
+    var ys_sN5 = __args[1];
+    return ys_sN5;
 });
 
-        public static CLOSURE bindIO_sBu = new FUN(CLOSURE.EMPTY, 3, (__args)=> {
-    var ds_sBv = __args[0];
-    var k_sBw = __args[1];
+        public static CLOSURE bindIO_sN6 = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var ds_sN7 = __args[0];
+    var k_sN8 = __args[1];
     var void_0E = __args[2];
-/* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sBA"] */ 
-    var ds_sBy = STG.EVAL(STG.APPLY(ds_sBv, new CLOSURE[] {STATE_TOKEN.Instance /* void# */}));
-    var ipv_sBA = ((UNBOXED_TUPLE)ds_sBy).Fields[0];
-    return STG.APPLY(k_sBw, new CLOSURE[] {ipv_sBA, STATE_TOKEN.Instance /* void# */});
+/* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNc"] */ 
+    var ds_sNa = STG.EVAL(STG.APPLY(ds_sN7, new CLOSURE[] {STATE_TOKEN.Instance /* void# */}));
+    var ipv_sNc = ((UNBOXED_TUPLE)ds_sNa).Fields[0];
+    return STG.APPLY(k_sN8, new CLOSURE[] {ipv_sNc, STATE_TOKEN.Instance /* void# */});
 });
 
-        public static CLOSURE bindIO = new FUN(CLOSURE.EMPTY, 3, (__args)=> {
+        public static CLOSURE bindIO = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
     var eta_B0 = __args[0];
     var eta_B1 = __args[1];
     var void_0E = __args[2];
-    return STG.APPLY(bindIO_sBu, new CLOSURE[] {eta_B0, eta_B1, STATE_TOKEN.Instance /* void# */});
+    return STG.APPLY(bindIO_sN6, new CLOSURE[] {eta_B0, eta_B1, STATE_TOKEN.Instance /* void# */});
 });
 
-        public static CLOSURE returnIO_sBC = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
-    var a_sBD = __args[0];
+        public static CLOSURE returnIO_sNe = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var a_sNf = __args[0];
     var void_0E = __args[1];
-    return new UNBOXED_TUPLE(new CLOSURE[] {a_sBD});
+    return new UNBOXED_TUPLE(new CLOSURE[] {a_sNf});
 });
 
-        public static CLOSURE returnIO = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
+        public static CLOSURE returnIO = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
     var eta_B0 = __args[0];
     var void_0E = __args[1];
-    return STG.APPLY(returnIO_sBC, new CLOSURE[] {eta_B0, STATE_TOKEN.Instance /* void# */});
+    return STG.APPLY(returnIO_sNe, new CLOSURE[] {eta_B0, STATE_TOKEN.Instance /* void# */});
 });
 
-        public static CLOSURE thenIO_sBG = new FUN(CLOSURE.EMPTY, 3, (__args)=> {
-    var ds_sBH = __args[0];
-    var k_sBI = __args[1];
+        public static CLOSURE thenIO_sNi = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
+    var ds_sNj = __args[0];
+    var k_sNk = __args[1];
     var void_0E = __args[2];
-/* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sBM"] */ 
-    var ds_sBK = STG.EVAL(STG.APPLY(ds_sBH, new CLOSURE[] {STATE_TOKEN.Instance /* void# */}));
-    var ipv_sBM = ((UNBOXED_TUPLE)ds_sBK).Fields[0];
-    return STG.APPLY(k_sBI, new CLOSURE[] {STATE_TOKEN.Instance /* void# */});
+/* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNo"] */ 
+    var ds_sNm = STG.EVAL(STG.APPLY(ds_sNj, new CLOSURE[] {STATE_TOKEN.Instance /* void# */}));
+    var ipv_sNo = ((UNBOXED_TUPLE)ds_sNm).Fields[0];
+    return STG.APPLY(k_sNk, new CLOSURE[] {STATE_TOKEN.Instance /* void# */});
 });
 
-        public static CLOSURE thenIO = new FUN(CLOSURE.EMPTY, 3, (__args)=> {
+        public static CLOSURE thenIO = new FUN(CLOSURE.EMPTY, 3, (__freeVars, __args)=> {
     var eta_B0 = __args[0];
     var eta_B1 = __args[1];
     var void_0E = __args[2];
-    return STG.APPLY(thenIO_sBG, new CLOSURE[] {eta_B0, eta_B1, STATE_TOKEN.Instance /* void# */});
+    return STG.APPLY(thenIO_sNi, new CLOSURE[] {eta_B0, eta_B1, STATE_TOKEN.Instance /* void# */});
 });
 
-        public static CLOSURE main_sBO = new FUN(CLOSURE.EMPTY, 1, (__args)=> {
+        public static CLOSURE main_sNq = new FUN(CLOSURE.EMPTY, 1, (__freeVars, __args)=> {
     var void_0E = __args[0];
 
-    var sat_sBQ = new THUNK(CLOSURE.EMPTY, ()=> {
-        return PRIMOPS.unpackCStringHash("Hello World!");
+    var sat_sNs = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+        return PRIMOPS.unpackCStringHash("Starting Avalonia app...");
     });
-    /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sBT"] */ 
-    var ds_sBR = STG.EVAL(PRIMOPS.putStrLnHash_IO(sat_sBQ, STATE_TOKEN.Instance /* void# */));
-    var ipv_sBT = ((UNBOXED_TUPLE)ds_sBR).Fields[0];
+    /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNv"] */ 
+    var ds_sNt = STG.EVAL(PRIMOPS.putStrLnHash_IO(sat_sNs, STATE_TOKEN.Instance /* void# */));
+    var ipv_sNv = ((UNBOXED_TUPLE)ds_sNt).Fields[0];
     
-    var sat_sBW = new THUNK(CLOSURE.EMPTY, ()=> {
+    var sat_sOv = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+        var app_sNw = __args[0];
+        var void_0E = __args[1];
 
-        var sat_sBV = new THUNK(CLOSURE.EMPTY, ()=> {
-            return PRIMOPS.unpackCStringHash("42");
+        var sat_sNy = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Avalonia.Controls.Window");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNB"] */ 
+        var ds_sNz = STG.EVAL(DOTNET.New(sat_sNy, STATE_TOKEN.Instance /* void# */));
+        var ipv_sNB = ((UNBOXED_TUPLE)ds_sNz).Fields[0];
+        
+        var sat_sND = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Haskell Avalonia App");
         });
         
-        var sat_sBU = new THUNK(CLOSURE.EMPTY, ()=> {
-            return PRIMOPS.unpackCStringHash("The answer is: ");
+        var sat_sNC = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Title");
         });
-        return PRIMOPS.appendStringHash(sat_sBU, sat_sBV);
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNG"] */ 
+        var ds_sNE = STG.EVAL(DOTNET.SetPropStr(ipv_sNB, sat_sNC, sat_sND, STATE_TOKEN.Instance /* void# */));
+        var ipv_sNG = ((UNBOXED_TUPLE)ds_sNE).Fields[0];
+        
+        var sat_sNI = new CONPRIM<int>(500); /* IHash */
+        
+        var sat_sNH = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Width");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNL"] */ 
+        var ds_sNJ = STG.EVAL(DOTNET.SetPropInt(ipv_sNB, sat_sNH, sat_sNI, STATE_TOKEN.Instance /* void# */));
+        var ipv_sNL = ((UNBOXED_TUPLE)ds_sNJ).Fields[0];
+        
+        var sat_sNN = new CONPRIM<int>(350); /* IHash */
+        
+        var sat_sNM = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Height");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNQ"] */ 
+        var ds_sNO = STG.EVAL(DOTNET.SetPropInt(ipv_sNB, sat_sNM, sat_sNN, STATE_TOKEN.Instance /* void# */));
+        var ipv_sNQ = ((UNBOXED_TUPLE)ds_sNO).Fields[0];
+        
+        var sat_sNR = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Avalonia.Controls.StackPanel");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNU"] */ 
+        var ds_sNS = STG.EVAL(DOTNET.New(sat_sNR, STATE_TOKEN.Instance /* void# */));
+        var ipv_sNU = ((UNBOXED_TUPLE)ds_sNS).Fields[0];
+        
+        var sat_sNV = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Avalonia.Controls.TextBlock");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sNY"] */ 
+        var ds_sNW = STG.EVAL(DOTNET.New(sat_sNV, STATE_TOKEN.Instance /* void# */));
+        var ipv_sNY = ((UNBOXED_TUPLE)ds_sNW).Fields[0];
+        
+        var sat_sO0 = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Hello from Haskell!");
+        });
+        
+        var sat_sNZ = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Text");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sO3"] */ 
+        var ds_sO1 = STG.EVAL(DOTNET.SetPropStr(ipv_sNY, sat_sNZ, sat_sO0, STATE_TOKEN.Instance /* void# */));
+        var ipv_sO3 = ((UNBOXED_TUPLE)ds_sO1).Fields[0];
+        
+        var sat_sO4 = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Avalonia.Controls.Button");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sO7"] */ 
+        var ds_sO5 = STG.EVAL(DOTNET.New(sat_sO4, STATE_TOKEN.Instance /* void# */));
+        var ipv_sO7 = ((UNBOXED_TUPLE)ds_sO5).Fields[0];
+        
+        var sat_sO9 = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Click Me!");
+        });
+        
+        var sat_sO8 = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Content");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sOc"] */ 
+        var ds_sOa = STG.EVAL(DOTNET.SetPropStr(ipv_sO7, sat_sO8, sat_sO9, STATE_TOKEN.Instance /* void# */));
+        var ipv_sOc = ((UNBOXED_TUPLE)ds_sOa).Fields[0];
+        
+        var __fv2 = new CLOSURE[] {ipv_sO7};
+        var sat_sOh = new FUN(__fv2, 1, (__freeVars, __args)=> {
+            var ds_sOe = __args[0];
+
+            var sat_sOg = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+                return PRIMOPS.unpackCStringHash("Clicked from Haskell!");
+            });
+            
+            var sat_sOf = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+                return PRIMOPS.unpackCStringHash("Content");
+            });
+            return STG.APPLY(dotnetSetStr, new CLOSURE[] {ipv_sO7, sat_sOf, sat_sOg});
+        });
+        
+        var sat_sOd = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Click");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sOk"] */ 
+        var ds_sOi = STG.EVAL(DOTNET.Subscribe(ipv_sO7, sat_sOd, sat_sOh, STATE_TOKEN.Instance /* void# */));
+        var ipv_sOk = ((UNBOXED_TUPLE)ds_sOi).Fields[0];
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sOn"] */ 
+        var ds_sOl = STG.EVAL(DOTNET.AddChild(ipv_sNU, ipv_sNY, STATE_TOKEN.Instance /* void# */));
+        var ipv_sOn = ((UNBOXED_TUPLE)ds_sOl).Fields[0];
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sOq"] */ 
+        var ds_sOo = STG.EVAL(DOTNET.AddChild(ipv_sNU, ipv_sO7, STATE_TOKEN.Instance /* void# */));
+        var ipv_sOq = ((UNBOXED_TUPLE)ds_sOo).Fields[0];
+        
+        var sat_sOr = new THUNK(CLOSURE.EMPTY, (__freeVars)=> {
+            return PRIMOPS.unpackCStringHash("Content");
+        });
+        /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sOu"] */ 
+        var ds_sOs = STG.EVAL(DOTNET.SetProp(ipv_sNB, sat_sOr, ipv_sNU, STATE_TOKEN.Instance /* void# */));
+        var ipv_sOu = ((UNBOXED_TUPLE)ds_sOs).Fields[0];
+        return DOTNET.RunApp(app_sNw, ipv_sNB, STATE_TOKEN.Instance /* void# */);
     });
-    /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sBZ"] */ 
-    var ds_sBX = STG.EVAL(PRIMOPS.putStrLnHash_IO(sat_sBW, STATE_TOKEN.Instance /* void# */));
-    var ipv_sBZ = ((UNBOXED_TUPLE)ds_sBX).Fields[0];
-    
-    var sat_sC0 = new THUNK(CLOSURE.EMPTY, ()=> {
-        return PRIMOPS.unpackCStringHash("Bind");
-    });
-    /* [CASESIMPLE][MultiAlt 1] *//* Solo#["ipv_sC3"] */ 
-    var ds_sC1 = STG.EVAL(PRIMOPS.putStrHash_IO(sat_sC0, STATE_TOKEN.Instance /* void# */));
-    var ipv_sC3 = ((UNBOXED_TUPLE)ds_sC1).Fields[0];
-    
-    var sat_sC4 = new THUNK(CLOSURE.EMPTY, ()=> {
-        return PRIMOPS.unpackCStringHash("IO works!");
-    });
-    return PRIMOPS.putStrLnHash_IO(sat_sC4, STATE_TOKEN.Instance /* void# */);
+    return DOTNET.RunAvalonia(sat_sOv, STATE_TOKEN.Instance /* void# */);
 });
 
-        public static CLOSURE main = new FUN(CLOSURE.EMPTY, 1, (__args)=> {
+        public static CLOSURE main = new FUN(CLOSURE.EMPTY, 1, (__freeVars, __args)=> {
     var void_0E = __args[0];
-    return STG.APPLY(main_sBO, new CLOSURE[] {STATE_TOKEN.Instance /* void# */});
+    return STG.APPLY(main_sNq, new CLOSURE[] {STATE_TOKEN.Instance /* void# */});
 });
 
-        public static CLOSURE testEqInts = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
-    var x_sCD = __args[0];
-    var y_sCE = __args[1];
-/* [CASESIMPLE][Alg Int] *//* I#["x_sCG"] */ 
-    var wild_sCF = STG.EVAL(x_sCD);
-    var x_sCG = wild_sCF;
-    /* [CASESIMPLE][Alg Int] *//* I#["y_sCI"] */ 
-    var wild_sCH = STG.EVAL(y_sCE);
-    var y_sCI = wild_sCH;
+        public static CLOSURE testEqInts = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
+    var x_sP4 = __args[0];
+    var y_sP5 = __args[1];
+/* [CASESIMPLE][Alg Int] *//* I#["x_sP7"] */ 
+    var wild_sP6 = STG.EVAL(x_sP4);
+    var x_sP7 = wild_sP6;
+    /* [CASESIMPLE][Alg Int] *//* I#["y_sP9"] */ 
+    var wild_sP8 = STG.EVAL(y_sP5);
+    var y_sP9 = wild_sP8;
     /* [CASEDEFAULT][Prim IntRep] */
-    var sat_sCJ = PRIMOPS.EqEqHash(x_sCG, y_sCI);
-    return PRIMOPS.tagToEnumHash(sat_sCJ);
+    var sat_sPa = PRIMOPS.EqEqHash(x_sP7, y_sP9);
+    return PRIMOPS.tagToEnumHash(sat_sPa);
 });
 
         public static CLOSURE Nil = new CON(1, CLOSURE.EMPTY); /* Nil */
 
-        public static CLOSURE testList_sB2 = new CON(2, new CLOSURE[] {testList_sB1, Nil}); /* Cons */
+        public static CLOSURE testList_sME = new CON(2, new CLOSURE[] {testList_sMD, Nil}); /* Cons */
 
-        public static CLOSURE testList_sB3 = new CON(2, new CLOSURE[] {testList_sB0, testList_sB2}); /* Cons */
+        public static CLOSURE testList_sMF = new CON(2, new CLOSURE[] {testList_sMC, testList_sME}); /* Cons */
 
-        public static CLOSURE testList = new CON(2, new CLOSURE[] {testList_sAZ, testList_sB3}); /* Cons */
+        public static CLOSURE testList = new CON(2, new CLOSURE[] {testList_sMB, testList_sMF}); /* Cons */
 
-        public static CLOSURE Cons = new FUN(CLOSURE.EMPTY, 2, (__args)=> {
+        public static CLOSURE Cons = new FUN(CLOSURE.EMPTY, 2, (__freeVars, __args)=> {
     var eta_B0 = __args[0];
     var eta_B1 = __args[1];
     return new CON(2, new CLOSURE[] {eta_B0, eta_B1}) /* Cons */;

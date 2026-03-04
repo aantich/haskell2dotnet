@@ -4,6 +4,7 @@ module Example where
 
 import GHC.Prim
 import GHC.Types (Int(..), Bool(..), IO(..), Char(..))
+import DotNet
 
 -- Simple primop usage
 add :: Int -> Int -> Int
@@ -93,11 +94,39 @@ thenIO (IO m) k = IO (\s ->
             IO kb -> kb s')
 
 -- ============================================================
--- Main: tests string literals, bindIO, string concat, multiple IO
+-- Main: Avalonia Desktop App Demo
 -- ============================================================
 main :: IO ()
 main =
-    putStrLn "Hello World!" `thenIO`
-    putStrLn (appendString "The answer is: " "42") `thenIO`
-    putStr "Bind" `thenIO`
-    putStrLn "IO works!"
+    putStrLn "Starting Avalonia app..." `thenIO`
+    dotnetRunAvalonia (\app ->
+        -- Create window
+        dotnetNew "Avalonia.Controls.Window" `bindIO` \win ->
+        dotnetSetStr win "Title" "Haskell Avalonia App" `thenIO`
+        dotnetSetInt win "Width" (I# 500#) `thenIO`
+        dotnetSetInt win "Height" (I# 350#) `thenIO`
+
+        -- Create a stack panel for layout
+        dotnetNew "Avalonia.Controls.StackPanel" `bindIO` \panel ->
+
+        -- Create label
+        dotnetNew "Avalonia.Controls.TextBlock" `bindIO` \label ->
+        dotnetSetStr label "Text" "Hello from Haskell!" `thenIO`
+
+        -- Create button
+        dotnetNew "Avalonia.Controls.Button" `bindIO` \btn ->
+        dotnetSetStr btn "Content" "Click Me!" `thenIO`
+
+        -- Event handler: clicking changes button text
+        dotnetOn btn "Click" (\_ ->
+            dotnetSetStr btn "Content" "Clicked from Haskell!"
+        ) `thenIO`
+
+        -- Layout: add controls to panel, panel to window
+        dotnetAddChild panel label `thenIO`
+        dotnetAddChild panel btn `thenIO`
+        dotnetSet win "Content" panel `thenIO`
+
+        -- Run the app
+        dotnetRunApp app win
+    )

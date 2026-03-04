@@ -17,11 +17,6 @@ import Data.Foldable (foldlM)
 import Control.Monad (liftM2, foldM)
 import Control.Monad.State
 
--- classes to output different options of the code
--- to .Net CLR IL
-class ILable a where
-    toIL :: a -> SM String
-
 -- to C#
 class CSharpable a where
     toCSharp :: a -> SM String
@@ -51,10 +46,10 @@ instance CSharpable DotNetObj where
     toCSharp e@(ONCE n fv ar c) = genClosure n fv ar c "THUNK"  -- ONCE is just THUNK for now
     toCSharp e@(THUNK n fv ar c) = genClosure n fv ar c "THUNK"
 -- Code generation for closures (FUN/THUNK).
--- Free vars are captured via C# closure semantics:
---   var __freeVars = new CLOSURE[] { ... };  // declared before closure
---   name = new FUN(__freeVars, arity, (args)=> { body using __freeVars[i] })
---   name = new THUNK(__freeVars, ()=> { body using __freeVars[i] })
+-- Free vars are passed explicitly to the delegate (no C# closure capture):
+--   var __fv0 = new CLOSURE[] { ... };
+--   name = new FUN(__fv0, arity, (__freeVars, __args)=> { body using __freeVars[i] })
+--   name = new THUNK(__fv0, (__freeVars)=> { body using __freeVars[i] })
 
 -- | Generate a closure (FUN or THUNK), auto-detecting whether return is needed
 genClosure :: IdName -> Args -> Args -> DotNetExpr -> String -> SM String
@@ -73,23 +68,24 @@ genClosureFull addVar n fv ar c con addRet = do
     let n' = funString2String n
     let isFun = con == "FUN"
     let arityStr = show (length ar)
-    -- Get a unique freeVars variable name to avoid duplicate declarations
+    -- Get a unique freeVars variable name for the outer CLOSURE[] allocation
     fvName <- if null fv then return "__freeVars" else freshFreeVarsName
     fvDecl <- if null fv then return ""
               else stab ("var " ++ fvName ++ " = " ++ s0 ++ ";\n")
     let fvRef = if null fv then "CLOSURE.EMPTY" else fvName
-    -- FUN: new FUN(fvRef, arity, (__args)=> { var x = __args[0]; ... body })
-    -- THUNK: new THUNK(fvRef, ()=> { body })
+    -- FUN: new FUN(fvRef, arity, (__freeVars, __args)=> { body using __freeVars[i] })
+    -- THUNK: new THUNK(fvRef, (__freeVars)=> { body using __freeVars[i] })
     let ctorOpen = if isFun
-            then prefix ++ n' ++ " = new FUN(" ++ fvRef ++ ", " ++ arityStr ++ ", (__args)"
-            else prefix ++ n' ++ " = new THUNK(" ++ fvRef ++ ", ()"
+            then prefix ++ n' ++ " = new FUN(" ++ fvRef ++ ", " ++ arityStr ++ ", (__freeVars, __args)"
+            else prefix ++ n' ++ " = new THUNK(" ++ fvRef ++ ", (__freeVars)"
     s1 <- stab (ctorOpen ++ "=> {\n")
     incTab
     -- For FUN: unpack __args into named local variables
     argUnpack <- if isFun
         then fmap concat $ imapM (\i v -> stab ("var " ++ funString2String (showGhc v) ++ " = __args[" ++ show i ++ "];\n")) ar
         else return ""
-    s2 <- withFreeVars fvName fv (toCSharp c)
+    -- Inside the lambda, freeVars are always accessed via __freeVars[i]
+    s2 <- withFreeVars "__freeVars" fv (toCSharp c)
     if addRet then do
         r1 <- stab "return "
         decTab
@@ -178,10 +174,10 @@ instance CSharpable DotNetExpr where
     toCSharp (LITERAL l) = return $ lit2CSharp l
     toCSharp (FUNCALL n1 args) = do
         case knownFunction n1 of
-            Just primop -> do
+            Just (primop, arity) | length args == arity -> do
                 s <- args2CSharpLookup args
                 pure (primop ++ s)
-            Nothing -> do
+            _ -> do
                 fn <- lookupFreeVar n1
                 s <- conArgs2CSharpLookup args
                 pure ("STG.APPLY(" ++ fn ++ ", " ++ s ++ ")")
@@ -382,16 +378,30 @@ altConToComment (LitAlt lit) _ = "/* " ++ showGhc lit ++ " */"
 
 -- | Known functions that map directly to RTS/PRIMOPS implementations.
 -- When a FUNCALL targets one of these, emit the PRIMOPS call instead of STG.APPLY.
--- This is the dispatch mechanism for IO operations and (later) .NET interop.
-knownFunction :: String -> Maybe String
+-- Returns (C# method name, expected arity). Arity is checked at call site —
+-- if the actual arg count doesn't match, we fall back to STG.APPLY (partial application).
+knownFunction :: String -> Maybe (String, Int)
 knownFunction n
-    | "putStrLn" `isPrefixOf` n       = Just "PRIMOPS.putStrLnHash_IO"
-    | "putStr" `isPrefixOf` n         = Just "PRIMOPS.putStrHash_IO"
-    | "getLine" `isPrefixOf` n        = Just "PRIMOPS.getLineHash_IO"
-    | "hFlush" `isPrefixOf` n         = Just "PRIMOPS.hFlushHash_IO"
-    | "unpackCString" `isPrefixOf` n  = Just "PRIMOPS.unpackCStringHash"
-    | "appendString" `isPrefixOf` n   = Just "PRIMOPS.appendStringHash"
-    | otherwise                       = Nothing
+    | "putStrLn" `isPrefixOf` n       = Just ("PRIMOPS.putStrLnHash_IO", 2)
+    | "putStr" `isPrefixOf` n         = Just ("PRIMOPS.putStrHash_IO", 2)
+    | "getLine" `isPrefixOf` n        = Just ("PRIMOPS.getLineHash_IO", 1)
+    | "hFlush" `isPrefixOf` n         = Just ("PRIMOPS.hFlushHash_IO", 1)
+    | "unpackCString" `isPrefixOf` n  = Just ("PRIMOPS.unpackCStringHash", 1)
+    | "appendString" `isPrefixOf` n   = Just ("PRIMOPS.appendStringHash", 2)
+    -- .NET interop (ordering matters: longer prefixes first!)
+    | "dotnetNew"          `isPrefixOf` n = Just ("DOTNET.New", 2)
+    | "dotnetGet"          `isPrefixOf` n = Just ("DOTNET.GetProp", 3)
+    | "dotnetSetStr"       `isPrefixOf` n = Just ("DOTNET.SetPropStr", 4)
+    | "dotnetSetInt"       `isPrefixOf` n = Just ("DOTNET.SetPropInt", 4)
+    | "dotnetSet"          `isPrefixOf` n = Just ("DOTNET.SetProp", 4)
+    | "dotnetCallStr"      `isPrefixOf` n = Just ("DOTNET.CallStr", 4)
+    | "dotnetCall"         `isPrefixOf` n = Just ("DOTNET.Call", 3)
+    | "dotnetToString"     `isPrefixOf` n = Just ("DOTNET.ToString", 2)
+    | "dotnetOn"           `isPrefixOf` n = Just ("DOTNET.Subscribe", 4)
+    | "dotnetAddChild"     `isPrefixOf` n = Just ("DOTNET.AddChild", 3)
+    | "dotnetRunAvalonia"  `isPrefixOf` n = Just ("DOTNET.RunAvalonia", 2)
+    | "dotnetRunApp"       `isPrefixOf` n = Just ("DOTNET.RunApp", 3)
+    | otherwise                           = Nothing
 
 -- | Map known foreign calls to C# code generators
 knownForeignCall :: String -> Maybe (String -> String)

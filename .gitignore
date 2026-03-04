@@ -1,0 +1,47 @@
+# Haskell / Stack
+.stack-work/
+dist/
+dist-*/
+cabal-dev/
+*.o
+*.hi
+*.chi
+*.chs.h
+*.dyn_o
+*.dyn_hi
+.hpc
+.hsenv
+.cabal-sandbox/
+cabal.sandbox.config
+*.prof
+*.aux
+*.hp
+*.eventlog
+cabal.project.local
+.HTF/
+hsdotnet.cabal
+
+# .NET
+rts/**/bin/
+rts/**/obj/
+output/bin/
+output/obj/
+*.user
+*.suo
+.vs/
+
+# GHC compilation artifacts
+Example.hi
+Example.o
+
+# Editor / OS
+*~
+.DS_Store
+*.swp
+*.swo
+\#*\#
+.idea/
+.vscode/
+
+# Claude Code
+.claude/

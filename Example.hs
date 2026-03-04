@@ -1,9 +1,9 @@
-{-# LANGUAGE MagicHash, NoImplicitPrelude #-}
+{-# LANGUAGE MagicHash, NoImplicitPrelude, UnboxedTuples #-}
 
 module Example where
 
 import GHC.Prim
-import GHC.Types (Int(..), Bool(..))
+import GHC.Types (Int(..), Bool(..), IO(..), Char(..))
 
 -- Simple primop usage
 add :: Int -> Int -> Int
@@ -39,3 +39,65 @@ double (I# x) = I# (x +# x)
 -- Test: Bool via tagToEnum#
 isZero :: Int -> Bool
 isZero (I# x) = tagToEnum# (x ==# 0#)
+
+-- Test: typeclasses
+class MyEq a where
+  myEq :: a -> a -> Bool
+
+instance MyEq Int where
+  myEq (I# x) (I# y) = tagToEnum# (x ==# y)
+
+-- This should compile to dictionary-passing style
+testEq :: MyEq a => a -> a -> Bool
+testEq x y = myEq x y
+
+-- Concrete usage (dictionary should be resolved statically)
+testEqInts :: Int -> Int -> Bool
+testEqInts = testEq
+
+-- ============================================================
+-- IO support
+-- ============================================================
+
+-- putStrLn: compiler recognizes calls and emits PRIMOPS.putStrLnHash_IO
+{-# NOINLINE putStrLn #-}
+putStrLn :: [Char] -> IO ()
+putStrLn s = IO (\st -> (# st, () #))
+
+-- putStr: compiler recognizes calls and emits PRIMOPS.putStrHash_IO
+{-# NOINLINE putStr #-}
+putStr :: [Char] -> IO ()
+putStr s = IO (\st -> (# st, () #))
+
+-- String concatenation: compiler recognizes and emits PRIMOPS.appendStringHash
+{-# NOINLINE appendString #-}
+appendString :: [Char] -> [Char] -> [Char]
+appendString xs ys = ys  -- stub, compiler replaces calls
+
+-- IO bind (>>=) — for chaining IO actions
+bindIO :: IO a -> (a -> IO b) -> IO b
+bindIO (IO m) k = IO (\s ->
+    case m s of
+        (# s', a #) -> case k a of
+            IO kb -> kb s')
+
+-- IO return
+returnIO :: a -> IO a
+returnIO a = IO (\s -> (# s, a #))
+
+-- IO sequence (>>)
+thenIO :: IO a -> IO b -> IO b
+thenIO (IO m) k = IO (\s ->
+    case m s of
+        (# s', _ #) -> case k of
+            IO kb -> kb s')
+
+-- ============================================================
+-- Main: tests string literals, bindIO, string concat, multiple IO
+-- ============================================================
+main :: IO ()
+main =
+    putStrLn "Hello World!" `thenIO`
+    putStrLn (appendString "The answer is: " "42") `thenIO`
+    putStr "Bind" `thenIO`
+    putStrLn "IO works!"

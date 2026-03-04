@@ -11,7 +11,7 @@ import GHC.Types.Literal
 import GHC.Types.RepType (PrimRep(..))
 import qualified Data.ByteString.Char8 as BS
 
-import Data.List (isInfixOf)
+import Data.List (isInfixOf, isPrefixOf)
 import Data.List.Index (imapM, ifind)
 import Data.Foldable (foldlM)
 import Control.Monad (liftM2, foldM)
@@ -129,12 +129,14 @@ convertStgArg (StgVarArg x)  = case knownNullaryCon (showGhc x) of
     Just cs -> pure cs
     Nothing -> lookupFreeVar (showGhc x)
 
--- | Known nullary constructors that need special C# representation
+-- | Known nullary constructors/values that need special C# representation
 knownNullaryCon :: String -> Maybe String
 knownNullaryCon "[]"    = Just "new CON(1, CLOSURE.EMPTY) /* [] */"
 knownNullaryCon "True"  = Just "new CON(2, CLOSURE.EMPTY) /* True */"
 knownNullaryCon "False" = Just "new CON(1, CLOSURE.EMPTY) /* False */"
 knownNullaryCon "()"    = Just "new CON(1, CLOSURE.EMPTY) /* () */"
+knownNullaryCon "void#" = Just "STATE_TOKEN.Instance /* void# */"
+knownNullaryCon "realWorld#" = Just "STATE_TOKEN.Instance /* realWorld# */"
 knownNullaryCon _       = Nothing
 
 -- Lookup a variable name, resolving to __fvN[i] if it's a captured free var.
@@ -175,9 +177,14 @@ instance CSharpable DotNetExpr where
     toCSharp (VAR v) = lookupFreeVar v
     toCSharp (LITERAL l) = return $ lit2CSharp l
     toCSharp (FUNCALL n1 args) = do
-        fn <- lookupFreeVar n1
-        s <- conArgs2CSharpLookup args
-        pure ("STG.APPLY(" ++ fn ++ ", " ++ s ++ ")")
+        case knownFunction n1 of
+            Just primop -> do
+                s <- args2CSharpLookup args
+                pure (primop ++ s)
+            Nothing -> do
+                fn <- lookupFreeVar n1
+                s <- conArgs2CSharpLookup args
+                pure ("STG.APPLY(" ++ fn ++ ", " ++ s ++ ")")
     toCSharp (CONCALL n1 tag args) = do
         let n = funString2String n1
         case primBoxType n1 of
@@ -201,12 +208,13 @@ instance CSharpable DotNetExpr where
     toCSharp (UNBOXED_TUPLE args) = do
         s <- conArgs2CSharpLookup args
         pure ("new UNBOXED_TUPLE(" ++ s ++ ")")
-    -- let .. in let - is a separate case, don't need "return" there!!!
-    toCSharp (LET o e@(LET _ _)) = (liftM2 (++) (toCSharp o) (toCSharp e)) >>= (\s -> pure $ "\n" ++ s)
-    -- normal let transforms to a number of var assignments and then a return for "in" expression
+    -- let binding: generate var assignments, then body expression
+    -- If body is a case/let, it generates its own return statements
     toCSharp (LET o e) = do
-        s1 <- (toCSharp e >>= \x -> stab ("return " ++ x ++ ";"))
-        s2 <- (toCSharp o)
+        s2 <- toCSharp o
+        s1 <- if isACaseOrLet e
+              then toCSharp e >>= stab
+              else toCSharp e >>= \x -> stab ("return " ++ x ++ ";")
         return ("\n" ++ s2 ++ s1)
     -- LETREC: forward-declare all bindings as CLOSURE, then assign, then evaluate body
     toCSharp (LETREC bindings e) = do
@@ -292,9 +300,17 @@ caseSwitchExpr n PolyAlt           = funString2String n
 
 -- | Generate case scrutinee evaluation; primops don't need extra EVAL call
 -- The name `n` comes from showGhc and needs sanitization.
+-- When the scrutinee is a complex expression (case/let), wrap in an
+-- immediately-invoked lambda to avoid statement-inside-expression issues.
 processCaseEval :: String -> DotNetExpr -> SM String
 processCaseEval n e@(PRIMOP _ _) = toCSharp e >>= \x -> stab ("var " ++ funString2String n ++ " = " ++ x ++ ";\n")
-processCaseEval n e = toCSharp e >>= \x -> stab ("var " ++ funString2String n ++ " = STG.EVAL(" ++ x ++ ");\n")
+processCaseEval n e
+    | isACaseOrLet e = do
+        -- Complex scrutinee: hoist it as separate statements
+        -- Generate the inner case/let as a block, wrap in Func<CLOSURE> lambda
+        x <- toCSharp e
+        stab ("var " ++ funString2String n ++ " = ((Func<CLOSURE>)(() => {" ++ x ++ "}))();\n")
+    | otherwise = toCSharp e >>= \x -> stab ("var " ++ funString2String n ++ " = STG.EVAL(" ++ x ++ ");\n")
 
 -- | Convert pattern match constructor to destructuring assignment of C# datatypes
 -- AltType-aware: AlgAlt uses CON.Vals[i], PrimAlt has no destructuring,
@@ -363,6 +379,19 @@ lit2CSharpRaw l = showGhc l
 altConToComment :: AltCon -> [String] -> String
 altConToComment (DataAlt dc) bndrs = "/* " ++ showGhc dc ++ show bndrs ++ " */ "
 altConToComment (LitAlt lit) _ = "/* " ++ showGhc lit ++ " */"
+
+-- | Known functions that map directly to RTS/PRIMOPS implementations.
+-- When a FUNCALL targets one of these, emit the PRIMOPS call instead of STG.APPLY.
+-- This is the dispatch mechanism for IO operations and (later) .NET interop.
+knownFunction :: String -> Maybe String
+knownFunction n
+    | "putStrLn" `isPrefixOf` n       = Just "PRIMOPS.putStrLnHash_IO"
+    | "putStr" `isPrefixOf` n         = Just "PRIMOPS.putStrHash_IO"
+    | "getLine" `isPrefixOf` n        = Just "PRIMOPS.getLineHash_IO"
+    | "hFlush" `isPrefixOf` n         = Just "PRIMOPS.hFlushHash_IO"
+    | "unpackCString" `isPrefixOf` n  = Just "PRIMOPS.unpackCStringHash"
+    | "appendString" `isPrefixOf` n   = Just "PRIMOPS.appendStringHash"
+    | otherwise                       = Nothing
 
 -- | Map known foreign calls to C# code generators
 knownForeignCall :: String -> Maybe (String -> String)
@@ -457,6 +486,7 @@ lit2CSharp (LitNumber LitNumWord n) = "new CONPRIM<uint>(" ++ show n ++ "u)"
 lit2CSharp (LitNumber LitNumWord64 n) = "new CONPRIM<ulong>(" ++ show n ++ "UL)"
 lit2CSharp (LitFloat r) = "new CONPRIM<float>(" ++ show (fromRational r :: Double) ++ "f)"
 lit2CSharp (LitDouble r) = "new CONPRIM<double>(" ++ show (fromRational r :: Double) ++ "d)"
-lit2CSharp (LitString bs) = "PRIMOPS.unpackCStringHash(\"" ++ escapeCSharpString (BS.unpack bs) ++ "\")"
+-- LitString is Addr# — raw bytes. Emitted as raw C# string; unpackCString# wraps via knownFunction.
+lit2CSharp (LitString bs) = "\"" ++ escapeCSharpString (BS.unpack bs) ++ "\""
 lit2CSharp (LitNullAddr) = "null"
 lit2CSharp l = "/* unknown literal: " ++ showGhc l ++ " */ null"

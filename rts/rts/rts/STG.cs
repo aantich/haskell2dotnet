@@ -1,6 +1,21 @@
 using System;
 namespace SuperstringSolutions.HSNet.STG
 {
+    /// <summary>
+    /// Haskell exception — wraps a CLOSURE value for raise#/catch# semantics.
+    /// </summary>
+    public class HaskellException : Exception
+    {
+        public CLOSURE Value { get; }
+        public HaskellException(CLOSURE value) : base("Haskell exception")
+        {
+            Value = value;
+        }
+        public HaskellException(CLOSURE value, string message) : base(message)
+        {
+            Value = value;
+        }
+    }
 
     // Heap objects - as per Push/Enter vs Eval/Apply paper
 

@@ -130,11 +130,21 @@ stab s = do
 -- Now for the interesting part, conversion from STG into internal codegen rep
 ------------------------------------------------------------------------------------------------
 -- Filtering out some bindings / rhs we don't want:
--- GHC internal bindings (type representations, module info) — all have $-prefixed names
+-- GHC internal bindings for type representations and module info.
+-- We keep typeclass-related bindings ($f = instance dicts, $c = class methods,
+-- $d = dict args, $w = workers, $s = specializations) as these are needed
+-- for typeclass support.
 isInternalBinding :: CgStgTopBinding -> Bool
-isInternalBinding (StgTopLifted (StgNonRec bndr _)) = isPrefixOf "$" (showGhc bndr)
-isInternalBinding (StgTopLifted (StgRec ((bndr,_):_))) = isPrefixOf "$" (showGhc bndr)
+isInternalBinding (StgTopLifted (StgNonRec bndr _)) = isInternalName (showGhc bndr)
+isInternalBinding (StgTopLifted (StgRec ((bndr,_):_))) = isInternalName (showGhc bndr)
 isInternalBinding _ = False
+
+-- Filter only GHC type-representation plumbing, not typeclass dictionaries
+isInternalName :: String -> Bool
+isInternalName ('$':'t':'r':_) = True   -- $trModule, $trXxx — type representation
+isInternalName ('$':'t':'c':_) = True   -- $tcBool, $tcInt — type constructor reps
+isInternalName ('$':'k':'r':_) = True   -- $krep — kind representations
+isInternalName _ = False
 -- top level constructor applications to type/kind metadata
 isHelperConApp :: CgStgTopBinding -> Bool
 isHelperConApp (StgTopLifted (StgNonRec bndr _)) = elem (showVarType bndr) helperCons
@@ -281,11 +291,11 @@ stgExpr2DotNetExpr e = RAWSTG e
 
 
 
--- | Extract top-level string literals as STRINGLIT objects (skip $-prefixed internal ones)
+-- | Extract top-level string literals as STRINGLIT objects (skip internal GHC plumbing ones)
 extractStringLits :: [CgStgTopBinding] -> [DotNetObj]
 extractStringLits [] = []
 extractStringLits (StgTopStringLit v bs : xs)
-    | isPrefixOf "$" (showGhc v) = extractStringLits xs
+    | isInternalName (showGhc v) = extractStringLits xs
     | otherwise = STRINGLIT (var2IdName v) bs : extractStringLits xs
 extractStringLits (_ : xs) = extractStringLits xs
 

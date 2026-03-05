@@ -5,6 +5,10 @@ module Example where
 import GHC.Prim
 import GHC.Types (Int(..), Bool(..), IO(..), Char(..))
 import DotNet
+import qualified Avalonia.Controls.Window as Win
+import qualified Avalonia.Controls.Button as Btn
+import qualified Avalonia.Controls.TextBlock as Txt
+import qualified Avalonia.Controls.StackPanel as SP
 
 -- Simple primop usage
 add :: Int -> Int -> Int
@@ -57,76 +61,33 @@ testEqInts :: Int -> Int -> Bool
 testEqInts = testEq
 
 -- ============================================================
--- IO support
--- ============================================================
-
--- putStrLn: compiler recognizes calls and emits PRIMOPS.putStrLnHash_IO
-{-# NOINLINE putStrLn #-}
-putStrLn :: [Char] -> IO ()
-putStrLn s = IO (\st -> (# st, () #))
-
--- putStr: compiler recognizes calls and emits PRIMOPS.putStrHash_IO
-{-# NOINLINE putStr #-}
-putStr :: [Char] -> IO ()
-putStr s = IO (\st -> (# st, () #))
-
--- String concatenation: compiler recognizes and emits PRIMOPS.appendStringHash
-{-# NOINLINE appendString #-}
-appendString :: [Char] -> [Char] -> [Char]
-appendString xs ys = ys  -- stub, compiler replaces calls
-
--- IO bind (>>=) — for chaining IO actions
-bindIO :: IO a -> (a -> IO b) -> IO b
-bindIO (IO m) k = IO (\s ->
-    case m s of
-        (# s', a #) -> case k a of
-            IO kb -> kb s')
-
--- IO return
-returnIO :: a -> IO a
-returnIO a = IO (\s -> (# s, a #))
-
--- IO sequence (>>)
-thenIO :: IO a -> IO b -> IO b
-thenIO (IO m) k = IO (\s ->
-    case m s of
-        (# s', _ #) -> case k of
-            IO kb -> kb s')
-
--- ============================================================
--- Main: Avalonia Desktop App Demo
+-- Main: Avalonia Desktop App Demo (V2 API)
 -- ============================================================
 main :: IO ()
 main =
     putStrLn "Starting Avalonia app..." `thenIO`
-    dotnetRunAvalonia (\app ->
-        -- Create window
-        dotnetNew "Avalonia.Controls.Window" `bindIO` \win ->
-        dotnetSetStr win "Title" "Haskell Avalonia App" `thenIO`
-        dotnetSetInt win "Width" (I# 500#) `thenIO`
-        dotnetSetInt win "Height" (I# 350#) `thenIO`
+    runDotNet (
+        runAvalonia (\app ->
+            Win.create `bindDN` \win ->
+            win . Win.title .= "Haskell Avalonia App" `thenDN`
+            win . Win.width .= (I# 500#) `thenDN`
+            win . Win.height .= (I# 350#) `thenDN`
 
-        -- Create a stack panel for layout
-        dotnetNew "Avalonia.Controls.StackPanel" `bindIO` \panel ->
+            SP.create `bindDN` \panel ->
+            Txt.create `bindDN` \label ->
+            label . Txt.text .= "Hello from Haskell!" `thenDN`
 
-        -- Create label
-        dotnetNew "Avalonia.Controls.TextBlock" `bindIO` \label ->
-        dotnetSetStr label "Text" "Hello from Haskell!" `thenIO`
+            Btn.create `bindDN` \btn ->
+            btn . Btn.content .= "Click Me!" `thenDN`
 
-        -- Create button
-        dotnetNew "Avalonia.Controls.Button" `bindIO` \btn ->
-        dotnetSetStr btn "Content" "Click Me!" `thenIO`
+            btn . Btn.click += (\_ ->
+                btn . Btn.content .= "Clicked from Haskell!"
+            ) `thenDN`
 
-        -- Event handler: clicking changes button text
-        dotnetOn btn "Click" (\_ ->
-            dotnetSetStr btn "Content" "Clicked from Haskell!"
-        ) `thenIO`
+            addChild panel label `thenDN`
+            addChild panel btn `thenDN`
+            win . Win.content .= panel `thenDN`
 
-        -- Layout: add controls to panel, panel to window
-        dotnetAddChild panel label `thenIO`
-        dotnetAddChild panel btn `thenIO`
-        dotnetSet win "Content" panel `thenIO`
-
-        -- Run the app
-        dotnetRunApp app win
+            runApp app win
+        )
     )

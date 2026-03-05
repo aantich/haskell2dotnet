@@ -2,7 +2,13 @@
 .assembly extern System.Runtime {
   .publickeytoken = (B0 3F 5F 7F 11 D5 0A 3A)
 }
+.assembly extern System.Linq.Expressions {}
 .assembly extern rts {}
+// Avalonia assembly references (needed for .NET interop with GUI)
+.assembly extern Avalonia.Base {}
+.assembly extern Avalonia.Controls {}
+.assembly extern Avalonia.Desktop {}
+.assembly extern Avalonia.Themes.Simple {}
 .assembly Generated {
   .ver 1:0:0:0
 }
@@ -13,175 +19,809 @@
 {
 
 // ========== Static Fields ==========
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSet_szN'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSet'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetStr_szT'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetStr'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetToString_sAa'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetToString'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetOn_sAe'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetOn'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetInt_sAk'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetInt'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetAddChild_sAq'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetAddChild'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunAvalonia_sAv'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunAvalonia'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunApp_sAz'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunApp'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'Ref'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCallStr_sA4'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCallStr'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCall_szZ'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCall'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetGet_szI'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetGet'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetNew_szE'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetNew'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcmyEq_sLX'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRfMyEqInt'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'add'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'lengthL'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'letTest'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'mapL'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_sMB'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_sMC'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_sMD'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'double'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'isZero'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testEq'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStrLn_sMV'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStrLn'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStr_sMZ'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStr'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'appendString'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'bindIO_sN6'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'bindIO'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'returnIO_sNe'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'returnIO'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'thenIO_sNi'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'thenIO'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'main_sNq'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'main'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testEqInts'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'Nil'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_sME'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_sMF'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList'
-  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'Cons'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_smp'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotButtonDotDLRfDotNetClassTYPEButton'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotButtonDotcontent'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotButtonDotclick'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotButtonDotcreate'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_sng'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotStackPanelDotDLRfDotNetClassTYPEStackPanel'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotStackPanelDotcreate'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_soe'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotTextBlockDotDLRfDotNetClassTYPETextBlock'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotTextBlockDottext'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotTextBlockDotcreate'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_szQ'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotDLRfDotNetClassTYPEWindow'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_szT'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotDLRfDotNetClassTYPEExtWindow'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcupcast_szW'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotDLRfInheritsTYPETYPEExtWindowWindow'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDottitle'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotwidth'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotheight'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotcontent'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotonOpened'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotonClosing'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotcreate'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotcreateExt'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDLRdmupcast'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'unDotNet_s134'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotunDotNet'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'runDotNet_s137'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotrunDotNet'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'bindDN_s13a'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotbindDN'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'thenDN_s13i'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotthenDN'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'returnDN_s13q'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotreturnDN'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'liftIO_s13u'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotliftIO'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDot'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDotEq'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStrLn_s13E'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotputStrLn'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStr_s13I'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotputStr'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotappendString'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'bindIO_s13P'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotbindIO'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'returnIO_s13X'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotreturnIO'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'thenIO_s141'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotthenIO'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSet_s14s'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcsetPropM_s14x'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDLRfSettableRef'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetStr_s14F'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcsetPropM_s14K'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDLRfSettableList'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetOn_s15g'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'PlusEq_s15l'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotPlusEq'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetInt_s15v'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcsetPropM_s15A'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDLRfSettableInt'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetAddChild_s15I'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotaddChild'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunAvalonia_s15N'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'runAvalonia_s15Q'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotrunAvalonia'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunApp_s15W'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotrunApp'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetOverride_s161'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotsetOverride'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCallBase_s167'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotcallBase'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotMkMember'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotRef'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCallStr_s153'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'invokeStr_s158'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotinvokeStr'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCall_s14S'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'invoke_s14W'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotinvoke'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetGet_s14h'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'getP_s14l'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotgetP'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetNew_s149'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'new_s14c'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotnew'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcmyEq_s1fr'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotDLRfMyEqInt'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotadd'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotlengthL'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotletTest'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotmapL'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_s1g5'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_s1g6'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_s1g7'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotdouble'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotisZero'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDottestEq'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDottestEqInts'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hP'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h5'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotmain'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotNil'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_s1g8'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testList_s1g9'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDottestList'
+  .field public static class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotCons'
 
 // ========== Body Methods ==========
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSet_szN__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_smp__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szQ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szP',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szO'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_smq'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_szO'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'ds_szP'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'ds_szQ'
-    ldarg __args
-    ldc.i4 3
-    ldelem.ref
-    stloc 'void_0E'
+    stloc 'ds_smq'
 
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldc.i4 1
-    ldc.i4 0
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stelem.ref
-
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldstr "Avalonia.Controls.Button"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotButtonDotDLRfDotNetClassTYPEButton__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B2',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
     stloc 'eta_B0'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'eta_B1'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'eta_B2'
-    ldarg __args
-    ldc.i4 3
-    ldelem.ref
-    stloc 'void_0E'
 
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
     ldloc 'eta_B0'
-    ldloc 'eta_B1'
-    ldloc 'eta_B2'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetProp(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_smp__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetStr_szT__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotButtonDotcontent__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Content"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotButtonDotclick__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Click"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotButtonDotcreate__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotnew'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_smp'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_sng__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szW',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szV',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szU'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_snh'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_snh'
+
+    ldstr "Avalonia.Controls.StackPanel"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotStackPanelDotDLRfDotNetClassTYPEStackPanel__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_sng__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotStackPanelDotcreate__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotnew'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_sng'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_soe__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sof'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_sof'
+
+    ldstr "Avalonia.Controls.TextBlock"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotTextBlockDotDLRfDotNetClassTYPETextBlock__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_soe__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotTextBlockDottext__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Text"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotTextBlockDotcreate__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotnew'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_soe'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_szQ__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szR'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_szR'
+
+    ldstr "Avalonia.Controls.Window"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotDLRfDotNetClassTYPEWindow__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_szQ__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcdotnetClassNameP_szT__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szU'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
     stloc 'ds_szU'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'ds_szV'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'ds_szW'
-    ldarg __args
-    ldc.i4 3
-    ldelem.ref
-    stloc 'void_0E'
 
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldc.i4 1
-    ldc.i4 0
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stelem.ref
-
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldstr "SuperstringSolutions.HSNet.STG.HaskellWindow"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotDLRfDotNetClassTYPEExtWindow__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B2',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_szT__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcupcast_szW__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_szY',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szX'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_szX'
+
+    // case simple wild_szY
+    ldloc 'ds_szX'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_szY'
+    ldc.i4 1
+    ldc.i4 0
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[]) // Ref
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotDLRfInheritsTYPETYPEExtWindowWindow__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcupcast_szW__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDottitle__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Title"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotwidth__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Width"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotheight__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Height"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotcontent__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Content"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotonOpened__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sA7',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'handler_sA6',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'win_sA5'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'win_sA5'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'handler_sA6'
+
+    // let sat_sA7
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sA7__nested_0'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_sA7'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotsetOverride'
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'win_sA5'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_sA7'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldloc 'handler_sA6'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sA7__nested_0'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Override_OnOpened"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotonClosing__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sAb',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'handler_sAa',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'win_sA9'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'win_sA9'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'handler_sAa'
+
+    // let sat_sAb
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sAb__nested_1'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_sAb'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotsetOverride'
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'win_sA9'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_sAb'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldloc 'handler_sAa'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sAb__nested_1'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Override_OnClosing"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotcreate__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotnew'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_szQ'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'AvaloniaDotControlsDotWindowDotcreateExt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotnew'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_szT'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDLRdmupcast__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s133',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s132',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRdInherits_s131'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'DLRdInherits_s131'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s132'
+
+    // case simple wild_s133
+    ldloc 'ds_s132'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_s133'
+    ldc.i4 1
+    ldc.i4 0
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[]) // Ref
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'unDotNet_s134__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s135'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s135'
+
+    ldloc 'ds_s135'
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotunDotNet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'unDotNet_s134__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'runDotNet_s137__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s138'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s138'
+
+    ldloc 'ds_s138'
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotrunDotNet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'runDotNet_s137__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'bindDN_s13a__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_s13g',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s13e',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'k_s13c',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s13b'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s13b'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'k_s13c'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple ds_s13e
+    ldloc 'ds_s13b'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'ds_s13e'
+    ldloc 'ds_s13e'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
+    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ipv_s13g'
+    ldloc 'k_s13c'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'ipv_s13g'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotbindDN__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
 
     ldarg __args
@@ -195,31 +835,302 @@
     ldarg __args
     ldc.i4 2
     ldelem.ref
-    stloc 'eta_B2'
-    ldarg __args
-    ldc.i4 3
-    ldelem.ref
     stloc 'void_0E'
 
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
     ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
     ldloc 'eta_B1'
-    ldloc 'eta_B2'
+    stelem.ref
+    dup
+    ldc.i4 2
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetPropStr(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindDN_s13a__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetToString_sAa__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'thenDN_s13i__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAb'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_s13o',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s13m',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'k_s13k',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s13j'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sAb'
+    stloc 'ds_s13j'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'k_s13k'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple ds_s13m
+    ldloc 'ds_s13j'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'ds_s13m'
+    ldloc 'ds_s13m'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
+    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ipv_s13o'
+    ldloc 'k_s13k'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotthenDN__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'eta_B1'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'eta_B1'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenDN_s13i__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'returnDN_s13q__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'a_s13r'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'a_s13r'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'a_s13r'
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotreturnDN__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnDN_s13q__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'liftIO_s13u__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'io_s13v'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'io_s13v'
+
+    ldloc 'io_s13v'
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotliftIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'liftIO_s13u__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'name_s13z',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ref_s13y'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ref_s13y'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'name_s13z'
+
+    ldc.i4 1
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'ref_s13y'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'name_s13z'
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[]) // MkMember
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'val_s13D',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_s13C',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRdSettable_s13B'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'DLRdSettable_s13B'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'eta_s13C'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'val_s13D'
+
+    ldloc 'DLRdSettable_s13B'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_s13C'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'val_s13D'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStrLn_s13E__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 's_s13F'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 's_s13F'
     ldarg __args
     ldc.i4 1
     ldelem.ref
@@ -241,7 +1152,7 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetToString__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotputStrLn__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -257,29 +1168,349 @@
 
     ldloc 'eta_B0'
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::ToString(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::putStrLnHash_IO(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetOn_sAe__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStr_s13I__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAh',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAg',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAf'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 's_s13J'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sAf'
+    stloc 's_s13J'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sAg'
+    stloc 'void_0E'
+
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldc.i4 1
+    ldc.i4 0
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotputStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldloc 'eta_B0'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::putStrHash_IO(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotappendString__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ys_s13O',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'xs_s13N'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'xs_s13N'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ys_s13O'
+
+    ldloc 'ys_s13O'
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'bindIO_s13P__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_s13V',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s13T',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'k_s13R',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s13Q'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s13Q'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'k_s13R'
     ldarg __args
     ldc.i4 2
     ldelem.ref
-    stloc 'ds_sAh'
+    stloc 'void_0E'
+
+    // case simple ds_s13T
+    ldloc 'ds_s13Q'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'ds_s13T'
+    ldloc 'ds_s13T'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
+    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ipv_s13V'
+    ldloc 'k_s13R'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'ipv_s13V'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotbindIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'eta_B1'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'eta_B1'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindIO_s13P__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'returnIO_s13X__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'a_s13Y'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'a_s13Y'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'a_s13Y'
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotreturnIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnIO_s13X__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'thenIO_s141__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_s147',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s145',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'k_s143',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s142'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s142'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'k_s143'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple ds_s145
+    ldloc 'ds_s142'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'ds_s145'
+    ldloc 'ds_s145'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
+    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ipv_s147'
+    ldloc 'k_s143'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotthenIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'eta_B1'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'eta_B1'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenIO_s141__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSet_s14s__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14v',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14u',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14t'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14t'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s14u'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'ds_s14v'
     ldarg __args
     ldc.i4 3
     ldelem.ref
@@ -301,9 +1532,53 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetOn__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcsetPropM_s14x__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B2',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'name_s14D',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ref_s14C',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s14B',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'val_s14z',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14y'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14y'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'val_s14z'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple wild_s14B
+    ldloc 'ds_s14y'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_s14B'
+    ldloc 'wild_s14B'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ref_s14C'
+    ldloc 'wild_s14B'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 1
+    ldelem.ref
+    stloc 'name_s14D'
+    ldloc 'ref_s14C'
+    ldloc 'name_s14D'
+    ldloc 'val_s14z'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetProp(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDLRfSettableRef__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
 
     ldarg __args
@@ -317,39 +1592,334 @@
     ldarg __args
     ldc.i4 2
     ldelem.ref
-    stloc 'eta_B2'
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'eta_B1'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s14x__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetStr_s14F__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14I',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14H',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14G'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14G'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s14H'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'ds_s14I'
     ldarg __args
     ldc.i4 3
     ldelem.ref
     stloc 'void_0E'
 
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldc.i4 1
+    ldc.i4 0
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcsetPropM_s14K__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'name_s14Q',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ref_s14P',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s14O',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'val_s14M',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14L'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14L'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'val_s14M'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple wild_s14O
+    ldloc 'ds_s14L'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_s14O'
+    ldloc 'wild_s14O'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ref_s14P'
+    ldloc 'wild_s14O'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 1
+    ldelem.ref
+    stloc 'name_s14Q'
+    ldloc 'ref_s14P'
+    ldloc 'name_s14Q'
+    ldloc 'val_s14M'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetPropStr(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDLRfSettableList__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'eta_B1'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
     ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
     ldloc 'eta_B1'
-    ldloc 'eta_B2'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s14K__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetOn_s15g__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15j',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15i',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15h'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s15h'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s15i'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'ds_s15j'
+    ldarg __args
+    ldc.i4 3
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldc.i4 1
+    ldc.i4 0
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'PlusEq_s15l__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s15t',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'name_s15r',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ref_s15q',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s15p',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'handler_s15n',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15m'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s15m'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'handler_s15n'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple wild_s15p
+    ldloc 'ds_s15m'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_s15p'
+    ldloc 'wild_s15p'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ref_s15q'
+    ldloc 'wild_s15p'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 1
+    ldelem.ref
+    stloc 'name_s15r'
+    // let sat_s15t
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'handler_s15n'
+    stelem.ref
+
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s15t__nested_2'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s15t'
+    ldloc 'ref_s15q'
+    ldloc 'name_s15r'
+    ldloc 'sat_s15t'
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::Subscribe(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
 
     ret
   }
 
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetInt_sAk__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s15t__nested_2'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAn',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAm',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAl'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'e_s15s'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sAl'
+    stloc 'e_s15s'
+
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'e_s15s'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotPlusEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sAm'
+    stloc 'eta_B1'
     ldarg __args
     ldc.i4 2
     ldelem.ref
-    stloc 'ds_sAn'
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'eta_B1'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'PlusEq_s15l__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetInt_s15v__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15y',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15x',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15w'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s15w'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s15x'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'ds_s15y'
     ldarg __args
     ldc.i4 3
     ldelem.ref
@@ -371,31 +1941,43 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetInt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcsetPropM_s15A__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B2',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'name_s15G',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ref_s15F',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s15E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'val_s15C',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15B'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'eta_B0'
+    stloc 'ds_s15B'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'eta_B1'
+    stloc 'val_s15C'
     ldarg __args
     ldc.i4 2
     ldelem.ref
-    stloc 'eta_B2'
-    ldarg __args
-    ldc.i4 3
-    ldelem.ref
     stloc 'void_0E'
 
-    ldloc 'eta_B0'
-    ldloc 'eta_B1'
-    ldloc 'eta_B2'
+    // case simple wild_s15E
+    ldloc 'ds_s15B'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_s15E'
+    ldloc 'wild_s15E'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ref_s15F'
+    ldloc 'wild_s15E'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 1
+    ldelem.ref
+    stloc 'name_s15G'
+    ldloc 'ref_s15F'
+    ldloc 'name_s15G'
+    ldloc 'val_s15C'
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetPropInt(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
 
@@ -403,19 +1985,60 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetAddChild_sAq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotDLRfSettableInt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAs',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAr'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sAr'
+    stloc 'eta_B0'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sAs'
+    stloc 'eta_B1'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'eta_B1'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s15A__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetAddChild_s15I__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15K',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15J'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s15J'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s15K'
     ldarg __args
     ldc.i4 2
     ldelem.ref
@@ -437,7 +2060,7 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetAddChild__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotaddChild__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -464,15 +2087,15 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunAvalonia_sAv__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunAvalonia_s15N__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAw'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15O'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sAw'
+    stloc 'ds_s15O'
     ldarg __args
     ldc.i4 1
     ldelem.ref
@@ -494,7 +2117,69 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunAvalonia__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'runAvalonia_s15Q__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s15U',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'callback_s15R'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'callback_s15R'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    // let sat_s15U
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'callback_s15R'
+    stelem.ref
+
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s15U__nested_3'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s15U'
+    ldloc 'sat_s15U'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::RunAvalonia(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s15U__nested_3'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'app_s15T'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'app_s15T'
+
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'app_s15T'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotrunAvalonia__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -508,27 +2193,38 @@
     ldelem.ref
     stloc 'void_0E'
 
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
     ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::RunAvalonia(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'runAvalonia_s15Q__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunApp_sAz__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunApp_s15W__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAB',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sAA'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15Y',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s15X'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sAA'
+    stloc 'ds_s15X'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sAB'
+    stloc 'ds_s15Y'
     ldarg __args
     ldc.i4 2
     ldelem.ref
@@ -550,7 +2246,7 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetRunApp__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotrunApp__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -577,23 +2273,23 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCallStr_sA4__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetSetOverride_s161__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sA7',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sA6',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sA5'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s164',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s163',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s162'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sA5'
+    stloc 'ds_s162'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sA6'
+    stloc 'ds_s163'
     ldarg __args
     ldc.i4 2
     ldelem.ref
-    stloc 'ds_sA7'
+    stloc 'ds_s164'
     ldarg __args
     ldc.i4 3
     ldelem.ref
@@ -603,7 +2299,10 @@
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Ref'
+    ldc.i4 1
+    ldc.i4 0
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     stelem.ref
 
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
@@ -612,7 +2311,7 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCallStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotsetOverride__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B2',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -638,25 +2337,25 @@
     ldloc 'eta_B1'
     ldloc 'eta_B2'
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::CallStr(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetOverride(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCall_szZ__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCallBase_s167__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sA1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sA0'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s169',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s168'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sA0'
+    stloc 'ds_s168'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sA1'
+    stloc 'ds_s169'
     ldarg __args
     ldc.i4 2
     ldelem.ref
@@ -666,7 +2365,10 @@
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Ref'
+    ldc.i4 1
+    ldc.i4 0
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     stelem.ref
 
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
@@ -675,7 +2377,7 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCall__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotcallBase__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -695,6 +2397,228 @@
 
     ldloc 'eta_B0'
     ldloc 'eta_B1'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::CallBase(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotMkMember__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'eta_B1'
+
+    ldc.i4 1
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'eta_B1'
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[]) // MkMember
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCallStr_s153__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s156',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s155',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s154'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s154'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s155'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'ds_s156'
+    ldarg __args
+    ldc.i4 3
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotRef'
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'invokeStr_s158__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'name_s15e',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ref_s15d',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s15c',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'arg_s15a',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s159'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s159'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'arg_s15a'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple wild_s15c
+    ldloc 'ds_s159'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_s15c'
+    ldloc 'wild_s15c'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ref_s15d'
+    ldloc 'wild_s15c'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 1
+    ldelem.ref
+    stloc 'name_s15e'
+    ldloc 'ref_s15d'
+    ldloc 'name_s15e'
+    ldloc 'arg_s15a'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::CallStr(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotinvokeStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'eta_B1'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'eta_B1'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'invokeStr_s158__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetCall_s14S__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14U',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14T'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14T'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s14U'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotRef'
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'invoke_s14W__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'name_s151',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ref_s150',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s14Z',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14X'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14X'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple wild_s14Z
+    ldloc 'ds_s14X'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_s14Z'
+    ldloc 'wild_s14Z'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ref_s150'
+    ldloc 'wild_s14Z'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 1
+    ldelem.ref
+    stloc 'name_s151'
+    ldloc 'ref_s150'
+    ldloc 'name_s151'
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::Call(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
 
@@ -702,92 +2626,7 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetGet_szI__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szK',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szJ'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ds_szJ'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'ds_szK'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Ref'
-    stelem.ref
-
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetGet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'eta_B0'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'eta_B1'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldloc 'eta_B0'
-    ldloc 'eta_B1'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::GetProp(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetNew_szE__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_szF'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ds_szF'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Ref'
-    stelem.ref
-
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetNew__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotinvoke__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -801,53 +2640,281 @@
     ldelem.ref
     stloc 'void_0E'
 
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
     ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'invoke_s14W__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetGet_s14h__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14j',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14i'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14i'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s14j'
+    ldarg __args
+    ldc.i4 2
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotRef'
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'getP_s14l__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'name_s14q',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ref_s14p',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s14o',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14m'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14m'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    // case simple wild_s14o
+    ldloc 'ds_s14m'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'wild_s14o'
+    ldloc 'wild_s14o'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ref_s14p'
+    ldloc 'wild_s14o'
+    castclass class [rts]SuperstringSolutions.HSNet.STG.CON
+    callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
+    ldc.i4 1
+    ldelem.ref
+    stloc 'name_s14q'
+    ldloc 'ref_s14p'
+    ldloc 'name_s14q'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::GetProp(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotgetP__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'eta_B0'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'getP_s14l__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'dotnetNew_s149__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s14a'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s14a'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotRef'
+    stelem.ref
+
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'new_s14c__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s14f',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRdDotNetClass_s14d'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'DLRdDotNetClass_s14d'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'void_0E'
+
+    // let sat_s14f
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'DLRdDotNetClass_s14d'
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s14f__nested_4'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s14f'
+    ldloc 'sat_s14f'
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::New(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
 
     ret
   }
 
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s14f__nested_4'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcmyEq_sLX__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotRef'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DotNetDotnew__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sM4',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_sM3',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sM2',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sM1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sM0',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sLZ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sLY'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sLY'
+    stloc 'eta_B0'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sLZ'
+    stloc 'void_0E'
 
-    // case simple wild_sM0
-    ldloc 'ds_sLY'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'eta_B0'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'new_s14c__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRcmyEq_s1fr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1fy',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_s1fx',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1fw',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1fv',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1fu',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1ft',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1fs'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'ds_s1fs'
+    ldarg __args
+    ldc.i4 1
+    ldelem.ref
+    stloc 'ds_s1ft'
+
+    // case simple wild_s1fu
+    ldloc 'ds_s1fs'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sM0'
-    ldloc 'wild_sM0'
-    stloc 'x_sM1'
-    // case simple wild_sM2
-    ldloc 'ds_sLZ'
+    stloc 'wild_s1fu'
+    ldloc 'wild_s1fu'
+    stloc 'x_s1fv'
+    // case simple wild_s1fw
+    ldloc 'ds_s1ft'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sM2'
-    ldloc 'wild_sM2'
-    stloc 'y_sM3'
-    // case default sat_sM4
-    ldloc 'x_sM1'
-    ldloc 'y_sM3'
+    stloc 'wild_s1fw'
+    ldloc 'wild_s1fw'
+    stloc 'y_s1fx'
+    // case default sat_s1fy
+    ldloc 'x_s1fv'
+    ldloc 'y_s1fx'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::EqEqHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'sat_sM4'
-    ldloc 'sat_sM4'
+    stloc 'sat_s1fy'
+    ldloc 'sat_s1fy'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::tagToEnumHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRfMyEqInt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotDLRfMyEqInt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -874,69 +2941,69 @@
     stelem.ref
 
     tail.
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcmyEq_sLX__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcmyEq_s1fr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'add__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotadd__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMd',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_sMc',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sMb',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sMa',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sM9',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sM8',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sM7'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1fH',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_s1fG',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1fF',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1fE',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1fD',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1fC',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1fB'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sM7'
+    stloc 'ds_s1fB'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sM8'
+    stloc 'ds_s1fC'
 
-    // case simple wild_sM9
-    ldloc 'ds_sM7'
+    // case simple wild_s1fD
+    ldloc 'ds_s1fB'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sM9'
-    ldloc 'wild_sM9'
-    stloc 'x_sMa'
-    // case simple wild_sMb
-    ldloc 'ds_sM8'
+    stloc 'wild_s1fD'
+    ldloc 'wild_s1fD'
+    stloc 'x_s1fE'
+    // case simple wild_s1fF
+    ldloc 'ds_s1fC'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sMb'
-    ldloc 'wild_sMb'
-    stloc 'y_sMc'
-    // case default sat_sMd
-    ldloc 'x_sMa'
-    ldloc 'y_sMc'
+    stloc 'wild_s1fF'
+    ldloc 'wild_s1fF'
+    stloc 'y_s1fG'
+    // case default sat_s1fH
+    ldloc 'x_s1fE'
+    ldloc 'y_s1fG'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::PlusHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'sat_sMd'
-    ldloc 'sat_sMd'
+    stloc 'sat_s1fH'
+    ldloc 'sat_s1fH'
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'lengthL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotlengthL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'case_result_4',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMl',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_sMk',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sMj',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'xs_sMi',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sMh',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sMg',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sMf'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'case_result_4',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1fP',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_s1fO',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1fN',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'xs_s1fM',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1fL',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1fK',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1fJ'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sMf'
+    stloc 'ds_s1fJ'
 
-    // case wild_sMg
-    ldloc 'ds_sMf'
+    // case wild_s1fK
+    ldloc 'ds_s1fJ'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sMg'
-    ldloc 'wild_sMg'
+    stloc 'wild_s1fK'
+    ldloc 'wild_s1fK'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CON
     ldfld int32 class [rts]SuperstringSolutions.HSNet.STG.CON::__CONSTAG__
     ldc.i4 1
     beq CASE_ALT_0_1
-    ldloc 'wild_sMg'
+    ldloc 'wild_s1fK'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CON
     ldfld int32 class [rts]SuperstringSolutions.HSNet.STG.CON::__CONSTAG__
     ldc.i4 2
@@ -947,39 +3014,39 @@
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
     br CASE_END_0
     CASE_ALT_1_2:
-    ldloc 'wild_sMg'
+    ldloc 'wild_s1fK'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CON
     callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sMh'
-    ldloc 'wild_sMg'
+    stloc 'ds_s1fL'
+    ldloc 'wild_s1fK'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CON
     callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
     ldc.i4 1
     ldelem.ref
-    stloc 'xs_sMi'
-    // case simple wild_sMj
+    stloc 'xs_s1fM'
+    // case simple wild_s1fN
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 1
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldloc 'xs_sMi'
+    ldloc 'xs_s1fM'
     stelem.ref
 
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'lengthL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotlengthL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sMj'
-    ldloc 'wild_sMj'
-    stloc 'y_sMk'
-    // case default sat_sMl
+    stloc 'wild_s1fN'
+    ldloc 'wild_s1fN'
+    stloc 'y_s1fO'
+    // case default sat_s1fP
     ldc.i4 1
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
-    ldloc 'y_sMk'
+    ldloc 'y_s1fO'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::PlusHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'sat_sMl'
-    ldloc 'sat_sMl'
+    stloc 'sat_s1fP'
+    ldloc 'sat_s1fP'
     br CASE_END_0
     CASE_DEFAULT_3:
     newobj instance void [System.Runtime]System.Exception::.ctor()
@@ -990,68 +3057,68 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'letTest__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotletTest__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMs',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMq',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMr',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sMp',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sMo',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'n_sMn'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1fW',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1fU',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1fV',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1fT',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1fS',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'n_s1fR'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'n_sMn'
+    stloc 'n_s1fR'
 
-    // case simple wild_sMo
-    ldloc 'n_sMn'
+    // case simple wild_s1fS
+    ldloc 'n_s1fR'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sMo'
-    ldloc 'wild_sMo'
-    stloc 'x_sMp'
-    // case default sat_sMr
-    ldloc 'x_sMp'
-    ldloc 'x_sMp'
+    stloc 'wild_s1fS'
+    ldloc 'wild_s1fS'
+    stloc 'x_s1fT'
+    // case default sat_s1fV
+    ldloc 'x_s1fT'
+    ldloc 'x_s1fT'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::PlusHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'sat_sMr'
-    // case default sat_sMq
-    ldloc 'x_sMp'
+    stloc 'sat_s1fV'
+    // case default sat_s1fU
+    ldloc 'x_s1fT'
     ldc.i4 2
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::PlusHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'sat_sMq'
-    // case default sat_sMs
-    ldloc 'sat_sMq'
-    ldloc 'sat_sMr'
+    stloc 'sat_s1fU'
+    // case default sat_s1fW
+    ldloc 'sat_s1fU'
+    ldloc 'sat_s1fV'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::PlusHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'sat_sMs'
-    ldloc 'sat_sMs'
+    stloc 'sat_s1fW'
+    ldloc 'sat_s1fW'
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'mapL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotmapL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'case_result_9',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMz',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMA',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'xs_sMy',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sMx',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sMw',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sMv',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sMu'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'case_result_9',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1g3',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1g4',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'xs_s1g2',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1g1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1g0',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1fZ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1fY'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sMu'
+    stloc 'ds_s1fY'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'ds_sMv'
+    stloc 'ds_s1fZ'
 
-    // case wild_sMw
-    ldloc 'ds_sMv'
+    // case wild_s1g0
+    ldloc 'ds_s1fZ'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sMw'
-    ldloc 'wild_sMw'
+    stloc 'wild_s1g0'
+    ldloc 'wild_s1g0'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CON
     ldfld int32 class [rts]SuperstringSolutions.HSNet.STG.CON::__CONSTAG__
     ldc.i4 1
     beq CASE_ALT_0_6
-    ldloc 'wild_sMw'
+    ldloc 'wild_s1g0'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CON
     ldfld int32 class [rts]SuperstringSolutions.HSNet.STG.CON::__CONSTAG__
     ldc.i4 2
@@ -1064,62 +3131,62 @@
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[]) // Nil
     br CASE_END_5
     CASE_ALT_1_7:
-    ldloc 'wild_sMw'
+    ldloc 'wild_s1g0'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CON
     callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
     ldc.i4 0
     ldelem.ref
-    stloc 'x_sMx'
-    ldloc 'wild_sMw'
+    stloc 'x_s1g1'
+    ldloc 'wild_s1g0'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CON
     callvirt instance class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.CON::get_Vals()
     ldc.i4 1
     ldelem.ref
-    stloc 'xs_sMy'
-    // let sat_sMA
+    stloc 'xs_s1g2'
+    // let sat_s1g4
     ldc.i4 2
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldloc 'ds_sMu'
+    ldloc 'ds_s1fY'
     stelem.ref
     dup
     ldc.i4 1
-    ldloc 'xs_sMy'
+    ldloc 'xs_s1g2'
     stelem.ref
 
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sMA__nested_0'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1g4__nested_5'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sMA'
-    // let sat_sMz
+    stloc 'sat_s1g4'
+    // let sat_s1g3
     ldc.i4 2
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldloc 'x_sMx'
+    ldloc 'x_s1g1'
     stelem.ref
     dup
     ldc.i4 1
-    ldloc 'ds_sMu'
+    ldloc 'ds_s1fY'
     stelem.ref
 
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sMz__nested_1'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1g3__nested_6'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sMz'
+    stloc 'sat_s1g3'
     ldc.i4 2
     ldc.i4 2
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldloc 'sat_sMz'
+    ldloc 'sat_s1g3'
     stelem.ref
     dup
     ldc.i4 1
-    ldloc 'sat_sMA'
+    ldloc 'sat_s1g4'
     stelem.ref
 
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[]) // Cons
@@ -1132,7 +3199,7 @@
     ret
   }
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMA__nested_0'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1g4__nested_5'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
 
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
@@ -1152,12 +3219,12 @@
     stelem.ref
 
     tail.
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'mapL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotmapL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sMz__nested_1'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1g3__nested_6'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
 
 
     ldarg __freeVars
@@ -1179,54 +3246,54 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'double__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotdouble__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sML',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sMK',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sMJ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sMI'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1gf',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1ge',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1gd',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1gc'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sMI'
+    stloc 'ds_s1gc'
 
-    // case simple wild_sMJ
-    ldloc 'ds_sMI'
+    // case simple wild_s1gd
+    ldloc 'ds_s1gc'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sMJ'
-    ldloc 'wild_sMJ'
-    stloc 'x_sMK'
-    // case default sat_sML
-    ldloc 'x_sMK'
-    ldloc 'x_sMK'
+    stloc 'wild_s1gd'
+    ldloc 'wild_s1gd'
+    stloc 'x_s1ge'
+    // case default sat_s1gf
+    ldloc 'x_s1ge'
+    ldloc 'x_s1ge'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::PlusHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'sat_sML'
-    ldloc 'sat_sML'
+    stloc 'sat_s1gf'
+    ldloc 'sat_s1gf'
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'isZero__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotisZero__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sMQ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sMP',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sMO',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sMN'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1gk',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1gj',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1gi',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1gh'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sMN'
+    stloc 'ds_s1gh'
 
-    // case simple wild_sMO
-    ldloc 'ds_sMN'
+    // case simple wild_s1gi
+    ldloc 'ds_s1gh'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sMO'
-    ldloc 'wild_sMO'
-    stloc 'x_sMP'
-    // case wild_sMQ
-    ldloc 'x_sMP'
+    stloc 'wild_s1gi'
+    ldloc 'wild_s1gi'
+    stloc 'x_s1gj'
+    // case wild_s1gk
+    ldloc 'x_s1gj'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sMQ'
-    ldloc 'wild_sMQ'
+    stloc 'wild_s1gk'
+    ldloc 'wild_s1gk'
     castclass class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>
     callvirt instance !0 class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::get_Val()
     ldc.i4 0
@@ -1250,34 +3317,34 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDottestEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_sMU',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sMT',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRdMyEq_sMS'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_s1go',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1gn',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'DLRdMyEq_s1gm'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'DLRdMyEq_sMS'
+    stloc 'DLRdMyEq_s1gm'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'x_sMT'
+    stloc 'x_s1gn'
     ldarg __args
     ldc.i4 2
     ldelem.ref
-    stloc 'y_sMU'
+    stloc 'y_s1go'
 
-    ldloc 'DLRdMyEq_sMS'
+    ldloc 'DLRdMyEq_s1gm'
     ldc.i4 2
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldloc 'x_sMT'
+    ldloc 'x_s1gn'
     stelem.ref
     dup
     ldc.i4 1
-    ldloc 'y_sMU'
+    ldloc 'y_s1go'
     stelem.ref
 
     tail.
@@ -1287,540 +3354,215 @@
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStrLn_sMV__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDottestEqInts__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 's_sMW'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h2',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_s1h1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1h0',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1gZ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_s1gY',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_s1gX',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_s1gW'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 's_sMW'
+    stloc 'x_s1gW'
     ldarg __args
     ldc.i4 1
     ldelem.ref
-    stloc 'void_0E'
+    stloc 'y_s1gX'
 
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldc.i4 1
-    ldc.i4 0
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stelem.ref
-
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStrLn__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'eta_B0'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldloc 'eta_B0'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::putStrLnHash_IO(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStr_sMZ__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 's_sN0'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 's_sN0'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldc.i4 1
-    ldc.i4 0
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stelem.ref
-
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'putStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'eta_B0'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldloc 'eta_B0'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::putStrHash_IO(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'appendString__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ys_sN5',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'xs_sN4'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'xs_sN4'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'ys_sN5'
-
-    ldloc 'ys_sN5'
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'bindIO_sN6__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNc',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNa',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'k_sN8',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sN7'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ds_sN7'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'k_sN8'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'void_0E'
-
-    // case simple ds_sNa
-    ldloc 'ds_sN7'
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    stelem.ref
-
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    // case simple wild_s1gY
+    ldloc 'x_s1gW'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNa'
-    ldloc 'ds_sNa'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sNc'
-    ldloc 'k_sN8'
-    ldc.i4 2
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldloc 'ipv_sNc'
-    stelem.ref
-    dup
-    ldc.i4 1
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    stelem.ref
-
-    tail.
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'bindIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'eta_B0'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'eta_B1'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 3
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldloc 'eta_B0'
-    stelem.ref
-    dup
-    ldc.i4 1
-    ldloc 'eta_B1'
-    stelem.ref
-    dup
-    ldc.i4 2
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    stelem.ref
-
-    tail.
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindIO_sN6__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'returnIO_sNe__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'a_sNf'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'a_sNf'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldloc 'a_sNf'
-    stelem.ref
-
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'returnIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'eta_B0'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 2
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldloc 'eta_B0'
-    stelem.ref
-    dup
-    ldc.i4 1
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    stelem.ref
-
-    tail.
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnIO_sNe__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'thenIO_sNi__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNo',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNm',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'k_sNk',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNj'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ds_sNj'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'k_sNk'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'void_0E'
-
-    // case simple ds_sNm
-    ldloc 'ds_sNj'
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    stelem.ref
-
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    stloc 'wild_s1gY'
+    ldloc 'wild_s1gY'
+    stloc 'x_s1gZ'
+    // case simple wild_s1h0
+    ldloc 'y_s1gX'
     call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNm'
-    ldloc 'ds_sNm'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sNo'
-    ldloc 'k_sNk'
-    ldc.i4 1
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    stelem.ref
-
-    tail.
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    stloc 'wild_s1h0'
+    ldloc 'wild_s1h0'
+    stloc 'y_s1h1'
+    // case default sat_s1h2
+    ldloc 'x_s1gZ'
+    ldloc 'y_s1h1'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::EqEqHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    stloc 'sat_s1h2'
+    ldloc 'sat_s1h2'
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::tagToEnumHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'thenIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hP__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hO'
     )
 
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'eta_B0'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'eta_B1'
-    ldarg __args
-    ldc.i4 2
-    ldelem.ref
-    stloc 'void_0E'
 
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 3
-    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
-    dup
-    ldc.i4 0
-    ldloc 'eta_B0'
-    stelem.ref
-    dup
-    ldc.i4 1
-    ldloc 'eta_B1'
-    stelem.ref
-    dup
-    ldc.i4 2
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    stelem.ref
-
-    tail.
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenIO_sNi__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'main_sNq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOv',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNv',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNt',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNs',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'void_0E'
-
-    // let sat_sNs
+    // let sat_s1hO
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sNs__nested_2'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hO__nested_7'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sNs'
-    // case simple ds_sNt
-    ldloc 'sat_sNs'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::putStrLnHash_IO(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNt'
-    ldloc 'ds_sNt'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
+    stloc 'sat_s1hO'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hO'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunDotNet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hI__nested_13'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunApp'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
     ldc.i4 0
     ldelem.ref
-    stloc 'ipv_sNv'
-    // let sat_sOv
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hF__nested_16'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotcontent'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hG__nested_15'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hF'
+    )
+
+
+    // let sat_s1hF
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
+
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sOv__nested_3'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sOv'
-    ldloc 'sat_sOv'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::RunAvalonia(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hF__nested_16'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hF'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableRef'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hF'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNs__nested_2'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hD__nested_18'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
 
 
-    ldstr "Starting Avalonia app..."
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotaddChild'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
 
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNy__nested_4'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Avalonia.Controls.Window"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sND__nested_5'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Haskell Avalonia App"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNC__nested_6'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hB__nested_20'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
 
 
-    ldstr "Title"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotaddChild'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
 
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNH__nested_7'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Width"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNM__nested_8'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Height"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNR__nested_9'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Avalonia.Controls.StackPanel"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNV__nested_10'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Avalonia.Controls.TextBlock"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sO0__nested_11'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Hello from Haskell!"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNZ__nested_12'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Text"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sO4__nested_13'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Avalonia.Controls.Button"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sO9__nested_14'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Click Me!"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sO8__nested_15'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Content"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOg__nested_17'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hx__nested_24'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
 
 
     ldstr "Clicked from Haskell!"
@@ -1829,40 +3571,385 @@
     ret
   }
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOf__nested_18'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hw__nested_25'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
 
 
-    ldstr "Content"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotcontent'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOh__nested_16'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hy__nested_23'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOf',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOg',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sOe'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hw',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hx',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_s1hv'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'ds_sOe'
+    stloc 'ds_s1hv'
 
-    // let sat_sOg
+    // let sat_s1hx
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sOg__nested_17'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hx__nested_24'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sOg'
-    // let sat_sOf
+    stloc 'sat_s1hx'
+    // let sat_s1hw
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hw__nested_25'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hw'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableList'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hw'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldloc 'sat_s1hx'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hu__nested_26'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotclick'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hz__nested_22'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hu',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hy'
+    )
+
+
+    // let sat_s1hy
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hy__nested_23'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hy'
+    // let sat_s1hu
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hu__nested_26'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hu'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotPlusEq'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hu'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hy'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hs__nested_28'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Click Me!"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hr__nested_29'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotcontent'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1ht__nested_27'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hr',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hs'
+    )
+
+
+    // let sat_s1hs
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sOf__nested_18'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hs__nested_28'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sOf'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetStr'
+    stloc 'sat_s1hs'
+    // let sat_s1hr
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hr__nested_29'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hr'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableList'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hr'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldloc 'sat_s1hs'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hA__nested_21'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1ht',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hz'
+    )
+
+
+    // let sat_s1hz
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hz__nested_22'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hz'
+    // let sat_s1ht
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1ht__nested_27'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1ht'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1ht'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hz'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hC__nested_19'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hA',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hB'
+    )
+
+
+    // let sat_s1hB
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 2
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hB__nested_20'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hB'
+    // let sat_s1hA
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hA__nested_21'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hA'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hA'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hB'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hE__nested_17'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hC',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hD'
+    )
+
+
+    // let sat_s1hD
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hD__nested_18'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hD'
+    // let sat_s1hC
     ldc.i4 3
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
@@ -1873,11 +3960,32 @@
     stelem.ref
     dup
     ldc.i4 1
-    ldloc 'sat_sOf'
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
     stelem.ref
     dup
     ldc.i4 2
-    ldloc 'sat_sOg'
+    ldarg __freeVars
+    ldc.i4 2
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hC__nested_19'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hC'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hC'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hD'
     stelem.ref
 
     tail.
@@ -1886,403 +3994,967 @@
     ret
   }
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOd__nested_19'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Click"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOr__nested_20'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
-
-
-    ldstr "Content"
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
-
-    ret
-  }
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOv__nested_3'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hH__nested_14'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sOu',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sOs',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOr',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sOq',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sOo',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sOn',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sOl',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sOk',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sOi',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOd',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sOh',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sOc',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sOa',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sO8',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sO9',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sO7',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sO5',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sO4',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sO3',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sO1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNZ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sO0',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNY',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNW',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNV',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNU',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNS',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNR',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNQ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNO',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNM',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNN',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNL',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNJ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNH',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNI',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNG',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNE',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNC',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sND',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ipv_sNB',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ds_sNz',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sNy',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'app_sNw'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hE',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hG'
     )
 
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'app_sNw'
-    ldarg __args
-    ldc.i4 1
-    ldelem.ref
-    stloc 'void_0E'
 
-    // let sat_sNy
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sNy__nested_4'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sNy'
-    // case simple ds_sNz
-    ldloc 'sat_sNy'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::New(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNz'
-    ldloc 'ds_sNz'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sNB'
-    // let sat_sND
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sND__nested_5'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sND'
-    // let sat_sNC
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sNC__nested_6'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sNC'
-    // case simple ds_sNE
-    ldloc 'ipv_sNB'
-    ldloc 'sat_sNC'
-    ldloc 'sat_sND'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetPropStr(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNE'
-    ldloc 'ds_sNE'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sNG'
-    // let sat_sNI
-    ldc.i4 500
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
-    stloc 'sat_sNI'
-    // let sat_sNH
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sNH__nested_7'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sNH'
-    // case simple ds_sNJ
-    ldloc 'ipv_sNB'
-    ldloc 'sat_sNH'
-    ldloc 'sat_sNI'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetPropInt(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNJ'
-    ldloc 'ds_sNJ'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sNL'
-    // let sat_sNN
-    ldc.i4 350
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
-    stloc 'sat_sNN'
-    // let sat_sNM
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sNM__nested_8'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sNM'
-    // case simple ds_sNO
-    ldloc 'ipv_sNB'
-    ldloc 'sat_sNM'
-    ldloc 'sat_sNN'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetPropInt(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNO'
-    ldloc 'ds_sNO'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sNQ'
-    // let sat_sNR
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sNR__nested_9'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sNR'
-    // case simple ds_sNS
-    ldloc 'sat_sNR'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::New(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNS'
-    ldloc 'ds_sNS'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sNU'
-    // let sat_sNV
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sNV__nested_10'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sNV'
-    // case simple ds_sNW
-    ldloc 'sat_sNV'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::New(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sNW'
-    ldloc 'ds_sNW'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sNY'
-    // let sat_sO0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sO0__nested_11'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sO0'
-    // let sat_sNZ
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sNZ__nested_12'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sNZ'
-    // case simple ds_sO1
-    ldloc 'ipv_sNY'
-    ldloc 'sat_sNZ'
-    ldloc 'sat_sO0'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetPropStr(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sO1'
-    ldloc 'ds_sO1'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sO3'
-    // let sat_sO4
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sO4__nested_13'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sO4'
-    // case simple ds_sO5
-    ldloc 'sat_sO4'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::New(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sO5'
-    ldloc 'ds_sO5'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sO7'
-    // let sat_sO9
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sO9__nested_14'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sO9'
-    // let sat_sO8
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sO8__nested_15'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sO8'
-    // case simple ds_sOa
-    ldloc 'ipv_sO7'
-    ldloc 'sat_sO8'
-    ldloc 'sat_sO9'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetPropStr(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sOa'
-    ldloc 'ds_sOa'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sOc'
-    // let sat_sOh
-    ldc.i4 1
+    // let sat_s1hG
+    ldc.i4 2
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldloc 'ipv_sO7'
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 3
+    ldelem.ref
     stelem.ref
 
-    ldc.i4 1
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sOh__nested_16'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sOh'
-    // let sat_sOd
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sOd__nested_19'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hG__nested_15'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sOd'
-    // case simple ds_sOi
-    ldloc 'ipv_sO7'
-    ldloc 'sat_sOd'
-    ldloc 'sat_sOh'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::Subscribe(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sOi'
-    ldloc 'ds_sOi'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sOk'
-    // case simple ds_sOl
-    ldloc 'ipv_sNU'
-    ldloc 'ipv_sNY'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::AddChild(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sOl'
-    ldloc 'ds_sOl'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sOn'
-    // case simple ds_sOo
-    ldloc 'ipv_sNU'
-    ldloc 'ipv_sO7'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::AddChild(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sOo'
-    ldloc 'ds_sOo'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sOq'
-    // let sat_sOr
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_sOr__nested_20'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stloc 'sat_sOr'
-    // case simple ds_sOs
-    ldloc 'ipv_sNB'
-    ldloc 'sat_sOr'
-    ldloc 'ipv_sNU'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::SetProp(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'ds_sOs'
-    ldloc 'ds_sOs'
-    castclass class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE
-    ldfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] class [rts]SuperstringSolutions.HSNet.STG.UNBOXED_TUPLE::Fields
-    ldc.i4 0
-    ldelem.ref
-    stloc 'ipv_sOu'
-    ldloc 'app_sNw'
-    ldloc 'ipv_sNB'
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.DOTNET::RunApp(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-
-    ret
-  }
-
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'main__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
-    .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'void_0E'
-    )
-
-    ldarg __args
-    ldc.i4 0
-    ldelem.ref
-    stloc 'void_0E'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 1
+    stloc 'sat_s1hG'
+    // let sat_s1hE
+    ldc.i4 3
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN [rts]SuperstringSolutions.HSNet.STG.STATE_TOKEN::Instance
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldarg __freeVars
+    ldc.i4 2
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hE__nested_17'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hE'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hE'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hG'
     stelem.ref
 
     tail.
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'main_sNq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
-
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'testEqInts__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hJ__nested_12'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
-      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_sPa',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_sP9',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sP8',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sP7',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'wild_sP6',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'y_sP5',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'x_sP4'
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hH',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hI',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'btn_s1hq'
     )
 
     ldarg __args
     ldc.i4 0
     ldelem.ref
-    stloc 'x_sP4'
-    ldarg __args
+    stloc 'btn_s1hq'
+
+    // let sat_s1hI
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 3
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 2
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hI__nested_13'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hI'
+    // let sat_s1hH
+    ldc.i4 4
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'btn_s1hq'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldarg __freeVars
     ldc.i4 1
     ldelem.ref
-    stloc 'y_sP5'
+    stelem.ref
+    dup
+    ldc.i4 3
+    ldarg __freeVars
+    ldc.i4 2
+    ldelem.ref
+    stelem.ref
 
-    // case simple wild_sP6
-    ldloc 'x_sP4'
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sP6'
-    ldloc 'wild_sP6'
-    stloc 'x_sP7'
-    // case simple wild_sP8
-    ldloc 'y_sP5'
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::EVAL(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'wild_sP8'
-    ldloc 'wild_sP8'
-    stloc 'y_sP9'
-    // case default sat_sPa
-    ldloc 'x_sP7'
-    ldloc 'y_sP9'
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::EqEqHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
-    stloc 'sat_sPa'
-    ldloc 'sat_sPa'
-    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::tagToEnumHash(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hH__nested_14'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hH'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hH'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hI'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hn__nested_32'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Hello from Haskell!"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hm__nested_33'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotTextBlockDottext'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1ho__nested_31'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hm',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hn'
+    )
+
+
+    // let sat_s1hn
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hn__nested_32'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hn'
+    // let sat_s1hm
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hm__nested_33'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hm'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableList'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hm'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldloc 'sat_s1hn'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hp__nested_30'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1ho'
+    )
+
+
+    // let sat_s1ho
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1ho__nested_31'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1ho'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1ho'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotcreate'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hK__nested_11'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hp',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hJ',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'label_s1hl'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'label_s1hl'
+
+    // let sat_s1hJ
+    ldc.i4 4
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'label_s1hl'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 3
+    ldarg __freeVars
+    ldc.i4 2
+    ldelem.ref
+    stelem.ref
+
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hJ__nested_12'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hJ'
+    // let sat_s1hp
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'label_s1hl'
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hp__nested_30'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hp'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotbindDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hp'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hJ'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hL__nested_10'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hK',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'panel_s1hk'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'panel_s1hk'
+
+    // let sat_s1hK
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'panel_s1hk'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldarg __freeVars
+    ldc.i4 1
+    ldelem.ref
+    stelem.ref
+
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hK__nested_11'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hK'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotbindDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotTextBlockDotcreate'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hK'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hf__nested_37'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotheight'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hh__nested_36'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hf',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hg'
+    )
+
+
+    // let sat_s1hg
+    ldc.i4 350
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
+    stloc 'sat_s1hg'
+    // let sat_s1hf
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hf__nested_37'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hf'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableInt'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hf'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldloc 'sat_s1hg'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hb__nested_40'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotwidth'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hd__nested_39'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hb',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hc'
+    )
+
+
+    // let sat_s1hc
+    ldc.i4 500
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
+    stloc 'sat_s1hc'
+    // let sat_s1hb
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hb__nested_40'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hb'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableInt'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hb'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldloc 'sat_s1hc'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h9__nested_42'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Haskell Avalonia App"
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h8__nested_43'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDottitle'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1ha__nested_41'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h8',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h9'
+    )
+
+
+    // let sat_s1h9
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1h9__nested_42'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1h9'
+    // let sat_s1h8
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1h8__nested_43'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1h8'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableList'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1h8'
+    stelem.ref
+    dup
+    ldc.i4 2
+    ldloc 'sat_s1h9'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1he__nested_38'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1ha',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hd'
+    )
+
+
+    // let sat_s1hd
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hd__nested_39'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hd'
+    // let sat_s1ha
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1ha__nested_41'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1ha'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1ha'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hd'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hi__nested_35'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1he',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hh'
+    )
+
+
+    // let sat_s1hh
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hh__nested_36'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hh'
+    // let sat_s1he
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1he__nested_38'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1he'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1he'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hh'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hj__nested_34'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hi'
+    )
+
+
+    // let sat_s1hi
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hi__nested_35'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hi'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hi'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotStackPanelDotcreate'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hM__nested_9'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hj',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hL',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'win_s1h7'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'win_s1h7'
+
+    // let sat_s1hL
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'win_s1h7'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldarg __freeVars
+    ldc.i4 0
+    ldelem.ref
+    stelem.ref
+
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hL__nested_10'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hL'
+    // let sat_s1hj
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'win_s1h7'
+    stelem.ref
+
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hj__nested_34'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hj'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotbindDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hj'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hL'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hN__nested_8'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hM',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'app_s1h6'
+    )
+
+    ldarg __args
+    ldc.i4 0
+    ldelem.ref
+    stloc 'app_s1h6'
+
+    // let sat_s1hM
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'app_s1h6'
+    stelem.ref
+
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hM__nested_9'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hM'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotbindDN'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotcreate'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldloc 'sat_s1hM'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hO__nested_7'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1hN'
+    )
+
+
+    // let sat_s1hN
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hN__nested_8'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1hN'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunAvalonia'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1hN'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
 
     ret
   }
 
 
-  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'Cons__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h5__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+    .locals init (
+      class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h4'
+    )
+
+
+    // let sat_s1h4
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1h4__nested_44'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stloc 'sat_s1h4'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotputStrLn'
+    ldc.i4 1
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldloc 'sat_s1h4'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'sat_s1h4__nested_44'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldstr "Starting Avalonia app..."
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.PRIMOPS::unpackCStringHash(string)
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotmain__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars) cil managed {
+
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenIO'
+    ldc.i4 2
+    newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
+    dup
+    ldc.i4 0
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1h5'
+    stelem.ref
+    dup
+    ldc.i4 1
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hP'
+    stelem.ref
+
+    tail.
+    call class [rts]SuperstringSolutions.HSNet.STG.CLOSURE [rts]SuperstringSolutions.HSNet.STG.STG::APPLY(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+
+    ret
+  }
+
+
+  .method public static hidebysig class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'ExampleDotCons__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __freeVars, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] __args) cil managed {
     .locals init (
       class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B1',     class [rts]SuperstringSolutions.HSNet.STG.CLOSURE 'eta_B0'
     )
@@ -2352,457 +5024,874 @@
 // ========== Static Initializer ==========
   .method private specialname rtspecialname static void .cctor() cil managed {
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
+    ldc.i4 1
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSet_szN__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_smp__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSet_szN'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_smp'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
+    ldc.i4 1
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotDLRfDotNetClassTYPEButton__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSet'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotDLRfDotNetClassTYPEButton'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetStr_szT__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetStr_szT'
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotcontent__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotcontent'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotclick__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotclick'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotcreate__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotButtonDotcreate'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_sng__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetStr'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_sng'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotStackPanelDotDLRfDotNetClassTYPEStackPanel__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotStackPanelDotDLRfDotNetClassTYPEStackPanel'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotStackPanelDotcreate__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotStackPanelDotcreate'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_soe__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_soe'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotTextBlockDotDLRfDotNetClassTYPETextBlock__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotTextBlockDotDLRfDotNetClassTYPETextBlock'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotTextBlockDottext__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotTextBlockDottext'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotTextBlockDotcreate__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotTextBlockDotcreate'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_szQ__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_szQ'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotDLRfDotNetClassTYPEWindow__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotDLRfDotNetClassTYPEWindow'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_szT__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcdotnetClassNameP_szT'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotDLRfDotNetClassTYPEExtWindow__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotDLRfDotNetClassTYPEExtWindow'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcupcast_szW__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcupcast_szW'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotDLRfInheritsTYPETYPEExtWindowWindow__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotDLRfInheritsTYPETYPEExtWindowWindow'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDottitle__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDottitle'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotwidth__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotwidth'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotheight__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotheight'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotcontent__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotcontent'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetToString_sAa__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotonOpened__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetToString_sAa'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotonOpened'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetToString__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotonClosing__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetToString'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotonClosing'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetOn_sAe__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetOn_sAe'
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotcreate__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotcreate'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetOn__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetOn'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetInt_sAk__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetInt_sAk'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetInt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetInt'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 3
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetAddChild_sAq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetAddChild_sAq'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 3
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetAddChild__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetAddChild'
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotcreateExt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'AvaloniaDotControlsDotWindowDotcreateExt'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunAvalonia_sAv__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRdmupcast__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunAvalonia_sAv'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRdmupcast'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'unDotNet_s134__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'unDotNet_s134'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotunDotNet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotunDotNet'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'runDotNet_s137__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'runDotNet_s137'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunDotNet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunDotNet'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindDN_s13a__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindDN_s13a'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotbindDN__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotbindDN'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenDN_s13i__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenDN_s13i'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenDN'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunAvalonia__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnDN_s13q__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunAvalonia'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnDN_s13q'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotreturnDN__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotreturnDN'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'liftIO_s13u__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'liftIO_s13u'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 1
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotliftIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotliftIO'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDot'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 3
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunApp_sAz__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunApp_sAz'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDotEq'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStrLn_s13E__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStrLn_s13E'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotputStrLn__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotputStrLn'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStr_s13I__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStr_s13I'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotputStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotputStr'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotappendString__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotappendString'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 3
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunApp__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindIO_s13P__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunApp'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindIO_s13P'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotbindIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotbindIO'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnIO_s13X__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnIO_s13X'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotreturnIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotreturnIO'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenIO_s141__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenIO_s141'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotthenIO'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 4
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSet_s14s__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSet_s14s'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s14x__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s14x'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableRef__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableRef'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 4
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetStr_s14F__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetStr_s14F'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s14K__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s14K'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableList__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableList'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 4
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetOn_s15g__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetOn_s15g'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'PlusEq_s15l__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'PlusEq_s15l'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotPlusEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotPlusEq'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 4
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetInt_s15v__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetInt_s15v'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s15A__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcsetPropM_s15A'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableInt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotDLRfSettableInt'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetAddChild_s15I__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetAddChild_s15I'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotaddChild__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotaddChild'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunAvalonia_s15N__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunAvalonia_s15N'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'runAvalonia_s15Q__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'runAvalonia_s15Q'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunAvalonia__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunAvalonia'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunApp_s15W__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetRunApp_s15W'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunApp__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotrunApp'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 4
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetOverride_s161__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetSetOverride_s161'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 4
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotsetOverride__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotsetOverride'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCallBase_s167__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCallBase_s167'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 3
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotcallBase__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotcallBase'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotMkMember__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotMkMember'
 
     ldc.i4 1
     ldc.i4 0
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Ref'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotRef'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 4
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCallStr_sA4__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCallStr_s153__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCallStr_sA4'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 4
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCallStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCallStr'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCallStr_s153'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 3
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCall_szZ__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'invokeStr_s158__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCall_szZ'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'invokeStr_s158'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 3
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCall__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotinvokeStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCall'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotinvokeStr'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 3
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetGet_szI__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCall_s14S__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetGet_szI'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetCall_s14S'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'invoke_s14W__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'invoke_s14W'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotinvoke__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotinvoke'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 3
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetGet__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetGet_s14h__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetGet'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetGet_s14h'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetNew_szE__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'getP_s14l__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetNew_szE'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'getP_s14l'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetNew__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotgetP__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetNew'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotgetP'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcmyEq_sLX__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetNew_s149__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcmyEq_sLX'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'dotnetNew_s149'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRfMyEqInt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'new_s14c__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRfMyEqInt'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'new_s14c'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'add__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotnew__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'add'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DotNetDotnew'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcmyEq_s1fr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'DLRcmyEq_s1fr'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotDLRfMyEqInt__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotDLRfMyEqInt'
+
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
+    ldc.i4 2
+    ldnull
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotadd__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotadd'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 1
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'lengthL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotlengthL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'lengthL'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotlengthL'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 1
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'letTest__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotletTest__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'letTest'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotletTest'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'mapL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotmapL__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'mapL'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotmapL'
 
     ldc.i4 1
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sMB'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g5'
 
     ldc.i4 2
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sMC'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g6'
 
     ldc.i4 3
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CONPRIM`1<int32>::.ctor(!0)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sMD'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g7'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 1
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'double__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotdouble__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'double'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotdouble'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 1
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'isZero__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotisZero__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'isZero'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotisZero'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 3
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDottestEq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testEq'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDottestEq'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStrLn_sMV__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDottestEqInts__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStrLn_sMV'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDottestEqInts'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStrLn__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStrLn'
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hP__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1hP'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStr_sMZ__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStr_sMZ'
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1h5__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'sat_s1h5'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStr__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'putStr'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 2
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'appendString__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'appendString'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 3
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindIO_sN6__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindIO_sN6'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 3
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'bindIO'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 2
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnIO_sNe__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnIO_sNe'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 2
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'returnIO'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 3
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenIO_sNi__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenIO_sNi'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 3
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenIO__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'thenIO'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 1
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'main_sNq__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'main_sNq'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 1
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'main__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'main'
-
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
-    ldc.i4 2
-    ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testEqInts__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
-    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testEqInts'
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotmain__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    newobj instance void class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
+    newobj instance void class [rts]SuperstringSolutions.HSNet.STG.THUNK::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [System.Runtime]System.Func`2<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotmain'
 
     ldc.i4 1
     ldc.i4 0
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Nil'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotNil'
 
     ldc.i4 2
     ldc.i4 2
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sMD'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g7'
     stelem.ref
     dup
     ldc.i4 1
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Nil'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotNil'
     stelem.ref
 
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sME'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g8'
 
     ldc.i4 2
     ldc.i4 2
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sMC'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g6'
     stelem.ref
     dup
     ldc.i4 1
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sME'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g8'
     stelem.ref
 
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sMF'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g9'
 
     ldc.i4 2
     ldc.i4 2
     newarr class [rts]SuperstringSolutions.HSNet.STG.CLOSURE
     dup
     ldc.i4 0
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sMB'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g5'
     stelem.ref
     dup
     ldc.i4 1
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_sMF'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList_s1g9'
     stelem.ref
 
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.CON::.ctor(int32, class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'testList'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDottestList'
 
     ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[] [rts]SuperstringSolutions.HSNet.STG.CLOSURE::EMPTY
     ldc.i4 2
     ldnull
-    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Cons__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
+    ldftn class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotCons__body'(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[])
     newobj instance void class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>::.ctor(object, native int)
     newobj instance void class [rts]SuperstringSolutions.HSNet.STG.FUN::.ctor(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], int32, class [System.Runtime]System.Func`3<class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE[], class [rts]SuperstringSolutions.HSNet.STG.CLOSURE>)
-    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'Cons'
+    stsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotCons'
 
     ret
   }
@@ -2810,7 +5899,7 @@
 // ========== Entry Point ==========
   .method public static void Main(string[] args) cil managed {
     .entrypoint
-    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'main'
+    ldsfld class [rts]SuperstringSolutions.HSNet.STG.CLOSURE HsGenerated.Module::'ExampleDotmain'
     call void [rts]SuperstringSolutions.HSNet.STG.STG::RunMain(class [rts]SuperstringSolutions.HSNet.STG.CLOSURE)
     ret
   }

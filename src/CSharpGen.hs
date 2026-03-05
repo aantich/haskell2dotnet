@@ -16,6 +16,8 @@ import Data.List.Index (imapM, ifind)
 import Data.Foldable (foldlM)
 import Control.Monad (liftM2, foldM)
 import Control.Monad.State
+import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
 
 -- to C#
 class CSharpable a where
@@ -82,7 +84,7 @@ genClosureFull addVar n fv ar c con addRet = do
     incTab
     -- For FUN: unpack __args into named local variables
     argUnpack <- if isFun
-        then fmap concat $ imapM (\i v -> stab ("var " ++ funString2String (showGhc v) ++ " = __args[" ++ show i ++ "];\n")) ar
+        then fmap concat $ imapM (\i v -> stab ("var " ++ funString2String (var2IdName v) ++ " = __args[" ++ show i ++ "];\n")) ar
         else return ""
     -- Inside the lambda, freeVars are always accessed via __freeVars[i]
     s2 <- withFreeVars "__freeVars" fv (toCSharp c)
@@ -98,13 +100,13 @@ genClosureFull addVar n fv ar c con addRet = do
 
 -- converting free vars to arguments in a new closure object call
 freeVars2CSharp [] = "CLOSURE.EMPTY"
-freeVars2CSharp (x:xs) =  (foldl fn ("new CLOSURE[] {" ++ showGhc x) xs) ++ "}"
-    where fn acc v = acc ++ ", " ++ showGhc v
+freeVars2CSharp (x:xs) =  (foldl fn ("new CLOSURE[] {" ++ var2IdName x) xs) ++ "}"
+    where fn acc v = acc ++ ", " ++ var2IdName v
 
 -- converting function arguments to proper function call syntax in c#
 args2CSharp [] = "()"
-args2CSharp (x:xs) =  (foldl fn ("(" ++ showGhc x) xs) ++ ")"
-    where fn acc v = acc ++ ", " ++ showGhc v
+args2CSharp (x:xs) =  (foldl fn ("(" ++ var2IdName x) xs) ++ ")"
+    where fn acc v = acc ++ ", " ++ var2IdName v
 
 -- Generic arg lookup: converts a list of items using a converter function,
 -- wrapping in the given delimiters (or returning emptyCase for empty list)
@@ -121,9 +123,9 @@ lookupArgs _emptyCase open close convert (x:xs) = do
 -- Convert a StgArg (literal or variable) with free var lookup
 convertStgArg :: StgArg -> SM String
 convertStgArg (StgLitArg lit) = pure $ lit2CSharp lit
-convertStgArg (StgVarArg x)  = case knownNullaryCon (showGhc x) of
+convertStgArg (StgVarArg x)  = case knownNullaryCon (stripModulePrefix (var2IdName x)) of
     Just cs -> pure cs
-    Nothing -> lookupFreeVar (showGhc x)
+    Nothing -> lookupFreeVar (var2IdName x)
 
 -- | Known nullary constructors/values that need special C# representation
 knownNullaryCon :: String -> Maybe String
@@ -141,15 +143,15 @@ lookupFreeVar :: String -> SM String
 lookupFreeVar name = do
     freeVars <- readFreeVars
     fvName <- getFreeVarsName
-    let fv = ifind (\i el -> name == (showGhc el) ) freeVars
+    let fv = ifind (\i el -> name == var2IdName el ) freeVars
     return $ maybe (funString2String name) ( \(i,_) -> fvName ++ "[" ++ show i ++ "]" ) fv
 
 -- Convert a StgArg to raw (unboxed) C# value — no CONPRIM wrapping for literals
 convertStgArgRaw :: StgArg -> SM String
 convertStgArgRaw (StgLitArg lit) = pure $ lit2CSharpRaw lit
-convertStgArgRaw (StgVarArg x)  = case knownNullaryCon (showGhc x) of
+convertStgArgRaw (StgVarArg x)  = case knownNullaryCon (stripModulePrefix (var2IdName x)) of
     Just cs -> pure cs
-    Nothing -> lookupFreeVar (showGhc x)
+    Nothing -> lookupFreeVar (var2IdName x)
 
 -- Primitive boxing constructor args: raw values, comma-separated
 primArgs2CSharpLookup :: [StgArg] -> SM String
@@ -157,7 +159,7 @@ primArgs2CSharpLookup = lookupArgs "" "" "" convertStgArgRaw
 
 -- Free vars for closure construction: new CLOSURE[] {...} or CLOSURE.EMPTY
 varargs2CSharpLookup :: Args -> SM String
-varargs2CSharpLookup = lookupArgs "CLOSURE.EMPTY" "new CLOSURE[] {" "}" (\x -> lookupFreeVar (showGhc x))
+varargs2CSharpLookup = lookupArgs "CLOSURE.EMPTY" "new CLOSURE[] {" "}" (\x -> lookupFreeVar (var2IdName x))
 
 -- CON constructor args: new CLOSURE[] {...} or CLOSURE.EMPTY
 conArgs2CSharpLookup :: [StgArg] -> SM String
@@ -376,32 +378,121 @@ altConToComment :: AltCon -> [String] -> String
 altConToComment (DataAlt dc) bndrs = "/* " ++ showGhc dc ++ show bndrs ++ " */ "
 altConToComment (LitAlt lit) _ = "/* " ++ showGhc lit ++ " */"
 
+-- | Strip module prefix from a qualified name (e.g., "DotNet.putStrLn" → "putStrLn").
+-- Multi-module compilation produces module-qualified names for top-level bindings.
+stripModulePrefix :: String -> String
+stripModulePrefix s = case break (== '.') (reverse s) of
+    (rname, _:_) | not (null rname) -> reverse rname
+    _                               -> s
+    where break _ [] = ([], [])
+          break p (x:xs) | p x       = ([], x:xs)
+                         | otherwise = let (a, b) = break p xs in (x:a, b)
+
+-- | Strip GHC-generated suffixes from a name.
+-- GHC appends suffixes like _sXXX, _rXXX to disambiguate identifiers.
+-- We strip everything from the last underscore-followed-by-letter-then-digits.
+stripGhcSuffix :: String -> String
+stripGhcSuffix s = go s ""
+    where
+        -- Try each underscore position: if the rest looks like a GHC suffix, strip it
+        go [] acc = acc
+        go ('_':c:rest) acc
+            | c `elem` "srcdwt" && all (`elem` "0123456789") rest = acc
+            | c `elem` "srcdwt" && all (`elem` "0123456789") (takeWhile (/= '_') rest) =
+                -- There might be more underscores after — keep trying
+                go rest (acc ++ ['_', c])
+            | otherwise = go rest (acc ++ ['_', c])
+        go (c:rest) acc = go rest (acc ++ [c])
+
+-- | Known functions table — exact match lookup.
+-- Maps Haskell function name → (C# method name, arity).
+knownFunctionMap :: Map String (String, Int)
+knownFunctionMap = Map.fromList
+    [ ("putStrLn",           ("PRIMOPS.putStrLnHash_IO", 2))
+    , ("putStr",             ("PRIMOPS.putStrHash_IO", 2))
+    , ("getLine",            ("PRIMOPS.getLineHash_IO", 1))
+    , ("hFlush",             ("PRIMOPS.hFlushHash_IO", 1))
+    , ("unpackCString",      ("PRIMOPS.unpackCStringHash", 1))
+    , ("appendString",       ("PRIMOPS.appendStringHash", 2))
+    -- .NET interop
+    , ("dotnetNew",          ("DOTNET.New", 2))
+    , ("dotnetGet",          ("DOTNET.GetProp", 3))
+    , ("dotnetSetStr",       ("DOTNET.SetPropStr", 4))
+    , ("dotnetSetInt",       ("DOTNET.SetPropInt", 4))
+    , ("dotnetSet",          ("DOTNET.SetProp", 4))
+    , ("dotnetCallStr",      ("DOTNET.CallStr", 4))
+    , ("dotnetCall",         ("DOTNET.Call", 3))
+    , ("dotnetToString",     ("DOTNET.ToString", 2))
+    , ("dotnetOn",           ("DOTNET.Subscribe", 4))
+    , ("dotnetAddChild",     ("DOTNET.AddChild", 3))
+    , ("dotnetRunAvalonia",  ("DOTNET.RunAvalonia", 2))
+    , ("dotnetRunApp",       ("DOTNET.RunApp", 3))
+    -- V2: class extension
+    , ("dotnetSetOverride",  ("DOTNET.SetOverride", 4))
+    , ("dotnetCallBase",     ("DOTNET.CallBase", 3))
+    -- Binding generator: multi-arg calls, typed getters, static calls
+    , ("dotnetCallRef",      ("DOTNET.CallRef", 4))
+    , ("dotnetCallInt",      ("DOTNET.CallInt", 4))
+    , ("dotnetCallArgs",     ("DOTNET.CallArgs", 5))
+    , ("dotnetGetStr",       ("DOTNET.GetPropStr", 3))
+    , ("dotnetGetInt",       ("DOTNET.GetPropInt", 3))
+    , ("dotnetGetBool",      ("DOTNET.GetPropBool", 3))
+    , ("dotnetNewStr",       ("DOTNET.NewStr", 3))
+    , ("dotnetCallStatic",   ("DOTNET.CallStatic", 3))
+    , ("dotnetCallStaticStr",("DOTNET.CallStaticStr", 4))
+    ]
+
+-- | Prefixes to try when exact match fails (ordered: longer prefixes first)
+knownFunctionPrefixes :: [(String, (String, Int))]
+knownFunctionPrefixes =
+    [ ("dotnetCallStaticStr",("DOTNET.CallStaticStr", 4))
+    , ("dotnetCallStatic",   ("DOTNET.CallStatic", 3))
+    , ("dotnetSetOverride",  ("DOTNET.SetOverride", 4))
+    , ("dotnetCallBase",     ("DOTNET.CallBase", 3))
+    , ("dotnetCallRef",      ("DOTNET.CallRef", 4))
+    , ("dotnetCallInt",      ("DOTNET.CallInt", 4))
+    , ("dotnetCallArgs",     ("DOTNET.CallArgs", 5))
+    , ("dotnetGetStr",       ("DOTNET.GetPropStr", 3))
+    , ("dotnetGetInt",       ("DOTNET.GetPropInt", 3))
+    , ("dotnetGetBool",      ("DOTNET.GetPropBool", 3))
+    , ("dotnetNewStr",       ("DOTNET.NewStr", 3))
+    , ("dotnetRunAvalonia",  ("DOTNET.RunAvalonia", 2))
+    , ("dotnetRunApp",       ("DOTNET.RunApp", 3))
+    , ("dotnetAddChild",     ("DOTNET.AddChild", 3))
+    , ("dotnetSetStr",       ("DOTNET.SetPropStr", 4))
+    , ("dotnetSetInt",       ("DOTNET.SetPropInt", 4))
+    , ("dotnetSet",          ("DOTNET.SetProp", 4))
+    , ("dotnetCallStr",      ("DOTNET.CallStr", 4))
+    , ("dotnetCall",         ("DOTNET.Call", 3))
+    , ("dotnetToString",     ("DOTNET.ToString", 2))
+    , ("dotnetGet",          ("DOTNET.GetProp", 3))
+    , ("dotnetNew",          ("DOTNET.New", 2))
+    , ("dotnetOn",           ("DOTNET.Subscribe", 4))
+    , ("unpackCString",      ("PRIMOPS.unpackCStringHash", 1))
+    , ("appendString",       ("PRIMOPS.appendStringHash", 2))
+    , ("putStrLn",           ("PRIMOPS.putStrLnHash_IO", 2))
+    , ("putStr",             ("PRIMOPS.putStrHash_IO", 2))
+    , ("getLine",            ("PRIMOPS.getLineHash_IO", 1))
+    , ("hFlush",             ("PRIMOPS.hFlushHash_IO", 1))
+    ]
+
 -- | Known functions that map directly to RTS/PRIMOPS implementations.
 -- When a FUNCALL targets one of these, emit the PRIMOPS call instead of STG.APPLY.
 -- Returns (C# method name, expected arity). Arity is checked at call site —
 -- if the actual arg count doesn't match, we fall back to STG.APPLY (partial application).
+--
+-- Strategy: try exact match on stripped name first, then fall back to prefix matching.
 knownFunction :: String -> Maybe (String, Int)
-knownFunction n
-    | "putStrLn" `isPrefixOf` n       = Just ("PRIMOPS.putStrLnHash_IO", 2)
-    | "putStr" `isPrefixOf` n         = Just ("PRIMOPS.putStrHash_IO", 2)
-    | "getLine" `isPrefixOf` n        = Just ("PRIMOPS.getLineHash_IO", 1)
-    | "hFlush" `isPrefixOf` n         = Just ("PRIMOPS.hFlushHash_IO", 1)
-    | "unpackCString" `isPrefixOf` n  = Just ("PRIMOPS.unpackCStringHash", 1)
-    | "appendString" `isPrefixOf` n   = Just ("PRIMOPS.appendStringHash", 2)
-    -- .NET interop (ordering matters: longer prefixes first!)
-    | "dotnetNew"          `isPrefixOf` n = Just ("DOTNET.New", 2)
-    | "dotnetGet"          `isPrefixOf` n = Just ("DOTNET.GetProp", 3)
-    | "dotnetSetStr"       `isPrefixOf` n = Just ("DOTNET.SetPropStr", 4)
-    | "dotnetSetInt"       `isPrefixOf` n = Just ("DOTNET.SetPropInt", 4)
-    | "dotnetSet"          `isPrefixOf` n = Just ("DOTNET.SetProp", 4)
-    | "dotnetCallStr"      `isPrefixOf` n = Just ("DOTNET.CallStr", 4)
-    | "dotnetCall"         `isPrefixOf` n = Just ("DOTNET.Call", 3)
-    | "dotnetToString"     `isPrefixOf` n = Just ("DOTNET.ToString", 2)
-    | "dotnetOn"           `isPrefixOf` n = Just ("DOTNET.Subscribe", 4)
-    | "dotnetAddChild"     `isPrefixOf` n = Just ("DOTNET.AddChild", 3)
-    | "dotnetRunAvalonia"  `isPrefixOf` n = Just ("DOTNET.RunAvalonia", 2)
-    | "dotnetRunApp"       `isPrefixOf` n = Just ("DOTNET.RunApp", 3)
-    | otherwise                           = Nothing
+knownFunction n =
+    let stripped = stripGhcSuffix (stripModulePrefix n)
+    in
+    -- 1. Try exact match after stripping module prefix + GHC suffix
+    case Map.lookup stripped knownFunctionMap of
+        Just x  -> Just x
+        -- 2. Fall back to prefix matching on stripped name
+        Nothing -> case filter (\(prefix, _) -> prefix `isPrefixOf` stripped) knownFunctionPrefixes of
+            ((_, x):_) -> Just x
+            []         -> Nothing
 
 -- | Map known foreign calls to C# code generators
 knownForeignCall :: String -> Maybe (String -> String)

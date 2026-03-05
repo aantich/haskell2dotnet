@@ -12,9 +12,21 @@ namespace SuperstringSolutions.HSNet.STG
     /// .NET interop operations — reflection-based dispatch for Haskell→.NET calls.
     /// All methods follow the IO primop pattern: return UNBOXED_TUPLE([result])
     /// (void-rep State# is stripped by GHC CodeGen).
+    /// Uses TypeCache for cached reflection lookups on hot paths.
     /// </summary>
     public static class DOTNET
     {
+        /// <summary>
+        /// Enable verbose logging for .NET interop debugging.
+        /// Set to true to see detailed reflection info on stderr.
+        /// </summary>
+        public static bool Debug = false;
+
+        private static void DebugLog(string msg)
+        {
+            if (Debug) Console.Error.WriteLine("[DOTNET] " + msg);
+        }
+
         /// <summary>
         /// Helper called by dynamically-compiled event handler delegates.
         /// </summary>
@@ -26,33 +38,16 @@ namespace SuperstringSolutions.HSNet.STG
         }
 
         /// <summary>
-        /// Resolve a .NET type by name, scanning loaded assemblies as fallback.
-        /// </summary>
-        private static Type ResolveType(string typeName)
-        {
-            // Try direct resolution first
-            Type t = Type.GetType(typeName);
-            if (t != null) return t;
-
-            // Scan loaded assemblies
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                t = asm.GetType(typeName);
-                if (t != null) return t;
-            }
-
-            throw new Exception("DOTNET.ResolveType: cannot find type '" + typeName + "'");
-        }
-
-        /// <summary>
         /// dotnetNew: create a new .NET object by class name.
         /// Args: className (CLOSURE [Char]), state (CLOSURE)
         /// </summary>
         public static CLOSURE New(CLOSURE className, CLOSURE state)
         {
             string name = Marshal.HaskellListToString(className);
-            Type type = ResolveType(name);
+            DebugLog("New: resolving type '" + name + "'");
+            Type type = TypeCache.ResolveType(name);
             object instance_ = Activator.CreateInstance(type);
+            DebugLog("New: created " + type.FullName);
             return new UNBOXED_TUPLE(new CLOSURE[] { new DOTNET_REF(instance_) });
         }
 
@@ -64,10 +59,8 @@ namespace SuperstringSolutions.HSNet.STG
         {
             object obj = ((DOTNET_REF)target.ENTER).Value;
             string prop = Marshal.HaskellListToString(propName);
-            PropertyInfo pi = obj.GetType().GetProperty(prop,
-                BindingFlags.Public | BindingFlags.Instance);
-            if (pi == null)
-                throw new Exception("DOTNET.GetProp: no property '" + prop + "' on " + obj.GetType().Name);
+            DebugLog("GetProp: " + obj.GetType().Name + "." + prop);
+            PropertyInfo pi = TypeCache.GetProperty(obj.GetType(), prop);
             object val = pi.GetValue(obj);
             return new UNBOXED_TUPLE(new CLOSURE[] { Marshal.ToHaskell(val) });
         }
@@ -81,10 +74,8 @@ namespace SuperstringSolutions.HSNet.STG
             object obj = ((DOTNET_REF)target.ENTER).Value;
             string prop = Marshal.HaskellListToString(propName);
             object val = Marshal.FromHaskell(value);
-            PropertyInfo pi = obj.GetType().GetProperty(prop,
-                BindingFlags.Public | BindingFlags.Instance);
-            if (pi == null)
-                throw new Exception("DOTNET.SetProp: no property '" + prop + "' on " + obj.GetType().Name);
+            DebugLog("SetProp: " + obj.GetType().Name + "." + prop + " = " + val);
+            PropertyInfo pi = TypeCache.GetProperty(obj.GetType(), prop);
             pi.SetValue(obj, val);
             return new UNBOXED_TUPLE(new CLOSURE[] { new CON(1, CLOSURE.EMPTY) /* () */ });
         }
@@ -98,10 +89,8 @@ namespace SuperstringSolutions.HSNet.STG
             object obj = ((DOTNET_REF)target.ENTER).Value;
             string prop = Marshal.HaskellListToString(propName);
             string val = Marshal.HaskellListToString(strValue);
-            PropertyInfo pi = obj.GetType().GetProperty(prop,
-                BindingFlags.Public | BindingFlags.Instance);
-            if (pi == null)
-                throw new Exception("DOTNET.SetPropStr: no property '" + prop + "' on " + obj.GetType().Name);
+            DebugLog("SetPropStr: " + obj.GetType().Name + "." + prop + " = \"" + val + "\"");
+            PropertyInfo pi = TypeCache.GetProperty(obj.GetType(), prop);
             pi.SetValue(obj, val);
             return new UNBOXED_TUPLE(new CLOSURE[] { new CON(1, CLOSURE.EMPTY) /* () */ });
         }
@@ -114,9 +103,8 @@ namespace SuperstringSolutions.HSNet.STG
         {
             object obj = ((DOTNET_REF)target.ENTER).Value;
             string method = Marshal.HaskellListToString(methodName);
-            object result = obj.GetType().InvokeMember(method,
-                BindingFlags.Public | BindingFlags.Instance | BindingFlags.InvokeMethod,
-                null, obj, Array.Empty<object>());
+            DebugLog("Call: " + obj.GetType().Name + "." + method + "()");
+            object result = TypeCache.InvokeMethod(obj, method, Array.Empty<object>());
             return new UNBOXED_TUPLE(new CLOSURE[] { Marshal.ToHaskell(result) });
         }
 
@@ -129,9 +117,8 @@ namespace SuperstringSolutions.HSNet.STG
             object obj = ((DOTNET_REF)target.ENTER).Value;
             string method = Marshal.HaskellListToString(methodName);
             string arg = Marshal.HaskellListToString(strArg);
-            object result = obj.GetType().InvokeMember(method,
-                BindingFlags.Public | BindingFlags.Instance | BindingFlags.InvokeMethod,
-                null, obj, new object[] { arg });
+            DebugLog("CallStr: " + obj.GetType().Name + "." + method + "(\"" + arg + "\")");
+            object result = TypeCache.InvokeMethod(obj, method, new object[] { arg });
             return new UNBOXED_TUPLE(new CLOSURE[] { Marshal.ToHaskell(result) });
         }
 
@@ -143,6 +130,7 @@ namespace SuperstringSolutions.HSNet.STG
         {
             object obj = ((DOTNET_REF)target.ENTER).Value;
             string str = obj?.ToString() ?? "null";
+            DebugLog("ToString: " + obj?.GetType().Name + " → \"" + str + "\"");
             return new UNBOXED_TUPLE(new CLOSURE[] { Marshal.StringToHaskellList(str) });
         }
 
@@ -155,15 +143,17 @@ namespace SuperstringSolutions.HSNet.STG
         {
             object obj = ((DOTNET_REF)target.ENTER).Value;
             string evtName = Marshal.HaskellListToString(eventName);
-            EventInfo ei = obj.GetType().GetEvent(evtName);
-            if (ei == null)
-                throw new Exception("DOTNET.Subscribe: no event '" + evtName + "' on " + obj.GetType().Name);
+            DebugLog("Subscribe: " + obj.GetType().Name + "." + evtName);
+            EventInfo ei = TypeCache.GetEvent(obj.GetType(), evtName);
 
             // Build a properly-typed delegate dynamically using System.Linq.Expressions.
             // This handles EventHandler, EventHandler<T>, and any custom delegate with (sender, args).
             Type handlerType = ei.EventHandlerType;
             MethodInfo invokeMethod = handlerType.GetMethod("Invoke");
             var paramInfos = invokeMethod.GetParameters();
+            DebugLog("Subscribe: delegate type = " + handlerType.FullName +
+                     ", params = (" + string.Join(", ", paramInfos.Select(p => p.ParameterType.Name + " " + p.Name)) + ")");
+
             var parameters = paramInfos.Select(p =>
                 System.Linq.Expressions.Expression.Parameter(p.ParameterType, p.Name)).ToArray();
 
@@ -189,10 +179,9 @@ namespace SuperstringSolutions.HSNet.STG
             object obj = ((DOTNET_REF)target.ENTER).Value;
             string prop = Marshal.HaskellListToString(propName);
             int val = ((CONPRIM<int>)intValue.ENTER).Val;
-            PropertyInfo pi = obj.GetType().GetProperty(prop,
-                BindingFlags.Public | BindingFlags.Instance);
-            if (pi == null)
-                throw new Exception("DOTNET.SetPropInt: no property '" + prop + "' on " + obj.GetType().Name);
+            PropertyInfo pi = TypeCache.GetProperty(obj.GetType(), prop);
+            DebugLog("SetPropInt: " + obj.GetType().Name + "." + prop + " = " + val +
+                     " (property type: " + pi.PropertyType.Name + ")");
             // Convert int to the actual property type (double for Width/Height etc.)
             object converted = Convert.ChangeType(val, pi.PropertyType);
             pi.SetValue(obj, converted);
@@ -201,23 +190,19 @@ namespace SuperstringSolutions.HSNet.STG
 
         /// <summary>
         /// dotnetAddChild: add a child control to a container.
-        /// Uses reflection to access .Children property and call .Add()
+        /// Uses cached reflection to access .Children property and call .Add()
         /// Args: parent (DOTNET_REF), child (DOTNET_REF), state
         /// </summary>
         public static CLOSURE AddChild(CLOSURE parent, CLOSURE child, CLOSURE state)
         {
             object parentObj = ((DOTNET_REF)parent.ENTER).Value;
             object childObj = ((DOTNET_REF)child.ENTER).Value;
+            DebugLog("AddChild: " + parentObj.GetType().Name + " ← " + childObj.GetType().Name);
             // Get Children property
-            PropertyInfo childrenProp = parentObj.GetType().GetProperty("Children",
-                BindingFlags.Public | BindingFlags.Instance);
-            if (childrenProp == null)
-                throw new Exception("DOTNET.AddChild: no Children property on " + parentObj.GetType().Name);
+            PropertyInfo childrenProp = TypeCache.GetProperty(parentObj.GetType(), "Children");
             object children = childrenProp.GetValue(parentObj);
             // Call Add method on the children collection
-            children.GetType().InvokeMember("Add",
-                BindingFlags.Public | BindingFlags.Instance | BindingFlags.InvokeMethod,
-                null, children, new object[] { childObj });
+            TypeCache.InvokeMethod(children, "Add", new object[] { childObj });
             return new UNBOXED_TUPLE(new CLOSURE[] { new CON(1, CLOSURE.EMPTY) /* () */ });
         }
 
@@ -228,6 +213,7 @@ namespace SuperstringSolutions.HSNet.STG
         /// </summary>
         public static CLOSURE RunAvalonia(CLOSURE callback, CLOSURE state)
         {
+            DebugLog("RunAvalonia: starting Avalonia app");
             AppBuilder.Configure<Application>()
                 .UsePlatformDetect()
                 .Start((app, args) =>
@@ -243,6 +229,181 @@ namespace SuperstringSolutions.HSNet.STG
         }
 
         /// <summary>
+        /// dotnetSetOverride: set a CLOSURE field on a proxy object (for virtual method overrides).
+        /// Args: target (DOTNET_REF of proxy), fieldName ([Char]), handler (FUN/CLOSURE), state
+        /// </summary>
+        public static CLOSURE SetOverride(CLOSURE target, CLOSURE fieldName, CLOSURE handler, CLOSURE state)
+        {
+            object obj = ((DOTNET_REF)target.ENTER).Value;
+            string field = Marshal.HaskellListToString(fieldName);
+            DebugLog("SetOverride: " + obj.GetType().Name + "." + field);
+            FieldInfo fi = obj.GetType().GetField(field, BindingFlags.Public | BindingFlags.Instance);
+            if (fi == null)
+                throw new Exception("DOTNET.SetOverride: field '" + field + "' not found on " + obj.GetType().FullName);
+            fi.SetValue(obj, handler);
+            return new UNBOXED_TUPLE(new CLOSURE[] { new CON(1, CLOSURE.EMPTY) /* () */ });
+        }
+
+        /// <summary>
+        /// dotnetCallBase: call the base implementation of a virtual method on a proxy.
+        /// Calls the Base_{methodName} helper generated on the proxy class.
+        /// Args: target (DOTNET_REF of proxy), methodName ([Char]), state
+        /// </summary>
+        public static CLOSURE CallBase(CLOSURE target, CLOSURE methodName, CLOSURE state)
+        {
+            object obj = ((DOTNET_REF)target.ENTER).Value;
+            string method = "Base_" + Marshal.HaskellListToString(methodName);
+            DebugLog("CallBase: " + obj.GetType().Name + "." + method + "()");
+            TypeCache.InvokeMethod(obj, method, Array.Empty<object>());
+            return new UNBOXED_TUPLE(new CLOSURE[] { new CON(1, CLOSURE.EMPTY) /* () */ });
+        }
+
+        // ============================================================
+        // Binding generator methods: multi-arg calls, typed getters, static calls
+        // ============================================================
+
+        /// <summary>
+        /// dotnetCallRef: invoke method with one Ref argument.
+        /// Args: target, methodName ([Char]), arg (DOTNET_REF), state
+        /// </summary>
+        public static CLOSURE CallRef(CLOSURE target, CLOSURE methodName, CLOSURE arg, CLOSURE state)
+        {
+            object obj = ((DOTNET_REF)target.ENTER).Value;
+            string method = Marshal.HaskellListToString(methodName);
+            object argVal = ((DOTNET_REF)arg.ENTER).Value;
+            DebugLog("CallRef: " + obj.GetType().Name + "." + method + "(" + argVal + ")");
+            object result = TypeCache.InvokeMethod(obj, method, new object[] { argVal });
+            CLOSURE wrapped = result != null ? new DOTNET_REF(result) : new CON(1, CLOSURE.EMPTY);
+            return new UNBOXED_TUPLE(new CLOSURE[] { wrapped });
+        }
+
+        /// <summary>
+        /// dotnetCallInt: invoke method with one int argument.
+        /// Args: target, methodName ([Char]), intArg (boxed Int), state
+        /// </summary>
+        public static CLOSURE CallInt(CLOSURE target, CLOSURE methodName, CLOSURE intArg, CLOSURE state)
+        {
+            object obj = ((DOTNET_REF)target.ENTER).Value;
+            string method = Marshal.HaskellListToString(methodName);
+            int val = Marshal.HaskellIntToInt(intArg);
+            DebugLog("CallInt: " + obj.GetType().Name + "." + method + "(" + val + ")");
+            object result = TypeCache.InvokeMethod(obj, method, new object[] { val });
+            CLOSURE wrapped = result != null ? new DOTNET_REF(result) : new CON(1, CLOSURE.EMPTY);
+            return new UNBOXED_TUPLE(new CLOSURE[] { wrapped });
+        }
+
+        /// <summary>
+        /// dotnetCallArgs: invoke method with two Ref arguments.
+        /// Args: target, methodName ([Char]), arg1, arg2, state
+        /// </summary>
+        public static CLOSURE CallArgs(CLOSURE target, CLOSURE methodName, CLOSURE arg1, CLOSURE arg2, CLOSURE state)
+        {
+            object obj = ((DOTNET_REF)target.ENTER).Value;
+            string method = Marshal.HaskellListToString(methodName);
+            object a1 = ((DOTNET_REF)arg1.ENTER).Value;
+            object a2 = ((DOTNET_REF)arg2.ENTER).Value;
+            DebugLog("CallArgs: " + obj.GetType().Name + "." + method + "(" + a1 + ", " + a2 + ")");
+            object result = TypeCache.InvokeMethod(obj, method, new object[] { a1, a2 });
+            CLOSURE wrapped = result != null ? new DOTNET_REF(result) : new CON(1, CLOSURE.EMPTY);
+            return new UNBOXED_TUPLE(new CLOSURE[] { wrapped });
+        }
+
+        /// <summary>
+        /// dotnetGetStr: get property value as Haskell [Char].
+        /// Args: target, propName ([Char]), state
+        /// </summary>
+        public static CLOSURE GetPropStr(CLOSURE target, CLOSURE propName, CLOSURE state)
+        {
+            object obj = ((DOTNET_REF)target.ENTER).Value;
+            string prop = Marshal.HaskellListToString(propName);
+            DebugLog("GetPropStr: " + obj.GetType().Name + "." + prop);
+            var pi = TypeCache.GetProperty(obj.GetType(), prop);
+            object val = pi.GetValue(obj);
+            string str = val?.ToString() ?? "";
+            return new UNBOXED_TUPLE(new CLOSURE[] { Marshal.StringToHaskellList(str) });
+        }
+
+        /// <summary>
+        /// dotnetGetInt: get property value as Haskell Int.
+        /// Args: target, propName ([Char]), state
+        /// </summary>
+        public static CLOSURE GetPropInt(CLOSURE target, CLOSURE propName, CLOSURE state)
+        {
+            object obj = ((DOTNET_REF)target.ENTER).Value;
+            string prop = Marshal.HaskellListToString(propName);
+            DebugLog("GetPropInt: " + obj.GetType().Name + "." + prop);
+            var pi = TypeCache.GetProperty(obj.GetType(), prop);
+            object val = pi.GetValue(obj);
+            int intVal = Convert.ToInt32(val);
+            return new UNBOXED_TUPLE(new CLOSURE[] { Marshal.IntToHaskellInt(intVal) });
+        }
+
+        /// <summary>
+        /// dotnetGetBool: get property value as Haskell Bool.
+        /// Args: target, propName ([Char]), state
+        /// </summary>
+        public static CLOSURE GetPropBool(CLOSURE target, CLOSURE propName, CLOSURE state)
+        {
+            object obj = ((DOTNET_REF)target.ENTER).Value;
+            string prop = Marshal.HaskellListToString(propName);
+            DebugLog("GetPropBool: " + obj.GetType().Name + "." + prop);
+            var pi = TypeCache.GetProperty(obj.GetType(), prop);
+            object val = pi.GetValue(obj);
+            bool boolVal = Convert.ToBoolean(val);
+            // True = CON tag 2, False = CON tag 1 (matching GHC's Bool encoding)
+            return new UNBOXED_TUPLE(new CLOSURE[] { boolVal ? new CON(2, CLOSURE.EMPTY) : new CON(1, CLOSURE.EMPTY) });
+        }
+
+        /// <summary>
+        /// dotnetNewStr: create .NET object with one string constructor arg.
+        /// Args: className ([Char]), strArg ([Char]), state
+        /// </summary>
+        public static CLOSURE NewStr(CLOSURE className, CLOSURE strArg, CLOSURE state)
+        {
+            string clsName = Marshal.HaskellListToString(className);
+            string arg = Marshal.HaskellListToString(strArg);
+            DebugLog("NewStr: new " + clsName + "(\"" + arg + "\")");
+            Type type = TypeCache.ResolveType(clsName);
+            object obj = Activator.CreateInstance(type, new object[] { arg });
+            return new UNBOXED_TUPLE(new CLOSURE[] { new DOTNET_REF(obj) });
+        }
+
+        /// <summary>
+        /// dotnetCallStatic: call static 0-arg method on a class.
+        /// Args: className ([Char]), methodName ([Char]), state
+        /// </summary>
+        public static CLOSURE CallStatic(CLOSURE className, CLOSURE methodName, CLOSURE state)
+        {
+            string clsName = Marshal.HaskellListToString(className);
+            string method = Marshal.HaskellListToString(methodName);
+            DebugLog("CallStatic: " + clsName + "." + method + "()");
+            Type type = TypeCache.ResolveType(clsName);
+            object result = type.InvokeMember(method,
+                System.Reflection.BindingFlags.InvokeMethod | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public,
+                null, null, Array.Empty<object>());
+            CLOSURE wrapped = result != null ? new DOTNET_REF(result) : new CON(1, CLOSURE.EMPTY);
+            return new UNBOXED_TUPLE(new CLOSURE[] { wrapped });
+        }
+
+        /// <summary>
+        /// dotnetCallStaticStr: call static method with one string arg.
+        /// Args: className ([Char]), methodName ([Char]), strArg ([Char]), state
+        /// </summary>
+        public static CLOSURE CallStaticStr(CLOSURE className, CLOSURE methodName, CLOSURE strArg, CLOSURE state)
+        {
+            string clsName = Marshal.HaskellListToString(className);
+            string method = Marshal.HaskellListToString(methodName);
+            string arg = Marshal.HaskellListToString(strArg);
+            DebugLog("CallStaticStr: " + clsName + "." + method + "(\"" + arg + "\")");
+            Type type = TypeCache.ResolveType(clsName);
+            object result = type.InvokeMember(method,
+                System.Reflection.BindingFlags.InvokeMethod | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public,
+                null, null, new object[] { arg });
+            CLOSURE wrapped = result != null ? new DOTNET_REF(result) : new CON(1, CLOSURE.EMPTY);
+            return new UNBOXED_TUPLE(new CLOSURE[] { wrapped });
+        }
+
+        /// <summary>
         /// dotnetRunApp: run the Avalonia main loop with a window.
         /// Calls Application.Run(window) equivalent via Avalonia desktop lifetime.
         /// Args: app (DOTNET_REF of Application), window (DOTNET_REF of Window), state
@@ -251,6 +412,7 @@ namespace SuperstringSolutions.HSNet.STG
         {
             object appObj = ((DOTNET_REF)appRef.ENTER).Value;
             object winObj = ((DOTNET_REF)windowRef.ENTER).Value;
+            DebugLog("RunApp: app=" + appObj.GetType().Name + ", window=" + winObj.GetType().Name);
             if (appObj is Application app && winObj is Window win)
             {
                 win.Show();
@@ -258,7 +420,8 @@ namespace SuperstringSolutions.HSNet.STG
             }
             else
             {
-                throw new Exception("DOTNET.RunApp: expected Application and Window arguments");
+                throw new Exception("DOTNET.RunApp: expected Application and Window arguments, got " +
+                    appObj.GetType().FullName + " and " + winObj.GetType().FullName);
             }
             return new UNBOXED_TUPLE(new CLOSURE[] { new CON(1, CLOSURE.EMPTY) /* () */ });
         }

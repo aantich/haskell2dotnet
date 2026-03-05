@@ -211,7 +211,7 @@ ilMethodRef n = closureType ++ " " ++ moduleClass ++ "::" ++ ilName (n ++ "__bod
 ilLookupVar :: String -> ILM String
 ilLookupVar name = do
     fvs <- ilReadFreeVars
-    let fv = ifind (\_ el -> name == showGhc el) fvs
+    let fv = ifind (\_ el -> name == var2IdName el) fvs
     case fv of
         Just (i, _) -> do
             -- Free variable: load from freeVars array
@@ -243,16 +243,16 @@ ilKnownNullaryCon _ = Nothing
 -- Convert an StgArg to IL instructions
 ilConvertArg :: StgArg -> ILM String
 ilConvertArg (StgLitArg lit) = return $ ilLiteral lit
-ilConvertArg (StgVarArg x) = case ilKnownNullaryCon (showGhc x) of
+ilConvertArg (StgVarArg x) = case ilKnownNullaryCon (ilStripModulePrefix (var2IdName x)) of
     Just il -> return il
-    Nothing -> ilLookupVar (showGhc x)
+    Nothing -> ilLookupVar (var2IdName x)
 
 -- Convert an StgArg to raw (unboxed) IL value
 ilConvertArgRaw :: StgArg -> ILM String
 ilConvertArgRaw (StgLitArg lit) = return $ ilLiteralRaw lit
-ilConvertArgRaw (StgVarArg x) = case ilKnownNullaryCon (showGhc x) of
+ilConvertArgRaw (StgVarArg x) = case ilKnownNullaryCon (ilStripModulePrefix (var2IdName x)) of
     Just il -> return il
-    Nothing -> ilLookupVar (showGhc x)
+    Nothing -> ilLookupVar (var2IdName x)
 
 ------------------------------------------------------------------------
 -- Literal Conversion
@@ -309,28 +309,108 @@ funString2IL s = concatMap funChar2IL s
 ------------------------------------------------------------------------
 -- Known Functions (mirrors CSharpGen.knownFunction)
 ------------------------------------------------------------------------
+
+-- | Strip module prefix from a qualified name (e.g., "DotNet.putStrLn" → "putStrLn").
+ilStripModulePrefix :: String -> String
+ilStripModulePrefix s = case break (== '.') (reverse s) of
+    (rname, _:_) | not (null rname) -> reverse rname
+    _                               -> s
+    where break _ [] = ([], [])
+          break p (x:xs) | p x       = ([], x:xs)
+                         | otherwise = let (a, b) = break p xs in (x:a, b)
+
+-- | Strip GHC-generated suffixes from a name (e.g., _sXXX, _rXXX).
+ilStripGhcSuffix :: String -> String
+ilStripGhcSuffix s = go s ""
+    where
+        go [] acc = acc
+        go ('_':c:rest) acc
+            | c `elem` "srcdwt" && all (`elem` "0123456789") rest = acc
+            | otherwise = go rest (acc ++ ['_', c])
+        go (c:rest) acc = go rest (acc ++ [c])
+
+-- | Known functions table — exact match lookup.
+ilKnownFunctionMap :: Map String (String, Int)
+ilKnownFunctionMap = Map.fromList
+    [ ("putStrLn",           ("putStrLnHash_IO", 2))
+    , ("putStr",             ("putStrHash_IO", 2))
+    , ("getLine",            ("getLineHash_IO", 1))
+    , ("hFlush",             ("hFlushHash_IO", 1))
+    , ("unpackCString",      ("unpackCStringHash", 1))
+    , ("appendString",       ("appendStringHash", 2))
+    -- .NET interop
+    , ("dotnetNew",          ("DOTNET_New", 2))
+    , ("dotnetGet",          ("DOTNET_GetProp", 3))
+    , ("dotnetSetStr",       ("DOTNET_SetPropStr", 4))
+    , ("dotnetSetInt",       ("DOTNET_SetPropInt", 4))
+    , ("dotnetSet",          ("DOTNET_SetProp", 4))
+    , ("dotnetCallStr",      ("DOTNET_CallStr", 4))
+    , ("dotnetCall",         ("DOTNET_Call", 3))
+    , ("dotnetToString",     ("DOTNET_ToString", 2))
+    , ("dotnetOn",           ("DOTNET_Subscribe", 4))
+    , ("dotnetAddChild",     ("DOTNET_AddChild", 3))
+    , ("dotnetRunAvalonia",  ("DOTNET_RunAvalonia", 2))
+    , ("dotnetRunApp",       ("DOTNET_RunApp", 3))
+    -- V2: class extension
+    , ("dotnetSetOverride",  ("DOTNET_SetOverride", 4))
+    , ("dotnetCallBase",     ("DOTNET_CallBase", 3))
+    -- Binding generator: multi-arg calls, typed getters, static calls
+    , ("dotnetCallRef",      ("DOTNET_CallRef", 4))
+    , ("dotnetCallInt",      ("DOTNET_CallInt", 4))
+    , ("dotnetCallArgs",     ("DOTNET_CallArgs", 5))
+    , ("dotnetGetStr",       ("DOTNET_GetPropStr", 3))
+    , ("dotnetGetInt",       ("DOTNET_GetPropInt", 3))
+    , ("dotnetGetBool",      ("DOTNET_GetPropBool", 3))
+    , ("dotnetNewStr",       ("DOTNET_NewStr", 3))
+    , ("dotnetCallStatic",   ("DOTNET_CallStatic", 3))
+    , ("dotnetCallStaticStr",("DOTNET_CallStaticStr", 4))
+    ]
+
+-- | Prefixes to try when exact match fails (ordered: longer prefixes first)
+ilKnownFunctionPrefixes :: [(String, (String, Int))]
+ilKnownFunctionPrefixes =
+    [ ("dotnetCallStaticStr",("DOTNET_CallStaticStr", 4))
+    , ("dotnetCallStatic",   ("DOTNET_CallStatic", 3))
+    , ("dotnetSetOverride",  ("DOTNET_SetOverride", 4))
+    , ("dotnetCallBase",     ("DOTNET_CallBase", 3))
+    , ("dotnetCallRef",      ("DOTNET_CallRef", 4))
+    , ("dotnetCallInt",      ("DOTNET_CallInt", 4))
+    , ("dotnetCallArgs",     ("DOTNET_CallArgs", 5))
+    , ("dotnetGetStr",       ("DOTNET_GetPropStr", 3))
+    , ("dotnetGetInt",       ("DOTNET_GetPropInt", 3))
+    , ("dotnetGetBool",      ("DOTNET_GetPropBool", 3))
+    , ("dotnetNewStr",       ("DOTNET_NewStr", 3))
+    , ("dotnetRunAvalonia",  ("DOTNET_RunAvalonia", 2))
+    , ("dotnetRunApp",       ("DOTNET_RunApp", 3))
+    , ("dotnetAddChild",     ("DOTNET_AddChild", 3))
+    , ("dotnetSetStr",       ("DOTNET_SetPropStr", 4))
+    , ("dotnetSetInt",       ("DOTNET_SetPropInt", 4))
+    , ("dotnetSet",          ("DOTNET_SetProp", 4))
+    , ("dotnetCallStr",      ("DOTNET_CallStr", 4))
+    , ("dotnetCall",         ("DOTNET_Call", 3))
+    , ("dotnetToString",     ("DOTNET_ToString", 2))
+    , ("dotnetGet",          ("DOTNET_GetProp", 3))
+    , ("dotnetNew",          ("DOTNET_New", 2))
+    , ("dotnetOn",           ("DOTNET_Subscribe", 4))
+    , ("unpackCString",      ("unpackCStringHash", 1))
+    , ("appendString",       ("appendStringHash", 2))
+    , ("putStrLn",           ("putStrLnHash_IO", 2))
+    , ("putStr",             ("putStrHash_IO", 2))
+    , ("getLine",            ("getLineHash_IO", 1))
+    , ("hFlush",             ("hFlushHash_IO", 1))
+    ]
+
 ilKnownFunction :: String -> Maybe (String, Int)
-ilKnownFunction n
-    | "putStrLn" `isPrefixOf` n       = Just ("putStrLnHash_IO", 2)
-    | "putStr" `isPrefixOf` n         = Just ("putStrHash_IO", 2)
-    | "getLine" `isPrefixOf` n        = Just ("getLineHash_IO", 1)
-    | "hFlush" `isPrefixOf` n         = Just ("hFlushHash_IO", 1)
-    | "unpackCString" `isPrefixOf` n  = Just ("unpackCStringHash", 1)
-    | "appendString" `isPrefixOf` n   = Just ("appendStringHash", 2)
-    -- .NET interop (ordering matters: longer prefixes first!)
-    | "dotnetNew"          `isPrefixOf` n = Just ("DOTNET_New", 2)
-    | "dotnetGet"          `isPrefixOf` n = Just ("DOTNET_GetProp", 3)
-    | "dotnetSetStr"       `isPrefixOf` n = Just ("DOTNET_SetPropStr", 4)
-    | "dotnetSetInt"       `isPrefixOf` n = Just ("DOTNET_SetPropInt", 4)
-    | "dotnetSet"          `isPrefixOf` n = Just ("DOTNET_SetProp", 4)
-    | "dotnetCallStr"      `isPrefixOf` n = Just ("DOTNET_CallStr", 4)
-    | "dotnetCall"         `isPrefixOf` n = Just ("DOTNET_Call", 3)
-    | "dotnetToString"     `isPrefixOf` n = Just ("DOTNET_ToString", 2)
-    | "dotnetOn"           `isPrefixOf` n = Just ("DOTNET_Subscribe", 4)
-    | "dotnetAddChild"     `isPrefixOf` n = Just ("DOTNET_AddChild", 3)
-    | "dotnetRunAvalonia"  `isPrefixOf` n = Just ("DOTNET_RunAvalonia", 2)
-    | "dotnetRunApp"       `isPrefixOf` n = Just ("DOTNET_RunApp", 3)
-    | otherwise                           = Nothing
+ilKnownFunction n =
+    let stripped = ilStripGhcSuffix (ilStripModulePrefix n)
+    in
+    -- 1. Try exact match after stripping module prefix + GHC suffix
+    case Map.lookup stripped ilKnownFunctionMap of
+        Just x  -> Just x
+        -- 2. Fall back to prefix matching on stripped name
+        Nothing -> case filter (\(prefix, _) -> prefix `isPrefixOf` stripped) ilKnownFunctionPrefixes of
+            ((_, x):_) -> Just x
+            []         -> Nothing
 
 -- Resolve known function to full IL call signature
 -- Special cases: unpackCStringHash takes string, not CLOSURE
@@ -390,7 +470,7 @@ ilBuildArgArray args = ilBuildArray (map ilConvertArg args)
 -- Build array from Var list (for freeVars)
 ilBuildVarArray :: [Var] -> ILM String
 ilBuildVarArray [] = return $ "ldsfld " ++ closureArrayType ++ " [rts]" ++ rtsNs ++ ".CLOSURE::EMPTY"
-ilBuildVarArray vars = ilBuildArray (map (\v -> ilLookupVar (showGhc v)) vars)
+ilBuildVarArray vars = ilBuildArray (map (\v -> ilLookupVar (var2IdName v)) vars)
 
 ------------------------------------------------------------------------
 -- Utility
@@ -557,9 +637,9 @@ ilPrimBoxArg ilType [StgLitArg lit] =
     return $ ilLiteralRaw lit ++ "\nnewobj instance void " ++ conprimType ilType ++ "::.ctor(!0)"
 ilPrimBoxArg _ilType [StgVarArg x] = do
     -- Variable is already a CONPRIM, just load it
-    case ilKnownNullaryCon (showGhc x) of
+    case ilKnownNullaryCon (ilStripModulePrefix (var2IdName x)) of
         Just il -> return il
-        Nothing -> ilLookupVar (showGhc x)
+        Nothing -> ilLookupVar (var2IdName x)
 ilPrimBoxArg ilType args = do
     -- Fallback: load first arg raw
     code <- ilConvertArgRaw (head args)
@@ -757,12 +837,12 @@ ilGenClosureMethod methodName fv args bodyExpr isFun = do
     -- Generate body with freeVars in scope
     let argUnpack = if isFun
             then concatMap (\(i, v) ->
-                let vn = funString2IL (showGhc v)
+                let vn = funString2IL (var2IdName v)
                 in "ldarg __args\nldc.i4 " ++ show i ++ "\nldelem.ref\nstloc " ++ ilName vn ++ "\n"
                 ) (zip [0..] args)
             else ""
     let argLocals = if isFun
-            then map (\v -> (funString2IL (showGhc v), closureType)) args
+            then map (\v -> (funString2IL (var2IdName v), closureType)) args
             else []
     mapM_ (\(n,t) -> addLocal n t) argLocals
 
@@ -928,15 +1008,30 @@ generateILFile program =
         fields = map tlField topLevels
         inits = map tlInit topLevels
         methods = map tlMethod topLevels
-    in assemblyFile fields methods inits
+        mainName = findILMainName program
+    in assemblyFile fields methods inits mainName
 
-assemblyFile :: [String] -> [String] -> [String] -> String
-assemblyFile fields methods inits = unlines $
+-- | Find the main binding name (module-qualified, e.g., "Example.main")
+findILMainName :: DotNetProgram -> String
+findILMainName [] = "main"
+findILMainName (obj:rest) =
+    let n = name obj
+    in if ilEndsWith "main" n then n else findILMainName rest
+    where ilEndsWith suffix s = drop (max 0 (length s - length suffix)) s == suffix
+
+assemblyFile :: [String] -> [String] -> [String] -> String -> String
+assemblyFile fields methods inits mainName = unlines $
     [ "// Auto-generated by hsdotnet compiler — IL backend"
     , ".assembly extern System.Runtime {"
     , "  .publickeytoken = (B0 3F 5F 7F 11 D5 0A 3A)"
     , "}"
+    , ".assembly extern System.Linq.Expressions {}"
     , ".assembly extern rts {}"
+    , "// Avalonia assembly references (needed for .NET interop with GUI)"
+    , ".assembly extern Avalonia.Base {}"
+    , ".assembly extern Avalonia.Controls {}"
+    , ".assembly extern Avalonia.Desktop {}"
+    , ".assembly extern Avalonia.Themes.Simple {}"
     , ".assembly Generated {"
     , "  .ver 1:0:0:0"
     , "}"
@@ -967,7 +1062,7 @@ assemblyFile fields methods inits = unlines $
     , "// ========== Entry Point =========="
     , "  .method public static void Main(string[] args) cil managed {"
     , "    .entrypoint"
-    , "    ldsfld " ++ ilFieldRef "main"
+    , "    ldsfld " ++ ilFieldRef (funString2IL mainName)
     , "    call void " ++ stgClass ++ "::RunMain(" ++ closureType ++ ")"
     , "    ret"
     , "  }"

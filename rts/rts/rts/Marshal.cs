@@ -71,5 +71,31 @@ namespace SuperstringSolutions.HSNet.STG
         {
             return PRIMOPS.unpackCStringHash(s);
         }
+
+        /// <summary>
+        /// Extract an int from a Haskell boxed Int (CONPRIM&lt;int&gt; / I# n).
+        /// </summary>
+        public static int HaskellIntToInt(CLOSURE cl)
+        {
+            cl = cl.ENTER;
+            if (cl is CONPRIM<int> ci)
+                return ci.Val;
+            // Fallback: I# constructor wraps the value
+            if (cl is CON con && con.__FIELDS__.Length > 0)
+            {
+                var inner = con.__FIELDS__[0].ENTER;
+                if (inner is CONPRIM<int> ci2)
+                    return ci2.Val;
+            }
+            throw new Exception("Marshal.HaskellIntToInt: expected CONPRIM<int>, got " + cl.GetType().Name);
+        }
+
+        /// <summary>
+        /// Box a C# int into a Haskell Int (CONPRIM&lt;int&gt;).
+        /// </summary>
+        public static CLOSURE IntToHaskellInt(int val)
+        {
+            return new CONPRIM<int>(val);
+        }
     }
 }

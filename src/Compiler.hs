@@ -30,6 +30,9 @@ import GHC.Types.ForeignCall
 
 import GHC.Types.Var.Set (dVarSetElems)
 
+import GHC.Types.Name (nameModule_maybe, nameOccName)
+import GHC.Types.Name.Occurrence (occNameString)
+
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as BS
 import Data.List (isPrefixOf)
@@ -177,8 +180,14 @@ convertStgBinding (StgRec ls) = ls
 type IdName = String
 type Args = [Var]
 
+-- | Convert a Var to its IdName. For top-level (External) names, include
+-- the module name to avoid collisions when multiple modules export the
+-- same function name (e.g., Avalonia.Controls.Button.create vs Window.create).
+-- For local/internal names (lambda binders, case binders), use showGhc as before.
 var2IdName :: Var -> IdName
-var2IdName v = showGhc v
+var2IdName v = case nameModule_maybe (varName v) of
+    Just mod -> showGhc mod ++ "." ++ occNameString (nameOccName (varName v))
+    Nothing  -> showGhc v
 
 -- Types for handling code generation later on
 -- Heap objects, loosely following standard STG operational semantics

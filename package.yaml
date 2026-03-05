@@ -42,6 +42,19 @@ executables:
     dependencies:
     - hsdotnet
 
+  gen-bindings:
+    main:                Main.hs
+    source-dirs:         tools/gen-bindings
+    ghc-options:
+    - -threaded
+    dependencies:
+    - hsdotnet
+    - aeson
+    - text
+    - directory
+    - filepath
+    - optparse-applicative
+
 tests:
   hsdotnet-test:
     main:                Spec.hs

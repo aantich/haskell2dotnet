@@ -54,9 +54,15 @@ run_test() {
         return
     fi
 
-    # Run generated C# program
+    # Run generated program (C# or JS depending on --js flag)
     local actual
-    actual=$(cd "$OUTPUT_DIR" && dotnet run --no-build 2>/dev/null || cd "$OUTPUT_DIR" && dotnet run 2>/dev/null) || true
+    if [ "$USE_JS" = "1" ]; then
+        # Copy JS RTS files
+        cp "$PROJECT_DIR/rts-js"/*.mjs "$OUTPUT_DIR/" 2>/dev/null
+        actual=$(cd "$OUTPUT_DIR" && node generated.mjs 2>/dev/null) || true
+    else
+        actual=$(cd "$OUTPUT_DIR" && dotnet run --no-build 2>/dev/null || cd "$OUTPUT_DIR" && dotnet run 2>/dev/null) || true
+    fi
 
     # Compare output
     local expected
@@ -76,7 +82,21 @@ run_test() {
     cp "$PROJECT_DIR/Example.hs.bak" "$PROJECT_DIR/Example.hs"
 }
 
-echo "=== hsdotnet E2E Test Suite ==="
+# Parse --js flag
+USE_JS=0
+SPECIFIC_TEST=""
+for arg in "$@"; do
+    if [ "$arg" = "--js" ]; then
+        USE_JS=1
+    elif [ ! "$arg" = "--js" ]; then
+        SPECIFIC_TEST="$arg"
+    fi
+done
+
+BACKEND_NAME="C#"
+[ "$USE_JS" = "1" ] && BACKEND_NAME="JavaScript"
+
+echo "=== hsdotnet E2E Test Suite ($BACKEND_NAME backend) ==="
 echo ""
 
 # Build the compiler first
@@ -94,9 +114,9 @@ echo ""
 
 echo "Running tests:"
 
-if [ -n "$1" ]; then
+if [ -n "$SPECIFIC_TEST" ]; then
     # Run specific test
-    run_test "$1"
+    run_test "$SPECIFIC_TEST"
 else
     # Run all tests in alphabetical order
     for test_file in "$CASES_DIR"/*.hs; do

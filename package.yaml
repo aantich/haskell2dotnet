@@ -41,6 +41,8 @@ executables:
     - -with-rtsopts=-N
     dependencies:
     - hsdotnet
+    - directory
+    - filepath
 
   gen-bindings:
     main:                Main.hs

@@ -1,6 +1,6 @@
-# hsdotnet — Haskell-to-.NET Compiler Documentation
+# hsdotnet — Haskell-to-.NET & JavaScript Compiler Documentation
 
-A compiler that transforms Haskell source code into .NET executables via GHC's STG intermediate representation. It uses GHC 9.6.7 as the frontend for parsing, typechecking, desugaring, and optimization, then generates both C# source code and .NET CIL (Common Intermediate Language) assembly.
+A compiler that transforms Haskell source code into .NET executables and JavaScript via GHC's STG intermediate representation. It uses GHC 9.6.7 as the frontend for parsing, typechecking, desugaring, and optimization, then generates C# source code, .NET CIL (Common Intermediate Language) assembly, and ES module JavaScript (Node.js + browser).
 
 ---
 
@@ -12,17 +12,19 @@ A compiler that transforms Haskell source code into .NET executables via GHC's S
 4. [Intermediate Representation](#intermediate-representation)
 5. [C# Backend](#c-backend)
 6. [IL Backend](#il-backend)
-7. [Runtime System (RTS)](#runtime-system-rts)
-8. [.NET Interop](#net-interop)
-9. [Base Library](#base-library)
-10. [Writing Haskell Programs](#writing-haskell-programs)
-11. [knownFunction Dispatch](#knownfunction-dispatch)
-12. [Testing](#testing)
-13. [Debugging Guide](#debugging-guide)
-14. [Extending the Compiler](#extending-the-compiler)
-15. [Binding Generator](#binding-generator)
-16. [Known Limitations](#known-limitations)
-17. [File Reference](#file-reference)
+7. [JS Backend](#js-backend)
+8. [Runtime System (RTS)](#runtime-system-rts)
+9. [.NET Interop](#net-interop)
+10. [JS Interop](#js-interop)
+11. [Base Library](#base-library)
+12. [Writing Haskell Programs](#writing-haskell-programs)
+13. [knownFunction Dispatch](#knownfunction-dispatch)
+14. [Testing](#testing)
+15. [Debugging Guide](#debugging-guide)
+16. [Extending the Compiler](#extending-the-compiler)
+17. [Binding Generator](#binding-generator)
+18. [Known Limitations](#known-limitations)
+19. [File Reference](#file-reference)
 
 ---
 
@@ -48,6 +50,12 @@ cd output && dotnet run
 
 # Run via IL backend
 cd output && bash build-il.sh
+
+# Run via JS backend (Node.js)
+cd output && bash run-js.sh
+
+# Run via JS backend (browser)
+# Open output/index.html in a browser
 ```
 
 ### What Happens
@@ -55,10 +63,11 @@ cd output && bash build-il.sh
 1. The compiler reads `Example.hs` (and any modules it imports)
 2. GHC compiles it through parsing, typechecking, desugaring, Core, and STG
 3. Our compiler converts STG to an intermediate representation
-4. Two files are generated:
+4. Three files are generated:
    - `output/Generated.cs` — C# source (for debugging and the C# backend)
    - `output/Generated.il` — CIL assembly text (for the IL backend)
-5. Either backend can produce a working .NET executable
+   - `output/generated.mjs` — ES module JavaScript (for Node.js and browser)
+5. Any backend can produce a working executable
 
 ---
 
@@ -73,34 +82,35 @@ cd output && bash build-il.sh
                                       ▼
                     ┌──────────────────────────────────────────┐
                     │         Compiler.hs (STG → IR)           │
-                    │  Simplify STG → DotNetObj / DotNetExpr   │
-                    └─────────────┬────────────┬───────────────┘
-                                  │            │
-                    ┌─────────────▼──┐   ┌─────▼──────────────┐
-                    │  CSharpGen.hs  │   │     ILGen.hs       │
-                    │  IR → C# text  │   │  IR → CIL assembly │
-                    └─────────┬──────┘   └──────┬─────────────┘
-                              │                 │
-                    ┌─────────▼──────┐   ┌──────▼─────────────┐
-                    │ Generated.cs   │   │  Generated.il      │
-                    │ + dotnet run   │   │  + ilasm → dll     │
-                    └─────────┬──────┘   └──────┬─────────────┘
-                              │                 │
-                              ▼                 ▼
-                    ┌──────────────────────────────────────────┐
-                    │            .NET Runtime + RTS             │
-                    │  STG.cs, PRIMOPS.cs, DotNetOps.cs, etc.  │
-                    └──────────────────────────────────────────┘
+                    │    Simplify STG → IRObj / IRExpr          │
+                    └──────┬────────────┬────────────┬─────────┘
+                           │            │            │
+              ┌────────────▼──┐   ┌─────▼────────┐  ┌▼───────────┐
+              │  CSharpGen.hs │   │  ILGen.hs    │  │  JSGen.hs  │
+              │  IR → C# text │   │  IR → CIL    │  │  IR → JS   │
+              └────────┬──────┘   └──────┬───────┘  └──┬─────────┘
+                       │                 │             │
+              ┌────────▼──────┐   ┌──────▼───────┐  ┌──▼─────────┐
+              │ Generated.cs  │   │ Generated.il │  │generated.mjs│
+              │ + dotnet run  │   │ + ilasm→dll  │  │ + node/html │
+              └────────┬──────┘   └──────┬───────┘  └──┬─────────┘
+                       │                 │             │
+                       ▼                 ▼             ▼
+              ┌──────────────────────┐         ┌────────────────┐
+              │  .NET Runtime + RTS  │         │  JS RTS (ESM)  │
+              │  STG.cs, PRIMOPS.cs  │         │  stg.mjs, etc. │
+              └──────────────────────┘         └────────────────┘
 ```
 
-The system consists of four layers:
+The system consists of five layers:
 
 | Layer | File(s) | Purpose |
 |-------|---------|---------|
 | GHC Frontend | `app/Main.hs` | Parse, typecheck, desugar, optimize, compile to STG |
-| STG → IR | `src/Compiler.hs` | Convert GHC's STG types to simplified `DotNetObj`/`DotNetExpr` |
-| Code Generation | `src/CSharpGen.hs`, `src/ILGen.hs` | Convert IR to C# or IL text |
-| Runtime System | `rts/rts/rts/*.cs` | STG machine semantics in C# |
+| STG → IR | `src/Compiler.hs` | Convert GHC's STG types to simplified `IRObj`/`IRExpr` |
+| Code Generation | `src/CSharpGen.hs`, `src/ILGen.hs`, `src/JSGen.hs` | Convert IR to C#, IL, or JS text |
+| .NET Runtime | `rts/rts/rts/*.cs` | STG machine semantics in C# |
+| JS Runtime | `rts-js/*.mjs` | STG machine semantics in JavaScript (ES modules) |
 
 ---
 
@@ -131,18 +141,18 @@ The result is a list of `CgStgTopBinding` values — GHC's CodeGen-pass STG bind
 
 ### Step 2: STG → IR (`src/Compiler.hs`)
 
-The compiler simplifies GHC's STG types into our own `DotNetObj` and `DotNetExpr` types.
+The compiler simplifies GHC's STG types into our own `IRObj` and `IRExpr` types (backend-agnostic IR).
 
 **Filtering:** GHC generates many internal bindings for type representations (`$trModule`, `$tcBool`, `$krep`). These are filtered out. Typeclass-related bindings (`$f`, `$c`, `$d`, `$w`) are kept since they implement dictionary passing.
 
 ```haskell
-stg2DotNet :: [CgStgTopBinding] -> DotNetProgram
-stg2DotNet stg = extractStringLits stg ++ (stgProgram2DotNetProgram . simplifyStgToBare) stg
+stgToIR :: [CgStgTopBinding] -> IRProgram
+stgToIR stg = extractStringLits stg ++ (stgProgram2IRProgram . simplifyStgToBare) stg
 ```
 
 ### Step 3: Code Generation
 
-Both backends are run in parallel from `Main.hs`:
+All three backends are run in parallel from `Main.hs`:
 
 ```haskell
 -- C# backend
@@ -152,6 +162,10 @@ writeFile "output/Generated.cs" (generateCSharpFile csLines)
 -- IL backend
 let ilProgram = stgToIL allStgBinds
 writeFile "output/Generated.il" (generateILFile ilProgram)
+
+-- JS backend
+let jsLines = stgToJS allStgBinds
+writeFile "output/generated.mjs" (generateJSFile jsLines)
 ```
 
 ### Step 4: Execution
@@ -160,19 +174,21 @@ writeFile "output/Generated.il" (generateILFile ilProgram)
 
 **IL backend:** `cd output && bash build-il.sh` — assembles Generated.il with `ilasm`, links with rts.dll, runs with `dotnet exec`.
 
+**JS backend:** `cd output && bash run-js.sh` — copies RTS .mjs files alongside generated code, runs with `node generated.mjs`. For browser: open `output/index.html`.
+
 ---
 
 ## Intermediate Representation
 
 The IR is defined in `src/Compiler.hs` and serves as the bridge between GHC's STG and our code generators.
 
-### DotNetObj — Heap Objects
+### IRObj — Heap Objects
 
 ```haskell
-data DotNetObj =
-    FUN       { name :: IdName, freeVars :: Args, args :: Args, code :: DotNetExpr }
-  | THUNK     { name :: IdName, freeVars :: Args, args :: Args, code :: DotNetExpr }
-  | ONCE      { name :: IdName, freeVars :: Args, args :: Args, code :: DotNetExpr }
+data IRObj =
+    FUN       { name :: IdName, freeVars :: Args, args :: Args, code :: IRExpr }
+  | THUNK     { name :: IdName, freeVars :: Args, args :: Args, code :: IRExpr }
+  | ONCE      { name :: IdName, freeVars :: Args, args :: Args, code :: IRExpr }
   | CON       { name :: IdName, conName :: String, conTag :: Int, conArgs :: [StgArg] }
   | STRINGLIT { name :: IdName, strBytes :: ByteString }
 ```
@@ -185,10 +201,10 @@ data DotNetObj =
 | `CON` | Constructor application | Saturated constructor with tag and arguments |
 | `STRINGLIT` | `StgTopStringLit` | Top-level string literal (C string bytes) |
 
-### DotNetExpr — Expressions
+### IRExpr — Expressions
 
 ```haskell
-data DotNetExpr =
+data IRExpr =
     RAWSTG CgStgExpr          -- Unhandled STG (fallback)
   | VAR IdName                 -- Variable reference
   | LITERAL Literal            -- GHC literal
@@ -197,8 +213,8 @@ data DotNetExpr =
   | PRIMOP IdName [StgArg]     -- Primitive operation
   | FOREIGNCALL IdName [StgArg]-- Foreign function call
   | UNBOXED_TUPLE [StgArg]    -- Unboxed tuple (# a, b #)
-  | LET DotNetObj DotNetExpr   -- Let binding
-  | LETREC [DotNetObj] DotNetExpr -- Recursive let
+  | LET IRObj IRExpr           -- Let binding
+  | LETREC [IRObj] IRExpr      -- Recursive let
   | CASEDEFAULT ...            -- Case with only a default branch
   | CASESIMPLE ...             -- Case with exactly one non-default branch
   | CASE ...                   -- General case with multiple branches
@@ -295,14 +311,17 @@ new CONPRIM<char>('x')
 
 ## IL Backend
 
-`src/ILGen.hs` generates .NET CIL assembly text directly — a more direct compilation path than going through C#.
+`src/ILGen.hs` generates .NET CIL assembly text directly — a more direct compilation path than going through C#. As of Phase 12 (2026-03-07), Hello World runs end-to-end on the IL/.NET backend, printing `Hello, World!` and `The answer is: 7`.
 
 ### Key IL Features
 
 - **Tail call optimization:** `tail.` prefix on calls in tail position
-- **Direct call optimization:** Known exact-arity top-level calls bypass `STG.APPLY`
+- **Direct call optimization:** Known exact-arity top-level calls bypass `STG.APPLY` (disabled for IO-overridden functions to allow override replacement)
 - **TailApply helper:** Hot-path method for efficient function application
 - **Single-quoted names:** All IL identifiers are quoted (`'add'`, `'main'`) to avoid CIL keyword conflicts
+- **External stubs:** `ilExternalStubs` provides GHC.Types constructors, GHC.Classes selectors/dicts, GHC.Magic, ghc-bignum Integer/Natural operations, tuple Ord instances (0-14 elements), `$tc` type constructor reps
+- **IO overrides:** `ilIOOverrides` replaces putStr/putStrLn/hPutStr/hPutStrLn with direct PRIMOPS calls (bypasses Handle buffering which depends on foreign imports)
+- **LETREC backpatching:** `ilLetrecBackpatch` patches freeVar slots for forward references in letrec bindings
 
 ### Generated IL Structure
 
@@ -351,6 +370,109 @@ dotnet exec --runtimeconfig output/Generated.runtimeconfig.json output/Generated
 ```
 
 Note: `ilasm` comes from Mono (`brew install mono`), not the modern .NET SDK.
+
+---
+
+## JS Backend
+
+`src/JSGen.hs` converts IR to JavaScript ES modules via the `JSable` typeclass. The generated code runs in both Node.js (16+) and browsers.
+
+### Generated Code Structure
+
+```javascript
+// output/generated.mjs — Auto-generated by hsdotnet compiler
+import { CLOSURE, FUN, PAP, CON, CONPRIM, THUNK, UNBOXED_TUPLE,
+         STATE_TOKEN, STG } from './stg.mjs';
+import { PRIMOPS } from './primops.mjs';
+import { JSOPS, JS_REF } from './jsops.mjs';
+
+// --- Top-level bindings ---
+let ExampleDotmain = new FUN(CLOSURE.EMPTY, 1, (__freeVars, __args) => {
+    let state = __args[0];
+    return PRIMOPS.putStrLnHash_IO(PRIMOPS.unpackCStringHash("Hello!"), state);
+});
+
+// --- Entry point ---
+STG.RunMain(ExampleDotmain);
+```
+
+### IR → JS Mapping
+
+| IR Type | JS Output |
+|---------|-----------|
+| `FUN` | `new FUN([captured], arity, (__freeVars, __args) => { ... })` |
+| `THUNK` | `new THUNK([captured], (__freeVars) => { ... })` |
+| `CON` | `new CON(tag, [args...])` |
+| `STRINGLIT` | `PRIMOPS.unpackCStringHash("...")` |
+| `FUNCALL` (known, arity match) | `PRIMOPS.putStrLnHash_IO(s, state)` |
+| `FUNCALL` (unknown/partial) | `STG.APPLY(fn, [arg1, arg2])` |
+| `CONCALL` (primitive box) | `new CONPRIM(42)` |
+| `CASE` (AlgAlt) | `switch (scrut.__CONSTAG__) { ... }` |
+| `CASE` (PrimAlt) | `switch (scrut.Val) { ... }` |
+| `LET` | `let x = ...; return body;` |
+| `LETREC` | `let a = null; a = ...; return body;` |
+
+### Key Differences from C# Backend
+
+- **Single untyped `CONPRIM`**: JS is dynamically typed — no `CONPRIM<int>` vs `CONPRIM<char>` distinction
+- **`let` declarations** instead of `var`
+- **Arrow functions** `(__freeVars, __args) => { ... }` instead of C# lambda delegates
+- **Array spread** `[...args1, ...args2]` instead of `new CLOSURE[] { }`
+- **`$` prefix** for JS reserved words (`$default`, `$new`, `$class`, `$let`, `$const`, etc.)
+- **IIFE pattern** `(() => { ... })()` for complex scrutinees
+
+### JS Runtime System (`rts-js/`)
+
+The JS RTS is a direct port of the C# RTS to ES module classes:
+
+```
+rts-js/
+    stg.mjs        — CLOSURE, FUN, PAP, CON, CONPRIM, THUNK, STG, etc.
+    primops.mjs    — Arithmetic, comparisons, strings, IO
+    jsops.mjs      — JS interop dispatch (JS_REF, JSOPS)
+    marshal.mjs    — Bidirectional CLOSURE ↔ JS conversion
+    package.json   — { "type": "module" }
+```
+
+| C# Class | JS Class | Difference |
+|-----------|----------|------------|
+| `CLOSURE` | `CLOSURE` | `get ENTER()` uses JS getter syntax |
+| `FUN` | `FUN` | `code` is plain function, not `Func<>` delegate |
+| `PAP` | `PAP` | `[...this.args, ...moreArgs]` spread |
+| `CON` | `CON` | Identical |
+| `CONPRIM<T>` | `CONPRIM` | Single class (no generics) for any primitive |
+| `THUNK` | `THUNK` | Same semantics (memoize + blackhole) |
+| `STATE_TOKEN` | `STATE_TOKEN` | Singleton `STATE_TOKEN.Instance` |
+| `DOTNET_REF` | `JS_REF` | Wraps native JS objects as CLOSUREs |
+
+### Environment-Aware IO
+
+PRIMOPS detects the runtime environment:
+
+```javascript
+const isNode = typeof process !== 'undefined' && process.versions?.node;
+
+// putStr: works in both environments
+static putStrHash_IO(s, state) {
+    const str = PRIMOPS.ClosureListToString(s);
+    if (isNode) process.stdout.write(str);
+    else {
+        const el = document.getElementById('hs-output');
+        if (el) el.textContent += str;
+    }
+    return new UNBOXED_TUPLE([new CON(1, CLOSURE.EMPTY)]);
+}
+```
+
+### Running JS Output
+
+```bash
+# Node.js
+cd output && bash run-js.sh
+
+# Browser — open output/index.html
+# Console output goes to the #hs-output pre element
+```
 
 ---
 
@@ -432,14 +554,64 @@ Maps GHC primops to C# implementations:
 
 | Category | Operations |
 |----------|-----------|
-| Int# arithmetic | `PlusHash`, `MinusHash`, `StarHash`, `quotIntHash`, `remIntHash`, `negateIntHash` |
+| Int# arithmetic | `PlusHash`, `MinusHash`, `StarHash`, `quotIntHash`, `remIntHash`, `negateIntHash`, `divIntHash`, `modIntHash`, `quotRemIntHash` |
 | Int# comparisons | `EqEqHash`, `GTHash`, `LTHash`, `GTEqHash`, `LTEqHash`, `SlashEqHash` |
 | Double# arithmetic | `PlusHashHash`, `MinusHashHash`, `StarHashHash`, `SlashHashHash` |
+| Double# comparisons | `EqEqHashHash`, `GTHashHash`, `GTEqHashHash`, `LTHashHash`, `LTEqHashHash`, `SlashEqHashHash` |
+| Double# math | `negateDoubleHash`, `fabsDoubleHash`, `expDoubleHash`, `logDoubleHash`, `sqrtDoubleHash`, `sinDoubleHash`, `cosDoubleHash`, `tanDoubleHash`, `asinDoubleHash`, `acosDoubleHash`, `atanDoubleHash`, `StarStarHashHash`, `sinhDoubleHash`, `coshDoubleHash`, `tanhDoubleHash`, `asinhDoubleHash`, `acoshDoubleHash`, `atanhDoubleHash`, `expm1DoubleHash`, `log1pDoubleHash`, `word2DoubleHash` |
+| Word# arithmetic | `plusWordHash`, `minusWordHash`, `timesWordHash`, `quotWordHash`, `remWordHash`, `quotRemWordHash` |
+| Word# comparisons | `gtWordHash`, `geWordHash`, `eqWordHash`, `neWordHash`, `ltWordHash`, `leWordHash` |
+| Word# conversions | `word2IntHash`, `int2WordHash` |
+| Bitwise Int# | `andIHash`, `orIHash`, `xorIHash`, `notIHash` |
+| Bitwise Word# | `andHash`, `orHash`, `xorHash`, `notHash` |
+| Shifts | `uncheckedIShiftLHash`, `uncheckedIShiftRAHash`, `uncheckedIShiftRLHash`, `uncheckedShiftLHash`, `uncheckedShiftRLHash` |
+| Char# comparisons | `gtCharHash`, `geCharHash`, `eqCharHash`, `neCharHash`, `ltCharHash`, `leCharHash` |
+| Char# conversions | `ordHash`, `chrHash` |
+| Float# arithmetic | `plusFloatHash`, `minusFloatHash`, `timesFloatHash`, `divideFloatHash`, `negateFloatHash`, `fabsFloatHash` |
+| Float# comparisons | `gtFloatHash`, `geFloatHash`, `eqFloatHash`, `neFloatHash`, `ltFloatHash`, `leFloatHash` |
+| Float# conversions | `float2IntHash`, `int2FloatHash`, `float2DoubleHash`, `double2FloatHash`, `word2FloatHash` |
+| Float# trig/math | `expFloatHash`, `logFloatHash`, `sqrtFloatHash`, `sinFloatHash`, `cosFloatHash`, `tanFloatHash`, `asinFloatHash`, `acosFloatHash`, `atanFloatHash`, `sinhFloatHash`, `coshFloatHash`, `tanhFloatHash`, `asinhFloatHash`, `acoshFloatHash`, `atanhFloatHash`, `powerFloatHash`, `expm1FloatHash`, `log1pFloatHash`, `decodeFloat_IntHash` |
 | Conversions | `int2DoubleHash`, `double2IntHash` |
-| Control | `tagToEnumHash`, `seqHash` |
-| IO | `putStrLnHash_IO`, `putStrHash_IO`, `getLineHash_IO`, `hFlushHash_IO` |
+| Narrowing | `narrow8IntHash`, `narrow16IntHash`, `narrow32IntHash`, `narrow8WordHash`, `narrow16WordHash`, `narrow32WordHash` |
+| Int8# | `plusInt8Hash`, `subInt8Hash`, `timesInt8Hash`, `quotInt8Hash`, `remInt8Hash`, `negateInt8Hash`, `quotRemInt8Hash`, comparisons, conversions (`int8ToIntHash`, `intToInt8Hash`, `int8ToWord8Hash`, `word8ToInt8Hash`) |
+| Int16# | Same pattern as Int8# with 16-bit range, plus `word16ToWordHash`, `wordToWord16Hash` |
+| Int32# | Same pattern as Int8# with 32-bit range, plus `word32ToWordHash`, `wordToWord32Hash` |
+| Int64# | 64-bit signed arithmetic, comparisons, `uncheckedIShiftL64Hash`, `uncheckedIShiftRA64Hash`, `int64ToWord64Hash`, `word64ToInt64Hash` |
+| Word8# | Unsigned 8-bit arithmetic, comparisons, `andWord8Hash`, `word8ToWordHash`, `wordToWord8Hash` |
+| Word16# | Unsigned 16-bit arithmetic, comparisons, `andWord16Hash` |
+| Word32# | Unsigned 32-bit arithmetic, comparisons, `andWord32Hash` |
+| Word64# | Unsigned 64-bit arithmetic, comparisons, shifts (`uncheckedShiftL64Hash`, `uncheckedShiftRL64Hash`), `and64Hash`, `or64Hash`, `xor64Hash`, `not64Hash` |
+| CLZ/CTZ | `clzHash`, `clz8Hash`, `clz16Hash`, `clz32Hash`, `clz64Hash`, `ctzHash`, `ctz8Hash`, `ctz16Hash`, `ctz32Hash`, `ctz64Hash` |
+| PopCnt | `popCntHash`, `popCnt8Hash`, `popCnt16Hash`, `popCnt32Hash`, `popCnt64Hash` |
+| ByteSwap | `byteSwapHash`, `byteSwap16Hash`, `byteSwap32Hash`, `byteSwap64Hash` |
+| BitReverse | `bitReverse8Hash`, `bitReverse16Hash`, `bitReverse32Hash`, `bitReverse64Hash` |
+| Addr# (stubs) | `addr2IntHash`, `int2AddrHash`, `plusAddrHash`, `minusAddrHash`, `eqAddrHash`, `ltAddrHash`, `gtAddrHash`, `geAddrHash`, `leAddrHash`, `nullAddrHash`, indexed/read/write off-addr variants |
+| ByteArray# | `newByteArrayHash`, `newPinnedByteArrayHash`, `newAlignedPinnedByteArrayHash`, `sizeofByteArrayHash`, `sizeofMutableByteArrayHash`, `indexWord8ArrayHash`, `readWord8ArrayHash`, `writeWord8ArrayHash`, `indexIntArrayHash`, `readIntArrayHash`, `writeIntArrayHash`, `indexCharArrayHash`, `readCharArrayHash`, `writeCharArrayHash`, `copyByteArrayHash`, `copyMutableByteArrayHash`, `unsafeFreezeByteArrayHash`, `sameMutableByteArrayHash`, `isByteArrayPinnedHash`, `compareByteArraysHash`, `byteArrayContentsHash` |
+| Array# | `newArrayHash`, `readArrayHash`, `writeArrayHash`, `indexArrayHash`, `sizeofArrayHash`, `sizeofMutableArrayHash`, `unsafeFreezeArrayHash`, `unsafeThawArrayHash`, `copyArrayHash`, `copyMutableArrayHash`, `cloneArrayHash`, `cloneMutableArrayHash`, `freezeArrayHash`, `thawArrayHash`, `casArrayHash` |
+| SmallArray# | Same API as Array# via delegation (newSmallArrayHash, readSmallArrayHash, etc.) |
+| MVar# | `newMVarHash`, `takeMVarHash`, `putMVarHash`, `readMVarHash`, `tryTakeMVarHash`, `tryPutMVarHash`, `tryReadMVarHash`, `isEmptyMVarHash` |
+| TVar# / STM | `newTVarHash`, `readTVarHash`, `readTVarIOHash`, `writeTVarHash`, `atomicallyHash`, `catchSTMHash`, `catchRetryHash`, `retryHash` |
+| MutVar# | `newMutVarHash`, `readMutVarHash`, `writeMutVarHash`, `sameMutVarHash`, `atomicModifyMutVar2Hash`, `atomicModifyMutVar_Hash` |
+| Weak# | `mkWeakHash`, `mkWeakNoFinalizerHash`, `deRefWeakHash`, `finalizeWeakHash`, `addCFinalizerToWeakHash`, `touchHash`, `keepAliveHash` |
+| StablePtr# | `makeStablePtrHash`, `deRefStablePtrHash`, `freeStablePtrHash`, `eqStablePtrHash` |
+| Threads (stubs) | `forkHash`, `forkOnHash`, `killThreadHash`, `yieldHash`, `myThreadIdHash`, `threadStatusHash`, `labelThreadHash`, `threadLabelHash`, `isCurrentThreadBoundHash`, `noDuplicateHash`, `listThreadsHash`, `setThreadAllocationCounterHash` |
+| Async masking (stubs) | `maskAsyncExceptionsHash`, `maskUninterruptibleHash`, `unmaskAsyncExceptionsHash`, `getMaskingStateHash` |
+| Control | `tagToEnumHash`, `seqHash`, `dataToTagHash`, `parHash` |
+| IO | `putStrLnHash_IO`, `putStrHash_IO`, `getLineHash_IO`, `hFlushHash_IO`, `raiseIOHash` |
 | Strings | `unpackCStringHash`, `appendStringHash`, `ClosureListToString` |
 | Exceptions | `raiseHash`, `catchHash`, `errorHash` |
+
+### Inline Primop Optimization (IL & JS backends)
+
+The IL and JS backends inline common arithmetic primops directly instead of emitting RTS method calls. For example, `+#` compiles to an inline `add` IL instruction or `a.ENTER.Val + b.ENTER.Val` in JS, avoiding the overhead of `PRIMOPS.PlusHash(a, b)`.
+
+Inlined categories: Int#/Word#/Float#/Double# arithmetic and comparisons, bitwise operations, shifts, type conversions, narrowing, and Math.* functions. Complex primops (tagToEnum#, seq#, IO, strings, exceptions, MutVar#) still use RTS method calls.
+
+The `inlinePrimopMap` (ILGen.hs) and `jsInlinePrimopMap` (JSGen.hs) tables define which primops are inlinable.
+
+### MUTVAR — Mutable Reference Cell
+
+`MUTVAR` extends `CLOSURE` and holds a mutable `Value` field. Used by IORef internally via the `newMutVar#`, `readMutVar#`, `writeMutVar#` primops. Defined in both `STG.cs` and `stg.mjs`.
 
 ### Constructor Tags
 
@@ -661,67 +833,186 @@ Set `DOTNET.Debug = true` in the RTS to enable verbose logging to stderr for all
 
 ---
 
+## JS Interop
+
+`JS.hs` provides a typed, monadic API for calling JavaScript from Haskell — mirrors the `DotNet.hs` API with JS-specific operations.
+
+### JS Monad
+
+```haskell
+newtype JS a = JS { unJS :: IO a }
+
+runJS :: JS () -> IO ()
+bindJS :: JS a -> (a -> JS b) -> JS b    -- infixl 1
+thenJS :: JS a -> JS b -> JS b           -- infixl 1
+returnJS :: a -> JS a
+```
+
+### Typed References
+
+```haskell
+data Ref t = Ref              -- Phantom type for type safety
+class JSClass t where
+    jsClassName' :: Ref t -> [Char]
+```
+
+### Member Access & Operators
+
+```haskell
+data Member = forall a. Member [Char] (Ref a)
+
+(.)  :: Ref a -> [Char] -> Member        -- infixl 9 — member access
+(.=) :: Settable v => Member -> v -> JS ()  -- infixl 8 — property set
+(+=) :: Member -> (Ref a -> JS ()) -> JS () -- infixl 8 — event subscribe
+```
+
+### JS-Specific Operations
+
+```haskell
+jsGlobal  :: [Char] -> JS (Ref a)        -- Access globalThis[name]
+jsCallback :: (Ref a -> JS ()) -> JS (Ref b)  -- Wrap Haskell fn as JS callback
+```
+
+### NOINLINE Stubs (15 total)
+
+| Stub | JSOPS Method | Arity | Description |
+|------|-------------|-------|-------------|
+| `jsNew` | `JSOPS.New` | 2 | Construct JS object |
+| `jsGet` | `JSOPS.GetProp` | 3 | Get property (returns Ref) |
+| `jsSet` | `JSOPS.SetProp` | 4 | Set property (Ref value) |
+| `jsSetStr` | `JSOPS.SetPropStr` | 4 | Set property (string value) |
+| `jsSetInt` | `JSOPS.SetPropInt` | 4 | Set property (int value) |
+| `jsCall` | `JSOPS.Call` | 3 | Call method (no args) |
+| `jsCallStr` | `JSOPS.CallStr` | 4 | Call method (string arg) |
+| `jsCallInt` | `JSOPS.CallInt` | 4 | Call method (int arg) |
+| `jsToString` | `JSOPS.ToString` | 2 | Convert to string |
+| `jsOn` | `JSOPS.Subscribe` | 4 | Subscribe to events |
+| `jsGlobal'` | `JSOPS.Global` | 2 | Access global variable |
+| `jsCallback'` | `JSOPS.Callback` | 2 | Create JS callback |
+| `jsGetStr` | `JSOPS.GetPropStr` | 3 | Get property as string |
+| `jsGetInt` | `JSOPS.GetPropInt` | 3 | Get property as int |
+| `jsGetBool` | `JSOPS.GetPropBool` | 3 | Get property as bool |
+
+### JS_REF and JSOPS (`rts-js/jsops.mjs`)
+
+`JS_REF extends CLOSURE` wraps native JS objects. `JSOPS` static methods provide the interop dispatch:
+
+```javascript
+// Much simpler than .NET — no reflection needed
+JSOPS.SetProp(target, propName, value, state) {
+    target.ENTER.Value[PRIMOPS.ClosureListToString(propName.ENTER)] =
+        Marshal.fromHaskell(value.ENTER);
+    return new UNBOXED_TUPLE([new CON(1, CLOSURE.EMPTY)]);
+}
+```
+
+Event subscription handles three patterns: `addEventListener` (DOM), `.on()` (Node EventEmitter), `.onX =` (legacy).
+
+### Marshalling (`rts-js/marshal.mjs`)
+
+Bidirectional CLOSURE ↔ JS conversion:
+
+| JS Value | → Haskell | Haskell | → JS Value |
+|----------|-----------|---------|------------|
+| `null`/`undefined` | `CON(1, [])` (Unit) | `JS_REF` | `.Value` |
+| `number` | `CONPRIM(n)` | `CONPRIM` | `.Val` |
+| `string` | `[Char]` cons list | `[Char]` list | string |
+| `boolean` | `CON(2/1, [])` (True/False) | `CON` | extracted |
+| object | `JS_REF(obj)` | — | — |
+
+### TypeScript Binding Generator
+
+Generate typed Haskell bindings from TypeScript `.d.ts` files:
+
+```bash
+# Scan a .d.ts file
+node tools/ts-scanner/scan.js lib.dom.d.ts --filter "HTML*" > dom.json
+
+# Generate Haskell bindings
+stack exec gen-bindings -- --target js --input dom.json --output-dir bindings-js/
+```
+
+The generated bindings use `import JS` and `JSClass` instances instead of `DotNet`/`DotNetClass`.
+
+---
+
 ## Base Library
 
-The `baselib/` directory contains minimal GHC module stubs that the compiler needs to resolve imports:
+The `baselib/` directory contains real GHC 9.6.7 base library sources compiled through the hsdotnet pipeline. **177 of 178 modules compile** (the 178th is the user's Main), enabling standard Haskell `Prelude` usage.
 
-| Module | Purpose |
-|--------|---------|
-| `GHC.Types` | Core types: `Bool`, `Char`, `Int`, `IO`, `RuntimeRep`, etc. |
-| `GHC.Prim` | Primitive operation type signatures (documentation stubs) |
-| `GHC.Base` | Base library infrastructure |
-| `GHC.Magic` | Magic functions: `inline`, `noinline`, `lazy`, `oneShot`, `runRW#` |
+### Architecture
 
-These modules are **not compiled** into .NET code. Their functions are implemented in the RTS instead. The stubs exist only so GHC can resolve imports and perform typechecking.
+Three compiler layers enable base library compilation with zero GHC runtime dependencies:
+
+| Layer | Mechanism | Purpose |
+|-------|-----------|---------|
+| **Layer 1** | `-I` CPP include paths | Headers: MachDeps.h, HsBaseConfig.h, CTypes.h, ieee-flpt.h |
+| **Layer 2** | `dsForeignsHook` | Replaces `foreign import` with self-recursive NOINLINE stubs |
+| **Layer 3** | `parsedResultAction` plugin | Converts `{-# SOURCE #-}` imports to regular imports |
+
+### Modules Compiled
+
+All core modules compile: GHC.Base, GHC.Show, GHC.Num, GHC.Real, GHC.Enum, GHC.List, GHC.Float, GHC.IO, GHC.Ptr, GHC.ForeignPtr, Data.Maybe, Data.Either, Data.Char, Data.Typeable, Control.Monad, Control.Exception, System.IO, Foreign.*, Prelude, and 150+ more.
+
+### Stub Modules
+
+Some modules that rely on platform-specific FFI are replaced with NOINLINE stubs:
+
+| Module | Replaces |
+|--------|----------|
+| `GHC.Fingerprint` | MD5-based fingerprint hashing |
+| `GHC.Event.Thread` | I/O manager event loop |
+| `GHC.IO.Encoding.Iconv` | iconv(3) character encoding |
+| `GHC.IO.Handle.Lock.Flock` | flock(3) file locking |
+| `GHC.Conc.Signal` | POSIX signal handling |
+| `Foreign.Marshal.Pool` | malloc/free memory pools |
+
+### Porting Guide
+
+See `baselib/PORTING-GUIDE.md` for the detailed step-by-step process of getting the base library to compile. This guide documents every change needed and should be followed when upgrading to newer GHC versions.
 
 ---
 
 ## Writing Haskell Programs
 
-### Required Pragmas
+### With Full Prelude (Recommended)
 
-Every module must use:
+Programs can now use standard Haskell with the full Prelude:
+
+```haskell
+module Main where
+
+main :: IO ()
+main = do
+    putStrLn "Hello, World!"
+    putStrLn ("The answer is: " ++ show (3 + 4 :: Int))
+```
+
+Compile with:
+```bash
+stack exec hsdotnet-exe -- path/to/Main.hs
+```
+
+### With NoImplicitPrelude (Low-level)
+
+For low-level access or when bypassing the base library:
 
 ```haskell
 {-# LANGUAGE MagicHash, NoImplicitPrelude, UnboxedTuples #-}
-```
-
-- `MagicHash` — enables `Int#`, `Char#`, `+#` primop syntax
-- `NoImplicitPrelude` — prevents importing the standard Prelude (which we don't support)
-- `UnboxedTuples` — enables `(# a, b #)` syntax for IO return types
-
-### Required Imports
-
-```haskell
 import GHC.Prim
 import GHC.Types (Int(..), Bool(..), IO(..), Char(..))
 ```
 
-For .NET interop and IO utilities, add:
+### .NET Interop
 
 ```haskell
-import DotNet  -- provides putStrLn, putStr, bindIO, thenIO, returnIO, appendString
+import DotNet  -- provides DotNet monad, DotNetClass, Member, operators
 ```
 
-For typed Avalonia bindings:
+### JS Interop
 
 ```haskell
-import qualified Avalonia.Controls.Window as Win
-import qualified Avalonia.Controls.Button as Btn
-import qualified Avalonia.Controls.TextBlock as Txt
-import qualified Avalonia.Controls.StackPanel as SP
-```
-
-### IO Operations
-
-IO is modeled as `State# RealWorld -> (# State# RealWorld, a #)`. The `DotNet` module provides `bindIO`, `thenIO`, `returnIO`, `putStrLn`, `putStr`, and `appendString`. If not importing `DotNet`, define your own:
-
-```haskell
-bindIO :: IO a -> (a -> IO b) -> IO b
-bindIO (IO m) k = IO (\s -> case m s of (# s', a #) -> case k a of IO kb -> kb s')
-
-thenIO :: IO a -> IO b -> IO b
-thenIO (IO m) k = IO (\s -> case m s of (# s', _ #) -> case k of IO kb -> kb s')
+import JS  -- provides JS monad, JSClass, Member, operators
 ```
 
 ### Supported Features
@@ -800,6 +1091,7 @@ To add support for a new operation (e.g., `myNewOp`):
    ```
 
 4. For IL backend, also add to `ilKnownFunctionMap` and `ilKnownFunctionPrefixes` in `ILGen.hs`.
+5. For JS backend, also add to `jsKnownFunctionMap` and `jsKnownFunctionPrefixes` in `JSGen.hs`, and implement the JS method in the appropriate `rts-js/*.mjs` file.
 
 ### The NOINLINE Requirement
 
@@ -812,18 +1104,24 @@ The `{-# NOINLINE #-}` pragma is critical. Without it, GHC may inline the stub b
 ### E2E Tests
 
 ```bash
-# Run all tests
+# Run all tests (C# backend)
 ./test/run-tests.sh
+
+# Run all tests (JS backend)
+./test/run-tests.sh --js
 
 # Run a specific test
 ./test/run-tests.sh hello
+
+# Run a specific test (JS backend)
+./test/run-tests.sh --js hello
 ```
 
 The test runner:
 1. Backs up `Example.hs`
 2. Copies each test case to `Example.hs`
 3. Runs the compiler (`stack exec hsdotnet-exe`)
-4. Runs the generated program (`dotnet run` in output/)
+4. Runs the generated program (`dotnet run` for C#, `node generated.mjs` for JS)
 5. Compares stdout with expected output
 6. Restores `Example.hs`
 
@@ -989,27 +1287,32 @@ The binding generator automatically creates Haskell binding modules from any .NE
 .NET DLL → C# Scanner (Reflection) → JSON metadata → Haskell Generator → .hs files → GHC → .hi/.o files
 ```
 
-Three tools work together:
+Four tools work together:
 
 1. **`tools/dotnet-scanner/`** — C# console app that extracts metadata from .NET DLLs via `System.Reflection`
-2. **`tools/gen-bindings/`** (stack exec `gen-bindings`) — Haskell executable that reads scanner JSON and generates `.hs` binding modules
-3. **`tools/precompile-bindings.sh`** — Shell script that compiles generated `.hs` to `.hi/.o` for fast import
+2. **`tools/ts-scanner/`** — Node.js tool that extracts metadata from TypeScript `.d.ts` files via the TypeScript Compiler API
+3. **`tools/gen-bindings/`** (stack exec `gen-bindings`) — Haskell executable that reads scanner JSON and generates `.hs` binding modules (supports `--target dotnet` and `--target js`)
+4. **`tools/precompile-bindings.sh`** — Shell script that compiles generated `.hs` to `.hi/.o` for fast import
 
 ### Usage
 
 ```bash
+# .NET bindings:
 # Step 1: Scan a .NET DLL
 dotnet run --project tools/dotnet-scanner -- /path/to/Assembly.dll > metadata.json
 
 # Step 2: Generate Haskell bindings
 stack exec gen-bindings -- --input metadata.json --output-dir bindings/
 
+# JS bindings:
+# Step 1: Scan a TypeScript .d.ts file
+node tools/ts-scanner/scan.js lib.dom.d.ts --filter "HTML*" > dom.json
+
+# Step 2: Generate Haskell bindings for JS target
+stack exec gen-bindings -- --target js --input dom.json --output-dir bindings-js/
+
 # Step 3: Pre-compile bindings (optional, speeds up compilation)
 ./tools/precompile-bindings.sh bindings/
-
-# Or pipe directly:
-dotnet run --project tools/dotnet-scanner -- /path/to/Assembly.dll \
-  | stack exec gen-bindings -- --output-dir bindings/
 ```
 
 ### Scanner Filters
@@ -1068,32 +1371,76 @@ The compiler (`app/Main.hs`) includes `bindings/` in GHC's import search paths. 
 
 ### Language Features
 
-- **No Prelude:** Must use `NoImplicitPrelude` and import GHC.Prim/GHC.Types directly
-- **No standard library:** No `Data.List`, `Data.Map`, etc. — must define everything manually
-- **No `show`/`read`:** String conversion must be hand-written
-- **No concurrency:** No `forkIO`, `MVar`, `STM`, or async
-- **No FFI beyond knownFunction:** C FFI calls are stubbed as no-ops
+- **Full Prelude and base library:** 177 of 178 GHC base modules compile from real sources
+- **No concurrency:** No real `forkIO` or `MVar` blocking (single-threaded stubs in both .NET and JS)
+- **No FFI beyond knownFunction:** C FFI calls are stubbed as self-referencing closures; key IO functions (putStr, putStrLn) are overridden with direct RTS calls in both IL and JS backends
 - **No GHC rewrite rules:** RULES pragmas are ignored at STG level
 
 ### Runtime Limitations
 
-- **No GC tuning:** Relies entirely on .NET garbage collector
-- **Stack depth:** Deep recursion may overflow .NET stack (no tail call guarantee in C# backend; IL backend has `tail.` prefix but Mono/CoreCLR support varies)
+- **No GC tuning:** Relies entirely on .NET garbage collector / JS engine GC
+- **Stack depth:** Deep recursion may overflow .NET stack (no tail call guarantee in C# backend; IL backend has `tail.` prefix but Mono/CoreCLR support varies). JS backend has no trampolining.
 - **Static field init order:** Complex cross-module dependencies may cause initialization issues
+- **Foreign import stubs:** Self-referencing stubs return default values — IO operations depending on real FFI (file handles, network, etc.) won't work. Key IO functions (putStr, putStrLn) are overridden with direct RTS calls in both IL and JS backends.
+
+### Missing Symbol Bindings (Phase 11 — COMPLETE)
+
+The compiler now resolves all symbol references from the full base library:
+
+| Fix | Symbols Resolved | Approach |
+|-----|-----------------|----------|
+| Class method selectors | ~257 | `generateClassSelectors` from TyCon metadata (SELECTOR IRObj) |
+| Constructor wrappers | ~440 | `generateConWrappers` from DataCon metadata (CONWRAPPER IRObj) |
+| Type constructor reps | ~76 | Removed `$tc*` filter from `isInternalName` |
+| ghc-prim symbols | ~82 | External stubs in JSGen.hs + knownFunction entries |
+| ghc-bignum symbols | ~96 | External stubs in JSGen.hs + PRIMOPS implementations |
+| LETREC backpatching | N/A | Fixed null forward references in letrec free variable arrays |
+| IO overrides | N/A | putStr/putStrLn bypass Handle buffering via direct PRIMOPS |
+
+### IL Backend Hello World (Phase 12 — COMPLETE, 2026-03-07)
+
+The IL/.NET backend now runs Hello World end-to-end, producing `Hello, World!` and `The answer is: 7`. This required parallel fixes across the C# RTS, PRIMOPS library, and IL code generator.
+
+**C# RTS fixes (`rts/rts/rts/STG.cs`):**
+- Added `Vals` property to `CONPRIM<A>` (`new CLOSURE[] { this }`) so it can be destructured like a single-field CON
+- Added `FreeVars` property to THUNK (exposes the private `freeVars` field)
+- Fixed `FUN.Call` over-application: handles null return from body, uses `STG.APPLY` for extra args
+- Fixed `STG.APPLY`: self-referencing THUNK detection (foreign import stubs return variadic FUN), handles CON/UNBOXED_TUPLE/CONPRIM targets
+- Added 6 new RTS classes: `MVAR`, `TVAR`, `WEAK`, `STABLEPTR`, `BYTEARRAY`, `HSARRAY`
+
+**PRIMOPS expansion (`rts/rts/rts/PRIMOPS.cs`):**
+- Grew from ~240 to 522+ methods
+- Added: sized Int8-64/Word8-64 arithmetic, Float#/Double# trig/math, bit ops (clz/ctz/popCnt/byteSwap/bitReverse), Addr# stubs, ByteArray#/Array# basic ops, MVar#/TVar# stubs, Weak#/StablePtr# stubs, thread stubs, Integer/Natural operations
+
+**IL code generator fixes (`src/ILGen.hs`):**
+- External stubs (`ilExternalStubs`): ~500 stubs for GHC.Types, GHC.Classes, GHC.Magic, ghc-bignum, tuple Ord instances (0-14 elements), `$tc` type constructor reps
+- IO overrides (`ilIOOverrides`): putStr/putStrLn/hPutStr/hPutStrLn bypass Handle infrastructure
+- LETREC backpatching (`ilLetrecBackpatch`): patches freeVar slots for forward references
+- Direct call optimization disabled for IO-overridden functions
+- Fixed `CONPRIM.Val` property access: `callvirt instance class ... get_Val()` not `ldfld`
+- Fixed `CON.Vals` property access in selectors: `callvirt instance class ... get_Vals()` not `ldfld`
+- Fixed CASE branches: disabled tail position (branches end with `br`, not `ret`)
+- Fixed dedup logic: operate on fields independently (not zip3 with misaligned lists)
 
 ### Compiler Limitations
 
-- **Single entry point:** `main` must be in the `Example` module
-- **Input file name:** Hardcoded to `Example.hs` (edit `Main.hs` to change)
 - **No incremental compilation:** Recompiles everything on each run
-- **IL backend requires Mono:** `ilasm` is from Mono, not .NET SDK
+- **IL backend requires Mono:** `ilasm` is from Mono, not .NET SDK (but Hello World runs E2E as of Phase 12)
+- **C# backend:** External stubs not yet added (IL and JS backends are the primary test targets)
 - **Reflection overhead:** .NET interop uses runtime reflection (cached via TypeCache, but still slower than static dispatch)
 
-### Numeric Precision
+### Type Representation Gaps (Deferred Optimizations)
 
-- Haskell's `Integer` (arbitrary precision) is not supported — only fixed-width `Int#` (32-bit)
-- `Word#` maps to `uint` (32-bit unsigned)
-- Float/Double precision matches .NET `float`/`double`
+| Type | Current | Ideal | Impact |
+|------|---------|-------|--------|
+| Integer/Natural | JS: `Number`, C#: `long` | JS: `BigInt`, C#: `BigInteger` | Precision loss >2^53 (JS) / 2^63 (C#) |
+| Int#/Word# (64-bit) | JS: `Number` | JS: `BigInt` | 53-bit precision limit, bitwise ops truncate to 32 bits |
+| Float# | JS/C#: `double` | JS: `Math.fround()`, C#: `float` | Loses single-precision semantics |
+| Char# | JS: `charCodeAt`, C#: `char` | JS: `codePointAt`, C#: `int`/`Rune` | Breaks surrogate pairs / non-BMP Unicode |
+| ByteArray#/MutableByteArray# | Not implemented | JS: `Uint8Array`, C#: `byte[]` | Blocks ByteString, Text, Vector |
+| Array#/MutableArray# | Basic stubs | JS: `Array`, C#: `CLOSURE[]` | Blocks Data.Array, Data.Vector |
+| Addr# | Stub (0) | N/A | Blocks FFI, ForeignPtr, Storable |
+| MVar#/TVar# | Single-threaded stubs | Proper semantics | MVar blocking is no-op |
 
 ---
 
@@ -1103,22 +1450,33 @@ The compiler (`app/Main.hs`) includes `bindings/` in GHC's import search paths. 
 
 | File | Lines | Description |
 |------|-------|-------------|
-| `app/Main.hs` | ~180 | GHC pipeline driver, multi-module compilation, output generation |
-| `src/Compiler.hs` | ~340 | STG → IR conversion, compiler state monad, filtering |
+| `app/Main.hs` | ~200 | GHC pipeline driver, multi-module compilation, 3-backend output generation |
+| `src/Compiler.hs` | ~340 | STG → IR conversion (`IRObj`/`IRExpr`), compiler state monad, filtering |
 | `src/CSharpGen.hs` | ~560 | IR → C# code generation via CSharpable typeclass |
-| `src/ILGen.hs` | ~1000 | IR → CIL assembly generation via ILable typeclass |
+| `src/ILGen.hs` | ~1800 | IR → CIL assembly generation via ILable typeclass, external stubs, IO overrides, LETREC backpatching |
+| `src/JSGen.hs` | ~500 | IR → JavaScript ES module generation via JSable typeclass |
 | `src/Plugin.hs` | ~100 | Alternative GHC plugin mode entry point |
 
-### Runtime System
+### .NET Runtime System
 
 | File | Description |
 |------|-------------|
-| `rts/rts/rts/STG.cs` | Core: CLOSURE, FUN, PAP, THUNK, CON, CONPRIM, UNBOXED_TUPLE, STATE_TOKEN, HaskellException, STG static helpers |
-| `rts/rts/rts/PRIMOPS.cs` | Primitive operations: arithmetic, comparisons, IO, strings, exceptions |
+| `rts/rts/rts/STG.cs` | Core: CLOSURE, FUN, PAP, THUNK, CON, CONPRIM, UNBOXED_TUPLE, STATE_TOKEN, MVAR, TVAR, WEAK, STABLEPTR, BYTEARRAY, HSARRAY, MUTVAR, HaskellException, STG static helpers |
+| `rts/rts/rts/PRIMOPS.cs` | 522+ primitive operations: arithmetic, comparisons, IO, strings, exceptions, sized Int/Word, trig, bit ops, ByteArray#, Array#, MVar#, TVar#, Integer/Natural |
 | `rts/rts/rts/DotNetOps.cs` | .NET interop: DOTNET static class with all interop operations |
 | `rts/rts/rts/DotNetInterop.cs` | DOTNET_REF wrapper class |
 | `rts/rts/rts/Marshal.cs` | Bidirectional CLOSURE ↔ .NET marshalling |
 | `rts/rts/rts/TypeCache.cs` | Thread-safe cached reflection lookups |
+
+### JS Runtime System
+
+| File | Description |
+|------|-------------|
+| `rts-js/stg.mjs` | Core: CLOSURE, FUN, PAP, THUNK, CON, CONPRIM, UNBOXED_TUPLE, STATE_TOKEN, STG |
+| `rts-js/primops.mjs` | Primitive operations: arithmetic, comparisons, IO (Node.js + browser), strings |
+| `rts-js/jsops.mjs` | JS interop: JS_REF wrapper, JSOPS static class with all interop operations |
+| `rts-js/marshal.mjs` | Bidirectional CLOSURE ↔ JS marshalling |
+| `rts-js/package.json` | ES module configuration (`"type": "module"`) |
 
 ### User-Facing
 
@@ -1126,6 +1484,7 @@ The compiler (`app/Main.hs`) includes `bindings/` in GHC's import search paths. 
 |------|-------------|
 | `Example.hs` | Main test program (edit this to compile different programs) |
 | `DotNet.hs` | .NET interop API — V2 monadic API, typeclasses, operators, NOINLINE stubs, IO utilities |
+| `JS.hs` | JS interop API — JS monad, JSClass, operators, NOINLINE stubs (mirrors DotNet.hs) |
 | `Avalonia/Controls/*.hs` | Typed Avalonia bindings (Window, Button, TextBlock, StackPanel) |
 | `Avalonia/Controls.hs` | Umbrella re-export of all Avalonia control modules |
 | `baselib/src/GHC/*.hs` | Minimal GHC base library stubs |
@@ -1138,15 +1497,18 @@ The compiler (`app/Main.hs`) includes `bindings/` in GHC's import search paths. 
 | `package.yaml` | Package metadata and dependencies |
 | `output/Generated.cs` | Generated C# source (auto-written) |
 | `output/Generated.il` | Generated CIL assembly (auto-written) |
+| `output/generated.mjs` | Generated JavaScript ES module (auto-written) |
 | `output/output.csproj` | .NET project for C# backend |
 | `output/build-il.sh` | Build script for IL backend |
+| `output/run-js.sh` | Run script for JS backend (copies RTS, runs Node.js) |
+| `output/index.html` | Browser test harness for JS backend |
 | `rts/rts/rts/rts.csproj` | RTS library project |
 
 ### Testing
 
 | File | Description |
 |------|-------------|
-| `test/run-tests.sh` | E2E test runner script |
+| `test/run-tests.sh` | E2E test runner script (supports `--js` flag for JS backend) |
 | `test/cases/*.hs` | Test case Haskell programs |
 | `test/expected/*.txt` | Expected test outputs |
 | `rts/rts/rts.tests/` | NUnit test project for RTS |
@@ -1165,5 +1527,7 @@ The compiler (`app/Main.hs`) includes `bindings/` in GHC's import search paths. 
 |------|-------------|
 | `tools/dotnet-scanner/Scanner.csproj` | .NET console app project for DLL scanning |
 | `tools/dotnet-scanner/Program.cs` | Reflection-based metadata scanner |
-| `tools/gen-bindings/Main.hs` | JSON → Haskell binding generator |
+| `tools/ts-scanner/scan.js` | TypeScript `.d.ts` → JSON metadata scanner |
+| `tools/ts-scanner/package.json` | Node.js project (depends on `typescript`) |
+| `tools/gen-bindings/Main.hs` | JSON → Haskell binding generator (supports `--target dotnet` and `--target js`) |
 | `tools/precompile-bindings.sh` | Pre-compilation script for `.hi/.o` files |

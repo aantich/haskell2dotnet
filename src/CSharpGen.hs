@@ -28,7 +28,7 @@ instance CSharpable a => CSharpable (Maybe a) where
     toCSharp (Just x) = toCSharp x
 
 
-instance CSharpable DotNetObj where
+instance CSharpable IRObj where
     toCSharp (STRINGLIT v bs) = do
         ins <- checkTopLevel >>= pure . not
         let prefix = if ins then "var " else ""
@@ -47,6 +47,18 @@ instance CSharpable DotNetObj where
     toCSharp e@(FUN n fv ar c) = genClosure n fv ar c "FUN"
     toCSharp e@(ONCE n fv ar c) = genClosure n fv ar c "THUNK"  -- ONCE is just THUNK for now
     toCSharp e@(THUNK n fv ar c) = genClosure n fv ar c "THUNK"
+    toCSharp (SELECTOR n idx) = do
+        let n' = funString2String n
+        stab (n' ++ " = new FUN(CLOSURE.EMPTY, 1, (__freeVars, __args)=> {\n"
+            ++ "    return ((CON)__args[0].ENTER).Vals[" ++ show idx ++ "];\n"
+            ++ "});\n")
+    toCSharp (CONWRAPPER n tag arity) = do
+        let n' = funString2String n
+        if arity == 0
+            then stab (n' ++ " = new CON(" ++ show tag ++ ", CLOSURE.EMPTY);\n")
+            else stab (n' ++ " = new FUN(CLOSURE.EMPTY, " ++ show arity ++ ", (__freeVars, __args)=> {\n"
+                ++ "    return new CON(" ++ show tag ++ ", __args);\n"
+                ++ "});\n")
 -- Code generation for closures (FUN/THUNK).
 -- Free vars are passed explicitly to the delegate (no C# closure capture):
 --   var __fv0 = new CLOSURE[] { ... };
@@ -54,15 +66,15 @@ instance CSharpable DotNetObj where
 --   name = new THUNK(__fv0, (__freeVars)=> { body using __freeVars[i] })
 
 -- | Generate a closure (FUN or THUNK), auto-detecting whether return is needed
-genClosure :: IdName -> Args -> Args -> DotNetExpr -> String -> SM String
+genClosure :: IdName -> Args -> Args -> IRExpr -> String -> SM String
 genClosure n fv ar c con = genClosureWithReturn n fv ar c con (not $ isACaseOrLet c)
 
 -- | Generate a closure with explicit return control
-genClosureWithReturn :: IdName -> Args -> Args -> DotNetExpr -> String -> Bool -> SM String
+genClosureWithReturn :: IdName -> Args -> Args -> IRExpr -> String -> Bool -> SM String
 genClosureWithReturn n fv ar c con addRet = genClosureFull True n fv ar c con addRet
 
 -- | Full closure generation with all options (addVar controls 'var' prefix)
-genClosureFull :: Bool -> IdName -> Args -> Args -> DotNetExpr -> String -> Bool -> SM String
+genClosureFull :: Bool -> IdName -> Args -> Args -> IRExpr -> String -> Bool -> SM String
 genClosureFull addVar n fv ar c con addRet = do
     ins <- checkTopLevel >>= pure . not
     s0 <- varargs2CSharpLookup fv
@@ -170,7 +182,7 @@ args2CSharpLookup :: [StgArg] -> SM String
 args2CSharpLookup = lookupArgs "()" "(" ")" convertStgArg
 
 
-instance CSharpable DotNetExpr where
+instance CSharpable IRExpr where
     toCSharp (RAWSTG e) = return $ "[NOT IMPLEMENTED] " ++ "(" ++ showGhc e ++ ")\n"
     toCSharp (VAR v) = lookupFreeVar v
     toCSharp (LITERAL l) = return $ lit2CSharp l
@@ -227,7 +239,7 @@ instance CSharpable DotNetExpr where
         return ("\n" ++ concat decls ++ concat assigns ++ s1)
         where
             forwardDecl obj = stab ("CLOSURE " ++ funString2String (name obj) ++ " = null;\n")
-            -- like toCSharp for DotNetObj but without "var" prefix
+            -- like toCSharp for IRObj but without "var" prefix
             letrecAssign (CON v n1 tag ar) = case primBoxType n1 of
                 Just csType -> primBoxArg csType ar >>= \s1 -> stab (funString2String v ++ " = " ++ s1 ++ ";\n")
                 Nothing -> conArgs2CSharpLookup ar >>= \s1 -> stab (funString2String v ++ " = new CON(" ++ show tag ++ ", " ++ s1 ++ ");\n")
@@ -300,7 +312,7 @@ caseSwitchExpr n PolyAlt           = funString2String n
 -- The name `n` comes from showGhc and needs sanitization.
 -- When the scrutinee is a complex expression (case/let), wrap in an
 -- immediately-invoked lambda to avoid statement-inside-expression issues.
-processCaseEval :: String -> DotNetExpr -> SM String
+processCaseEval :: String -> IRExpr -> SM String
 processCaseEval n e@(PRIMOP _ _) = toCSharp e >>= \x -> stab ("var " ++ funString2String n ++ " = " ++ x ++ ";\n")
 processCaseEval n e
     | isACaseOrLet e = do
@@ -341,12 +353,12 @@ altToPatternMatchCon bndrs vname altType _ = altToPatternMatch bndrs vname altTy
 
 -- | Generate C# switch cases from a list of case alternatives
 -- `n` is the raw scrutinee name (from showGhc), sanitized here.
-altsToCSharp :: String -> [(AltCon, [String], DotNetExpr)] -> AltType -> SM String
+altsToCSharp :: String -> [(AltCon, [String], IRExpr)] -> AltType -> SM String
 altsToCSharp n alts altType = foldM (altToCSharp (funString2String n) altType) "" alts
 
 -- | Generate a single C# switch case from a case alternative
 -- `n` is already sanitized by altsToCSharp.
-altToCSharp :: String -> AltType -> String -> (AltCon, [String], DotNetExpr) -> SM String
+altToCSharp :: String -> AltType -> String -> (AltCon, [String], IRExpr) -> SM String
 altToCSharp n altType acc (altCon, bndrs, ex) = do
     s1 <- stab (altConToCSharp altCon bndrs altType ++ ":\n")
     incTab
@@ -378,31 +390,7 @@ altConToComment :: AltCon -> [String] -> String
 altConToComment (DataAlt dc) bndrs = "/* " ++ showGhc dc ++ show bndrs ++ " */ "
 altConToComment (LitAlt lit) _ = "/* " ++ showGhc lit ++ " */"
 
--- | Strip module prefix from a qualified name (e.g., "DotNet.putStrLn" → "putStrLn").
--- Multi-module compilation produces module-qualified names for top-level bindings.
-stripModulePrefix :: String -> String
-stripModulePrefix s = case break (== '.') (reverse s) of
-    (rname, _:_) | not (null rname) -> reverse rname
-    _                               -> s
-    where break _ [] = ([], [])
-          break p (x:xs) | p x       = ([], x:xs)
-                         | otherwise = let (a, b) = break p xs in (x:a, b)
-
--- | Strip GHC-generated suffixes from a name.
--- GHC appends suffixes like _sXXX, _rXXX to disambiguate identifiers.
--- We strip everything from the last underscore-followed-by-letter-then-digits.
-stripGhcSuffix :: String -> String
-stripGhcSuffix s = go s ""
-    where
-        -- Try each underscore position: if the rest looks like a GHC suffix, strip it
-        go [] acc = acc
-        go ('_':c:rest) acc
-            | c `elem` "srcdwt" && all (`elem` "0123456789") rest = acc
-            | c `elem` "srcdwt" && all (`elem` "0123456789") (takeWhile (/= '_') rest) =
-                -- There might be more underscores after — keep trying
-                go rest (acc ++ ['_', c])
-            | otherwise = go rest (acc ++ ['_', c])
-        go (c:rest) acc = go rest (acc ++ [c])
+-- stripModulePrefix and stripGhcSuffix are now in Compiler.hs
 
 -- | Known functions table — exact match lookup.
 -- Maps Haskell function name → (C# method name, arity).
@@ -440,6 +428,80 @@ knownFunctionMap = Map.fromList
     , ("dotnetNewStr",       ("DOTNET.NewStr", 3))
     , ("dotnetCallStatic",   ("DOTNET.CallStatic", 3))
     , ("dotnetCallStaticStr",("DOTNET.CallStaticStr", 4))
+    -- ghc-prim: GHC.Classes (Eq/Ord class methods and boolean ops)
+    , ("not",                ("PRIMOPS.ghcNot", 1))
+    , ("&&",                 ("PRIMOPS.ghcAndBool", 2))
+    , ("||",                 ("PRIMOPS.ghcOrBool", 2))
+    , ("eqInt",              ("PRIMOPS.ghcEqInt", 2))
+    , ("neInt",              ("PRIMOPS.ghcNeInt", 2))
+    , ("ltInt",              ("PRIMOPS.ghcLtInt", 2))
+    , ("leInt",              ("PRIMOPS.ghcLeInt", 2))
+    , ("gtInt",              ("PRIMOPS.ghcGtInt", 2))
+    , ("geInt",              ("PRIMOPS.ghcGeInt", 2))
+    , ("eqWord",             ("PRIMOPS.ghcEqWord", 2))
+    , ("neWord",             ("PRIMOPS.ghcNeWord", 2))
+    , ("ltWord",             ("PRIMOPS.ghcLtWord", 2))
+    , ("leWord",             ("PRIMOPS.ghcLeWord", 2))
+    , ("gtWord",             ("PRIMOPS.ghcGtWord", 2))
+    , ("geWord",             ("PRIMOPS.ghcGeWord", 2))
+    , ("eqChar",             ("PRIMOPS.ghcEqChar", 2))
+    , ("neChar",             ("PRIMOPS.ghcNeChar", 2))
+    , ("eqFloat",            ("PRIMOPS.ghcEqFloat", 2))
+    , ("eqDouble",           ("PRIMOPS.ghcEqDouble", 2))
+    , ("divInt#",            ("PRIMOPS.ghcDivIntHash", 2))
+    , ("modInt#",            ("PRIMOPS.ghcModIntHash", 2))
+    -- ghc-prim: GHC.Types
+    , ("isTrue#",            ("PRIMOPS.isTrueHash", 1))
+    -- ghc-bignum: Integer operations
+    , ("integerAdd",         ("PRIMOPS.integerAdd", 2))
+    , ("integerSub",         ("PRIMOPS.integerSub", 2))
+    , ("integerMul",         ("PRIMOPS.integerMul", 2))
+    , ("integerNegate",      ("PRIMOPS.integerNegate", 1))
+    , ("integerAbs",         ("PRIMOPS.integerAbs", 1))
+    , ("integerSignum",      ("PRIMOPS.integerSignum", 1))
+    , ("integerQuot",        ("PRIMOPS.integerQuot", 2))
+    , ("integerRem",         ("PRIMOPS.integerRem", 2))
+    , ("integerDiv",         ("PRIMOPS.integerDiv", 2))
+    , ("integerMod",         ("PRIMOPS.integerMod", 2))
+    , ("integerEq",          ("PRIMOPS.integerEq", 2))
+    , ("integerNe",          ("PRIMOPS.integerNe", 2))
+    , ("integerLt",          ("PRIMOPS.integerLt", 2))
+    , ("integerLe",          ("PRIMOPS.integerLe", 2))
+    , ("integerGt",          ("PRIMOPS.integerGt", 2))
+    , ("integerGe",          ("PRIMOPS.integerGe", 2))
+    , ("integerCompare",     ("PRIMOPS.integerCompare", 2))
+    , ("integerFromInt",     ("PRIMOPS.integerFromInt", 1))
+    , ("integerFromInt#",    ("PRIMOPS.integerFromIntHash", 1))
+    , ("integerToInt",       ("PRIMOPS.integerToInt", 1))
+    , ("integerToInt#",      ("PRIMOPS.integerToIntHash", 1))
+    , ("integerAnd",         ("PRIMOPS.integerAnd", 2))
+    , ("integerOr",          ("PRIMOPS.integerOr", 2))
+    , ("integerXor",         ("PRIMOPS.integerXor", 2))
+    , ("integerShiftL",      ("PRIMOPS.integerShiftL", 2))
+    , ("integerShiftR",      ("PRIMOPS.integerShiftR", 2))
+    , ("integerEncodeDouble#", ("PRIMOPS.integerEncodeDoubleHash", 2))
+    , ("integerToDouble#",   ("PRIMOPS.integerToDoubleHash", 1))
+    , ("integerEncodeFloat#",("PRIMOPS.integerEncodeFloatHash", 2))
+    , ("integerToFloat#",    ("PRIMOPS.integerToFloatHash", 1))
+    -- ghc-bignum: Natural operations
+    , ("naturalAdd",         ("PRIMOPS.naturalAdd", 2))
+    , ("naturalSub",         ("PRIMOPS.naturalSub", 2))
+    , ("naturalMul",         ("PRIMOPS.naturalMul", 2))
+    , ("naturalQuot",        ("PRIMOPS.naturalQuot", 2))
+    , ("naturalRem",         ("PRIMOPS.naturalRem", 2))
+    , ("naturalEq",          ("PRIMOPS.naturalEq", 2))
+    , ("naturalNe",          ("PRIMOPS.naturalNe", 2))
+    , ("naturalLt",          ("PRIMOPS.naturalLt", 2))
+    , ("naturalLe",          ("PRIMOPS.naturalLe", 2))
+    , ("naturalGt",          ("PRIMOPS.naturalGt", 2))
+    , ("naturalGe",          ("PRIMOPS.naturalGe", 2))
+    , ("naturalCompare",     ("PRIMOPS.naturalCompare", 2))
+    , ("naturalFromInt",     ("PRIMOPS.naturalFromInt", 1))
+    , ("naturalToInt",       ("PRIMOPS.naturalToInt", 1))
+    , ("naturalToWord#",     ("PRIMOPS.naturalToWordHash", 1))
+    , ("naturalFromWord#",   ("PRIMOPS.naturalFromWordHash", 1))
+    , ("integerToNatural",   ("PRIMOPS.integerToNatural", 1))
+    , ("naturalToInteger",   ("PRIMOPS.naturalToInteger", 1))
     ]
 
 -- | Prefixes to try when exact match fails (ordered: longer prefixes first)
@@ -474,6 +536,51 @@ knownFunctionPrefixes =
     , ("putStr",             ("PRIMOPS.putStrHash_IO", 2))
     , ("getLine",            ("PRIMOPS.getLineHash_IO", 1))
     , ("hFlush",             ("PRIMOPS.hFlushHash_IO", 1))
+    -- ghc-prim and ghc-bignum prefixes
+    , ("integerEncodeDouble", ("PRIMOPS.integerEncodeDoubleHash", 2))
+    , ("integerEncodeFloat",  ("PRIMOPS.integerEncodeFloatHash", 2))
+    , ("integerToDouble",    ("PRIMOPS.integerToDoubleHash", 1))
+    , ("integerToFloat",     ("PRIMOPS.integerToFloatHash", 1))
+    , ("integerFromInt",     ("PRIMOPS.integerFromIntHash", 1))
+    , ("integerToInt",       ("PRIMOPS.integerToIntHash", 1))
+    , ("naturalToWord",      ("PRIMOPS.naturalToWordHash", 1))
+    , ("naturalFromWord",    ("PRIMOPS.naturalFromWordHash", 1))
+    , ("integerAdd",         ("PRIMOPS.integerAdd", 2))
+    , ("integerSub",         ("PRIMOPS.integerSub", 2))
+    , ("integerMul",         ("PRIMOPS.integerMul", 2))
+    , ("integerNegate",      ("PRIMOPS.integerNegate", 1))
+    , ("integerAbs",         ("PRIMOPS.integerAbs", 1))
+    , ("integerSignum",      ("PRIMOPS.integerSignum", 1))
+    , ("integerQuot",        ("PRIMOPS.integerQuot", 2))
+    , ("integerRem",         ("PRIMOPS.integerRem", 2))
+    , ("integerDiv",         ("PRIMOPS.integerDiv", 2))
+    , ("integerMod",         ("PRIMOPS.integerMod", 2))
+    , ("integerEq",          ("PRIMOPS.integerEq", 2))
+    , ("integerNe",          ("PRIMOPS.integerNe", 2))
+    , ("integerLt",          ("PRIMOPS.integerLt", 2))
+    , ("integerLe",          ("PRIMOPS.integerLe", 2))
+    , ("integerGt",          ("PRIMOPS.integerGt", 2))
+    , ("integerGe",          ("PRIMOPS.integerGe", 2))
+    , ("integerCompare",     ("PRIMOPS.integerCompare", 2))
+    , ("naturalAdd",         ("PRIMOPS.naturalAdd", 2))
+    , ("naturalSub",         ("PRIMOPS.naturalSub", 2))
+    , ("naturalMul",         ("PRIMOPS.naturalMul", 2))
+    , ("naturalQuot",        ("PRIMOPS.naturalQuot", 2))
+    , ("naturalRem",         ("PRIMOPS.naturalRem", 2))
+    , ("naturalEq",          ("PRIMOPS.naturalEq", 2))
+    , ("naturalNe",          ("PRIMOPS.naturalNe", 2))
+    , ("naturalLt",          ("PRIMOPS.naturalLt", 2))
+    , ("naturalLe",          ("PRIMOPS.naturalLe", 2))
+    , ("naturalGt",          ("PRIMOPS.naturalGt", 2))
+    , ("naturalGe",          ("PRIMOPS.naturalGe", 2))
+    , ("naturalCompare",     ("PRIMOPS.naturalCompare", 2))
+    , ("naturalFromInt",     ("PRIMOPS.naturalFromInt", 1))
+    , ("naturalToInt",       ("PRIMOPS.naturalToInt", 1))
+    , ("integerToNatural",   ("PRIMOPS.integerToNatural", 1))
+    , ("naturalToInteger",   ("PRIMOPS.naturalToInteger", 1))
+    , ("isTrue#",            ("PRIMOPS.isTrueHash", 1))
+    , ("divInt#",            ("PRIMOPS.ghcDivIntHash", 2))
+    , ("modInt#",            ("PRIMOPS.ghcModIntHash", 2))
     ]
 
 -- | Known functions that map directly to RTS/PRIMOPS implementations.
@@ -536,7 +643,11 @@ primBoxType _    = Nothing
 
 -- MAIN FUNCTION: compiles STG program to C# program
 stgToText :: [CgStgTopBinding] -> TextProgram
-stgToText stgp = evalState (mapM toCSharp (stg2DotNet stgp)) initialCompilerState
+stgToText stgp = evalState (mapM toCSharp (stgToIR stgp)) initialCompilerState
+
+-- | Compile STG program + additional synthetic IR to C# program
+stgToTextWithIR :: [CgStgTopBinding] -> IRProgram -> TextProgram
+stgToTextWithIR stgp extraIR = evalState (mapM toCSharp (stgToIR stgp ++ extraIR)) initialCompilerState
 
 -- converting illegal function names to proper c#
 funChar2String :: Char -> String
@@ -550,10 +661,32 @@ funChar2String '.' = "Dot"
 funChar2String ':' = "Colon"
 funChar2String '$' = "DLR"
 funChar2String '#' = "Hash"
+funChar2String '&' = "Amp"
+funChar2String '|' = "Pipe"
+funChar2String '^' = "Caret"
+funChar2String '!' = "Bang"
+funChar2String '~' = "Tilde"
+funChar2String '/' = "Slash"
+funChar2String '%' = "Pct"
+funChar2String '@' = "At"
+funChar2String '?' = "Ques"
+funChar2String '\\' = "Bslash"
+funChar2String '(' = "LP"
+funChar2String ')' = "RP"
+funChar2String ',' = "Com"
+funChar2String ' ' = "_"
+funChar2String '{' = "LB"
+funChar2String '}' = "RB"
+funChar2String ';' = "Semi"
 funChar2String '[' = "_"
 funChar2String ']' = "_"
-funChar2String '\'' = "P"
-funChar2String c = [c]
+funChar2String '\'' = "Prime"
+funChar2String c
+  | c >= 'a' && c <= 'z' = [c]
+  | c >= 'A' && c <= 'Z' = [c]
+  | c >= '0' && c <= '9' = [c]
+  | c == '_' = [c]
+  | otherwise = "U" ++ show (fromEnum c)
 
 -- | Convert a string with illegal C# characters to a valid C# identifier.
 -- Also escapes C# reserved keywords with @-prefix.

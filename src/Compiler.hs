@@ -1,8 +1,8 @@
 {-# LANGUAGE ScopedTypeVariables, StandaloneDeriving, RecordWildCards, DataKinds #-}
 
 {-
-This has a Compiler State Monad and converts STG program to intermediary DotNet types.
-Actual code gen happens elsewhere (CSharpGen for C#, eventually something else for IL).
+This has a Compiler State Monad and converts STG program to intermediary IRObj/IRExpr types.
+Actual code gen happens elsewhere (CSharpGen for C#, ILGen for IL, JSGen for JS).
 -}
 
 module Compiler where
@@ -24,6 +24,8 @@ import GHC.Types.Var
 import GHC.Types.Id.Info
 
 import GHC.Core.DataCon
+import GHC.Core.TyCon (TyCon, tyConClass_maybe, isClassTyCon, tyConDataCons)
+import GHC.Core.Class (classAllSelIds, classSCSelIds)
 
 import GHC.Builtin.PrimOps
 import GHC.Types.ForeignCall
@@ -145,7 +147,7 @@ isInternalBinding _ = False
 -- Filter only GHC type-representation plumbing, not typeclass dictionaries
 isInternalName :: String -> Bool
 isInternalName ('$':'t':'r':_) = True   -- $trModule, $trXxx — type representation
-isInternalName ('$':'t':'c':_) = True   -- $tcBool, $tcInt — type constructor reps
+-- $tc* type constructor reps are now kept — they are referenced by Typeable instances
 isInternalName ('$':'k':'r':_) = True   -- $krep — kind representations
 isInternalName _ = False
 -- top level constructor applications to type/kind metadata
@@ -159,19 +161,19 @@ allStgTopBindingFilters b = isInternalBinding b || isHelperConApp b
 -- We are stripping going down the GenStgTopBinding --> GenStgBinding hierarchy,
 -- then killing the difference between REC and NONREC (may need it in the future, but not now???)
 -- and simply representing the program as the list of bindings from Var to GenStgRhs
-type BareStgProgram = [(Var, CgStgRhs)]
+type BareIRProgram = [(Var, CgStgRhs)]
 -- function that does this simplification, then we can simply call stgProcessGenericBinding to create the program
-simplifyStgToBare :: [CgStgTopBinding] -> BareStgProgram
+simplifyStgToBare :: [CgStgTopBinding] -> BareIRProgram
 simplifyStgToBare [] = []
 simplifyStgToBare (x:xs) = if (allStgTopBindingFilters x)
         then simplifyStgToBare xs else (convertTopBinding x) ++ (simplifyStgToBare xs)
 
-convertTopBinding :: CgStgTopBinding -> BareStgProgram
+convertTopBinding :: CgStgTopBinding -> BareIRProgram
 convertTopBinding (StgTopLifted x) = convertStgBinding x
 convertTopBinding (StgTopStringLit _ _) = [] -- handled separately in simplifyStgToBare
 
 -- need this separately as this is used in let expressions!
-convertStgBinding :: CgStgBinding -> BareStgProgram
+convertStgBinding :: CgStgBinding -> BareIRProgram
 convertStgBinding (StgNonRec bndr rhs) = [(bndr, rhs)]
 convertStgBinding (StgRec ls) = ls
 
@@ -192,39 +194,43 @@ var2IdName v = case nameModule_maybe (varName v) of
 -- Types for handling code generation later on
 -- Heap objects, loosely following standard STG operational semantics
 -- 'name' is always the variable to which we are binding the expression
-data DotNetObj =
+data IRObj =
     -- function object
-      FUN   { name :: IdName, freeVars :: Args, args :: Args, code :: DotNetExpr}
+      FUN   { name :: IdName, freeVars :: Args, args :: Args, code :: IRExpr}
     -- updatable thunk
-    | THUNK { name :: IdName, freeVars :: Args, args :: Args, code :: DotNetExpr}
+    | THUNK { name :: IdName, freeVars :: Args, args :: Args, code :: IRExpr}
     -- thunk that only gets called once and can be garbage collected afterwards
-    | ONCE  { name :: IdName, freeVars :: Args, args :: Args, code :: DotNetExpr}
+    | ONCE  { name :: IdName, freeVars :: Args, args :: Args, code :: IRExpr}
      -- constructor application, always saturated
     | CON   { name :: IdName, conName :: String, conTag :: Int, conArgs :: [StgArg]}
     -- top-level string literal binding
     | STRINGLIT { name :: IdName, strBytes :: ByteString }
+    -- class method/superclass selector — extracts field from dictionary CON
+    | SELECTOR { name :: IdName, fieldIndex :: Int }
+    -- constructor wrapper — applies data constructor with given tag and arity
+    | CONWRAPPER { name :: IdName, conTag :: Int, conArity :: Int }
 
--- following BareStgProgram
-type DotNetProgram = [DotNetObj]
+-- following BareIRProgram
+type IRProgram = [IRObj]
 
 -- converting closures to heap object representation while stripping unneeded info
 -- In GHC 9.6: StgRhsClosure ext ccs updateFlag binders body
 -- For CodeGen pass, ext :: DIdSet (free vars)
-stgBinding2DotNet :: (Var, CgStgRhs) -> DotNetObj
+stgBindingToIR :: (Var, CgStgRhs) -> IRObj
 -- this is probably a function
-stgBinding2DotNet (v, (StgRhsClosure fvSet ccs ReEntrant args expr)) =
-    FUN   (var2IdName v) (dVarSetElems fvSet) args (stgExpr2DotNetExpr expr)
-stgBinding2DotNet (v, (StgRhsClosure fvSet ccs SingleEntry args expr)) =
-    ONCE  (var2IdName v) (dVarSetElems fvSet) args (stgExpr2DotNetExpr expr)
-stgBinding2DotNet (v, (StgRhsClosure fvSet ccs _flag args expr)) =
-    THUNK (var2IdName v) (dVarSetElems fvSet) args (stgExpr2DotNetExpr expr)
-stgBinding2DotNet (v, (StgRhsCon ccs dcon _cn _ticks args)) = CON (var2IdName v) (showGhc dcon) (dataConTag dcon) args
+stgBindingToIR (v, (StgRhsClosure fvSet ccs ReEntrant args expr)) =
+    FUN   (var2IdName v) (dVarSetElems fvSet) args (stgExpr2IRExpr expr)
+stgBindingToIR (v, (StgRhsClosure fvSet ccs SingleEntry args expr)) =
+    ONCE  (var2IdName v) (dVarSetElems fvSet) args (stgExpr2IRExpr expr)
+stgBindingToIR (v, (StgRhsClosure fvSet ccs _flag args expr)) =
+    THUNK (var2IdName v) (dVarSetElems fvSet) args (stgExpr2IRExpr expr)
+stgBindingToIR (v, (StgRhsCon ccs dcon _cn _ticks args)) = CON (var2IdName v) (showGhc dcon) (dataConTag dcon) args
 
-stgProgram2DotNetProgram :: BareStgProgram -> DotNetProgram
-stgProgram2DotNetProgram p = map stgBinding2DotNet p
+stgProgram2IRProgram :: BareIRProgram -> IRProgram
+stgProgram2IRProgram p = map stgBindingToIR p
 
 -- Expression representation
-data DotNetExpr = RAWSTG CgStgExpr -- non implemented conversion yet
+data IRExpr = RAWSTG CgStgExpr -- non implemented conversion yet
     | UNBOXED_TUPLE [StgArg] -- unboxed tuple (# a, b, ... #)
     | VAR IdName -- lone Var not being applied to anything, corresponds to App Var [] in Stg
     | LITERAL Literal
@@ -236,18 +242,18 @@ data DotNetExpr = RAWSTG CgStgExpr -- non implemented conversion yet
     | PRIMCALL IdName [StgArg]
     | FOREIGNCALL IdName [StgArg]
     -- let bindings as in effect they create a separate isolated piece of code
-    | LET DotNetObj DotNetExpr -- let (binding) in (expr)
-    | LETREC DotNetProgram DotNetExpr -- same but letrec
+    | LET IRObj IRExpr -- let (binding) in (expr)
+    | LETREC IRProgram IRExpr -- same but letrec
     -- Case: only 1 default option, so simple evaluation and return
     -- varName - variable to bind expr to and evaluate (CASE drives evaluation!)
     -- retExpr - expression to return
-    | CASEDEFAULT { bndrName :: String, expr :: DotNetExpr, retExpr :: DotNetExpr, altType :: AltType }
+    | CASEDEFAULT { bndrName :: String, expr :: IRExpr, retExpr :: IRExpr, altType :: AltType }
     -- casesimple - only 1 case, this means it is used only for pattern matching but there's
     -- in fact no branching needed in the code, so also - evaluation, pattern match, return
-    | CASESIMPLE { bndrName :: String, expr :: DotNetExpr, singleCase :: (AltCon, [String], DotNetExpr), altType :: AltType }
-    | CASE {bndrName :: String, expr :: DotNetExpr,
-            defaultCase :: Maybe DotNetExpr,
-            cases :: [(AltCon, [String], DotNetExpr)], altType :: AltType }
+    | CASESIMPLE { bndrName :: String, expr :: IRExpr, singleCase :: (AltCon, [String], IRExpr), altType :: AltType }
+    | CASE {bndrName :: String, expr :: IRExpr,
+            defaultCase :: Maybe IRExpr,
+            cases :: [(AltCon, [String], IRExpr)], altType :: AltType }
 
 -- helper cons checks we need to drive code generation
 isACase CASESIMPLE {..} = True
@@ -261,68 +267,95 @@ isALet _ = False
 
 isACaseOrLet e = (isACase e) || (isALet e)
 
-stgExpr2DotNetExpr :: CgStgExpr -> DotNetExpr
-stgExpr2DotNetExpr (StgLit lit) = LITERAL lit
-stgExpr2DotNetExpr (StgApp occ []) = VAR (var2IdName occ)
-stgExpr2DotNetExpr (StgApp occ args) = FUNCALL (var2IdName occ) args
+stgExpr2IRExpr :: CgStgExpr -> IRExpr
+stgExpr2IRExpr (StgLit lit) = LITERAL lit
+stgExpr2IRExpr (StgApp occ []) = VAR (var2IdName occ)
+stgExpr2IRExpr (StgApp occ args) = FUNCALL (var2IdName occ) args
 -- unboxed tuple constructor application
-stgExpr2DotNetExpr (StgConApp dcon _cn args _tps)
+stgExpr2IRExpr (StgConApp dcon _cn args _tps)
     | isUnboxedTupleDataCon dcon = UNBOXED_TUPLE args
 -- constructor application (gained ConstructorNumber in 9.6)
-stgExpr2DotNetExpr (StgConApp dcon _cn args _tps) = CONCALL (showGhc dcon) (dataConTag dcon) args
+stgExpr2IRExpr (StgConApp dcon _cn args _tps) = CONCALL (showGhc dcon) (dataConTag dcon) args
 -- primops and foreign calls
-stgExpr2DotNetExpr (StgOpApp (StgPrimOp pop) args _tp) = PRIMOP (showGhc pop) args
-stgExpr2DotNetExpr (StgOpApp (StgPrimCallOp pop) args _tp) = PRIMCALL (showGhc pop) args
-stgExpr2DotNetExpr (StgOpApp (StgFCallOp pop _) args _tp) = FOREIGNCALL (showGhc pop) args
+stgExpr2IRExpr (StgOpApp (StgPrimOp pop) args _tp) = PRIMOP (showGhc pop) args
+stgExpr2IRExpr (StgOpApp (StgPrimCallOp pop) args _tp) = PRIMCALL (showGhc pop) args
+stgExpr2IRExpr (StgOpApp (StgFCallOp pop _) args _tp) = FOREIGNCALL (showGhc pop) args
 -- let bindings (gained extension field in 9.6)
-stgExpr2DotNetExpr (StgLet _ext (StgNonRec bndr rhs) expr) = LET (stgBinding2DotNet (bndr,rhs)) (stgExpr2DotNetExpr expr)
-stgExpr2DotNetExpr (StgLet _ext (StgRec ls) expr) = LETREC (stgProgram2DotNetProgram ls) (stgExpr2DotNetExpr expr)
-stgExpr2DotNetExpr (StgLetNoEscape _ext (StgNonRec bndr rhs) expr) = LET (stgBinding2DotNet (bndr,rhs)) (stgExpr2DotNetExpr expr)
-stgExpr2DotNetExpr (StgLetNoEscape _ext (StgRec ls) expr) = LETREC (stgProgram2DotNetProgram ls) (stgExpr2DotNetExpr expr)
+stgExpr2IRExpr (StgLet _ext (StgNonRec bndr rhs) expr) = LET (stgBindingToIR (bndr,rhs)) (stgExpr2IRExpr expr)
+stgExpr2IRExpr (StgLet _ext (StgRec ls) expr) = LETREC (stgProgram2IRProgram ls) (stgExpr2IRExpr expr)
+stgExpr2IRExpr (StgLetNoEscape _ext (StgNonRec bndr rhs) expr) = LET (stgBindingToIR (bndr,rhs)) (stgExpr2IRExpr expr)
+stgExpr2IRExpr (StgLetNoEscape _ext (StgRec ls) expr) = LETREC (stgProgram2IRProgram ls) (stgExpr2IRExpr expr)
 -- case - 1 default option (alts are now records in 9.6)
-stgExpr2DotNetExpr (StgCase ex bndr altType (GenStgAlt{alt_con=DEFAULT, alt_bndrs=bndrs, alt_rhs=ex1}:[])) =
-    CASEDEFAULT (showGhc bndr) (stgExpr2DotNetExpr ex) (stgExpr2DotNetExpr ex1) altType
+stgExpr2IRExpr (StgCase ex bndr altType (GenStgAlt{alt_con=DEFAULT, alt_bndrs=bndrs, alt_rhs=ex1}:[])) =
+    CASEDEFAULT (showGhc bndr) (stgExpr2IRExpr ex) (stgExpr2IRExpr ex1) altType
 -- case - 1 option, so driving eval and pattern match but no branching
-stgExpr2DotNetExpr (StgCase ex bndr altType (GenStgAlt{alt_con=con, alt_bndrs=bndrs, alt_rhs=expr}:[])) =
-    CASESIMPLE (showGhc bndr) (stgExpr2DotNetExpr ex) (con, map showGhc bndrs, stgExpr2DotNetExpr expr) altType
+stgExpr2IRExpr (StgCase ex bndr altType (GenStgAlt{alt_con=con, alt_bndrs=bndrs, alt_rhs=expr}:[])) =
+    CASESIMPLE (showGhc bndr) (stgExpr2IRExpr ex) (con, map showGhc bndrs, stgExpr2IRExpr expr) altType
 -- general case
-stgExpr2DotNetExpr (StgCase ex bndr altType alts) =
-    CASE (showGhc bndr) (stgExpr2DotNetExpr ex) (maybeDefault alts) (convertAlts alts) altType
-    where maybeDefault (GenStgAlt{alt_con=DEFAULT, alt_rhs=ex}:_) = Just (stgExpr2DotNetExpr ex)
+stgExpr2IRExpr (StgCase ex bndr altType alts) =
+    CASE (showGhc bndr) (stgExpr2IRExpr ex) (maybeDefault alts) (convertAlts alts) altType
+    where maybeDefault (GenStgAlt{alt_con=DEFAULT, alt_rhs=ex}:_) = Just (stgExpr2IRExpr ex)
           maybeDefault _ = Nothing
           convertAlts (GenStgAlt{alt_con=DEFAULT}:xs) = convertAlts xs
           convertAlts [] = []
           convertAlts (GenStgAlt{alt_con=con, alt_bndrs=bndrs, alt_rhs=ex}:xs) =
-              (con, map showGhc bndrs, stgExpr2DotNetExpr ex):(convertAlts xs)
+              (con, map showGhc bndrs, stgExpr2IRExpr ex):(convertAlts xs)
 -- Strip profiling/source location ticks — just recurse into the inner expression
-stgExpr2DotNetExpr (StgTick _ expr) = stgExpr2DotNetExpr expr
-stgExpr2DotNetExpr e = RAWSTG e
+stgExpr2IRExpr (StgTick _ expr) = stgExpr2IRExpr expr
+stgExpr2IRExpr e = RAWSTG e
 
 
 
 -- | Extract top-level string literals as STRINGLIT objects (skip internal GHC plumbing ones)
-extractStringLits :: [CgStgTopBinding] -> [DotNetObj]
+extractStringLits :: [CgStgTopBinding] -> [IRObj]
 extractStringLits [] = []
 extractStringLits (StgTopStringLit v bs : xs)
     | isInternalName (showGhc v) = extractStringLits xs
     | otherwise = STRINGLIT (var2IdName v) bs : extractStringLits xs
 extractStringLits (_ : xs) = extractStringLits xs
 
-stg2DotNet :: [CgStgTopBinding] -> DotNetProgram
-stg2DotNet stg = extractStringLits stg ++ (stgProgram2DotNetProgram . simplifyStgToBare) stg
+stgToIR :: [CgStgTopBinding] -> IRProgram
+stgToIR stg = extractStringLits stg ++ (stgProgram2IRProgram . simplifyStgToBare) stg
 
+-- | Generate class method/superclass selector IRObjs from a list of TyCons.
+-- Class selectors are implicit Ids in GHC — they're not in mg_binds.
+-- We generate them here as SELECTOR nodes: FUN([], [dict], dict.Vals[i]).
+generateClassSelectors :: [TyCon] -> [IRObj]
+generateClassSelectors tcs = concatMap gen classTyCons
+  where
+    classTyCons = [(tc, cls) | tc <- tcs, Just cls <- [tyConClass_maybe tc]]
+    gen (_tc, cls) =
+        let selIds = classAllSelIds cls
+        in zipWith (\idx sel -> SELECTOR (var2IdName sel) idx) [0..] selIds
 
+-- | Generate constructor wrapper IRObjs from a list of TyCons.
+-- Constructor wrappers ($W*) are implicit in GHC for GADTs, strict fields, etc.
+-- We generate CONWRAPPER nodes: FUN([], [args...], new CON(tag, [args...])).
+generateConWrappers :: [TyCon] -> [IRObj]
+generateConWrappers tcs = concatMap genTC tcs
+  where
+    genTC tc = concatMap genDC (tyConDataCons tc)
+    genDC dc =
+        let wrapperName = "$W" ++ showGhc dc
+            tag = dataConTag dc
+            arity = dataConRepArity dc
+            fullName = case nameModule_maybe (varName (dataConWorkId dc)) of
+                Just m  -> showGhc m ++ "." ++ wrapperName
+                Nothing -> wrapperName
+        in [CONWRAPPER fullName tag arity]
 
 
 --------------------------------------------------------
 -- simple show instances converting to text - LEGACY
 --------------------------------------------------------
-instance Show DotNetObj where
+instance Show IRObj where
     show (STRINGLIT v bs) = v ++ " = \"" ++ BS.unpack bs ++ "\"\n"
     show (CON v n tag ar) = v ++ " = new CON(" ++ show tag ++ ", " ++ showGhc ar ++ ")\n"
     show e@(FUN _ _ _ _) = _s e "FUN"
     show e@(ONCE _ _ _ _) = _s e "THUNK_ONCE"
     show e@(THUNK _ _ _ _) = _s e "THUNK"
+    show (SELECTOR v idx) = v ++ " = SELECTOR[" ++ show idx ++ "]\n"
+    show (CONWRAPPER v tag ar) = v ++ " = CONWRAPPER(tag=" ++ show tag ++ ", arity=" ++ show ar ++ ")\n"
 -- helper function
 _s o con = name o ++ " = new "
             ++ con ++ "("
@@ -330,7 +363,7 @@ _s o con = name o ++ " = new "
             ++ "(" ++ showGhc (args o) ++ ")=> {\n"
             ++ show (code o) ++ "})\n"
 
-instance Show DotNetExpr where
+instance Show IRExpr where
     show (RAWSTG e) = "[NOT IMPLEMENTED] " ++ "(" ++ showGhc e ++ ")\n"
     show (VAR v) = v
     show (LITERAL l) = showGhc l
@@ -349,3 +382,27 @@ instance Show DotNetExpr where
     show (CASE n e _ cs _) = "[CASE] " ++ n ++ " = " ++ show e ++ " {" ++ show (length cs) ++ " alts}"
 
 type TextProgram = [String]
+
+-- | Strip module prefix from a qualified name (e.g., "DotNet.putStrLn" → "putStrLn").
+-- Multi-module compilation produces module-qualified names for top-level bindings.
+stripModulePrefix :: String -> String
+stripModulePrefix s = case break (== '.') (reverse s) of
+    (rname, _:_) | not (null rname) -> reverse rname
+    _                               -> s
+    where break _ [] = ([], [])
+          break p (x:xs) | p x       = ([], x:xs)
+                         | otherwise = let (a, b) = break p xs in (x:a, b)
+
+-- | Strip GHC-generated suffixes from a name.
+-- GHC appends suffixes like _sXXX, _rXXX to disambiguate identifiers.
+-- We strip everything from the last underscore-followed-by-letter-then-digits.
+stripGhcSuffix :: String -> String
+stripGhcSuffix s = go s ""
+    where
+        go [] acc = acc
+        go ('_':c:rest) acc
+            | c `elem` "srcdwt" && all (`elem` "0123456789") rest = acc
+            | c `elem` "srcdwt" && all (`elem` "0123456789") (takeWhile (/= '_') rest) =
+                go rest (acc ++ ['_', c])
+            | otherwise = go rest (acc ++ ['_', c])
+        go (c:rest) acc = go rest (acc ++ [c])

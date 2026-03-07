@@ -1,0 +1,10 @@
+{
+  "name": "ts-scanner",
+  "version": "0.1.0",
+  "description": "TypeScript .d.ts → JSON metadata scanner for hsdotnet binding generator",
+  "type": "module",
+  "main": "scan.js",
+  "dependencies": {
+    "typescript": "^5.4.0"
+  }
+}

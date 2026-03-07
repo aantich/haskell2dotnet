@@ -57,9 +57,9 @@ instance FromJSON TypeMeta where
         <*> v .: "namespace"
         <*> v .: "name"
         <*> v .:? "baseType"
-        <*> v .: "isAbstract"
-        <*> v .: "isSealed"
-        <*> v .: "isPublic"
+        <*> v .:? "isAbstract" .!= False
+        <*> v .:? "isSealed"  .!= False
+        <*> v .:? "isPublic"  .!= True
         <*> v .:? "constructors" .!= []
         <*> v .:? "properties"   .!= []
         <*> v .:? "methods"      .!= []
@@ -129,9 +129,12 @@ instance FromJSON ParamMeta where
 -- CLI options
 -- ============================================================
 
+data Target = TargetDotNet | TargetJS deriving (Show, Eq)
+
 data Options = Options
     { optInput     :: Maybe FilePath  -- Nothing = read from stdin
     , optOutputDir :: FilePath
+    , optTarget    :: Target
     } deriving (Show)
 
 optParser :: Parser Options
@@ -147,6 +150,17 @@ optParser = Options
        <> metavar "DIR"
        <> value "bindings"
        <> help "Output directory for generated .hs files (default: bindings/)" )
+    <*> option (eitherReader parseTarget)
+        ( long "target"
+       <> short 't'
+       <> metavar "TARGET"
+       <> value TargetDotNet
+       <> help "Target platform: dotnet (default) or js" )
+
+parseTarget :: String -> Either String Target
+parseTarget "dotnet" = Right TargetDotNet
+parseTarget "js"     = Right TargetJS
+parseTarget s        = Left $ "Unknown target: " ++ s ++ " (expected: dotnet or js)"
 
 optInfo :: ParserInfo Options
 optInfo = info (optParser <**> helper)
@@ -165,15 +179,18 @@ main = do
         Just path -> BL.readFile path
         Nothing   -> BL.hGetContents stdin
 
+    let tc = targetToConfig (optTarget opts)
+
     case eitherDecode jsonBytes of
         Left err -> do
             putStrLn $ "Error parsing JSON: " ++ err
         Right meta -> do
             let types = amTypes meta
             putStrLn $ "Generating bindings for " ++ show (length types) ++ " types from " ++ amAssembly meta
+                ++ " (target: " ++ show (optTarget opts) ++ ")"
 
             -- Generate individual type modules
-            mapM_ (generateTypeModule (optOutputDir opts)) types
+            mapM_ (generateTypeModule (optOutputDir opts) tc) types
 
             -- Generate umbrella modules per namespace
             let namespaces = nub $ map tmNamespace types
@@ -182,14 +199,105 @@ main = do
             putStrLn "Done."
 
 -- ============================================================
+-- Target-specific configuration
+-- ============================================================
+
+data TargetConfig = TargetConfig
+    { tcImportModule    :: String   -- "DotNet" or "JS"
+    , tcClassTypeclass  :: String   -- "DotNetClass" or "JSClass"
+    , tcClassNameFn     :: String   -- "dotnetClassName'" or "jsClassName'"
+    , tcMonad           :: String   -- "DotNet" or "JS"
+    , tcNewFn           :: String   -- "dotnetNew" or "jsNew"
+    , tcNewStrFn        :: String   -- "dotnetNewStr" or "jsNewStr"  -- not yet in JS, placeholder
+    , tcGetFn           :: String
+    , tcSetFn           :: String
+    , tcSetStrFn        :: String
+    , tcSetIntFn        :: String
+    , tcCallFn          :: String
+    , tcCallStrFn       :: String
+    , tcCallIntFn       :: String
+    , tcCallRefFn       :: String
+    , tcCallArgsFn      :: String
+    , tcGetStrFn        :: String
+    , tcGetIntFn        :: String
+    , tcGetBoolFn       :: String
+    , tcCallStaticFn    :: String
+    , tcCallStaticStrFn :: String
+    , tcOnFn            :: String
+    , tcBindFn          :: String   -- "bindDN" or "bindJS"
+    , tcThenFn          :: String   -- "thenDN" or "thenJS"
+    , tcReturnFn        :: String   -- "returnDN" or "returnJS"
+    } deriving (Show)
+
+dotnetConfig :: TargetConfig
+dotnetConfig = TargetConfig
+    { tcImportModule    = "DotNet"
+    , tcClassTypeclass  = "DotNetClass"
+    , tcClassNameFn     = "dotnetClassName'"
+    , tcMonad           = "DotNet"
+    , tcNewFn           = "dotnetNew"
+    , tcNewStrFn        = "dotnetNewStr"
+    , tcGetFn           = "dotnetGet"
+    , tcSetFn           = "dotnetSet"
+    , tcSetStrFn        = "dotnetSetStr"
+    , tcSetIntFn        = "dotnetSetInt"
+    , tcCallFn          = "dotnetCall"
+    , tcCallStrFn       = "dotnetCallStr"
+    , tcCallIntFn       = "dotnetCallInt"
+    , tcCallRefFn       = "dotnetCallRef"
+    , tcCallArgsFn      = "dotnetCallArgs"
+    , tcGetStrFn        = "dotnetGetStr"
+    , tcGetIntFn        = "dotnetGetInt"
+    , tcGetBoolFn       = "dotnetGetBool"
+    , tcCallStaticFn    = "dotnetCallStatic"
+    , tcCallStaticStrFn = "dotnetCallStaticStr"
+    , tcOnFn            = "dotnetOn"
+    , tcBindFn          = "bindDN"
+    , tcThenFn          = "thenDN"
+    , tcReturnFn        = "returnDN"
+    }
+
+jsConfig :: TargetConfig
+jsConfig = TargetConfig
+    { tcImportModule    = "JS"
+    , tcClassTypeclass  = "JSClass"
+    , tcClassNameFn     = "jsClassName'"
+    , tcMonad           = "JS"
+    , tcNewFn           = "jsNew"
+    , tcNewStrFn        = "jsNew"  -- JS doesn't have separate NewStr yet
+    , tcGetFn           = "jsGet"
+    , tcSetFn           = "jsSet"
+    , tcSetStrFn        = "jsSetStr"
+    , tcSetIntFn        = "jsSetInt"
+    , tcCallFn          = "jsCall"
+    , tcCallStrFn       = "jsCallStr"
+    , tcCallIntFn       = "jsCallInt"
+    , tcCallRefFn       = "jsCall"  -- JS doesn't have separate CallRef yet
+    , tcCallArgsFn      = "jsCall"  -- JS doesn't have separate CallArgs yet
+    , tcGetStrFn        = "jsGetStr"
+    , tcGetIntFn        = "jsGetInt"
+    , tcGetBoolFn       = "jsGetBool"
+    , tcCallStaticFn    = "jsCall"  -- JS static calls go through Global
+    , tcCallStaticStrFn = "jsCallStr"
+    , tcOnFn            = "jsOn"
+    , tcBindFn          = "bindJS"
+    , tcThenFn          = "thenJS"
+    , tcReturnFn        = "returnJS"
+    }
+
+targetToConfig :: Target -> TargetConfig
+targetToConfig TargetDotNet = dotnetConfig
+targetToConfig TargetJS     = jsConfig
+
+-- ============================================================
 -- Code generation
 -- ============================================================
 
-generateTypeModule :: FilePath -> TypeMeta -> IO ()
-generateTypeModule outDir tm = do
+generateTypeModule :: FilePath -> TargetConfig -> TypeMeta -> IO ()
+generateTypeModule outDir tc tm = do
     let moduleName = dotToSlash (tmFullName tm)
         filePath = outDir </> moduleName ++ ".hs"
-        code = renderTypeModule tm
+        code = renderTypeModule tc tm
     createDirectoryIfMissing True (takeDirectory filePath)
     writeFile filePath code
     putStrLn $ "  Generated: " ++ filePath
@@ -211,8 +319,8 @@ dotToSlash = map (\c -> if c == '.' then '/' else c)
 -- | Convert "Avalonia.Controls.Button" → "Avalonia.Controls.Button" (Haskell module name uses dots)
 -- Already correct — Haskell modules use dots.
 
-renderTypeModule :: TypeMeta -> String
-renderTypeModule tm = unlines $
+renderTypeModule :: TargetConfig -> TypeMeta -> String
+renderTypeModule tc tm = unlines $
     [ "{-# LANGUAGE NoImplicitPrelude, ScopedTypeVariables #-}"
     , "module " ++ tmFullName tm ++ " ("
     , "    " ++ tmName tm ++ ","
@@ -225,28 +333,28 @@ renderTypeModule tm = unlines $
     ++ map (\m -> "    " ++ lowerFirst (methName m) ++ ",") instanceMethods
     ++ (if not (null (tmEvents tm)) then ["    -- Events"] else [])
     ++ map (\e -> "    " ++ lowerFirst (evtName e) ++ ",") (tmEvents tm)
-    -- Close exports (remove trailing comma by using proper list)
+    -- Close exports
     ++ ["    ) where", ""]
-    ++ ["import DotNet", ""]
+    ++ ["import " ++ tcImportModule tc, ""]
     -- Phantom type
     ++ ["-- | Phantom type for " ++ tmFullName tm]
     ++ ["data " ++ tmName tm, ""]
-    -- DotNetClass instance
-    ++ ["instance DotNetClass " ++ tmName tm ++ " where"]
-    ++ ["    dotnetClassName' _ = \"" ++ tmFullName tm ++ "\"", ""]
+    -- Class instance (DotNetClass or JSClass)
+    ++ ["instance " ++ tcClassTypeclass tc ++ " " ++ tmName tm ++ " where"]
+    ++ ["    " ++ tcClassNameFn tc ++ " _ = \"" ++ tmFullName tm ++ "\"", ""]
     -- create function
-    ++ (if hasCreate then createFunction tm else [])
+    ++ (if hasCreate then createFunctionTC tc tm else [])
     -- Constructors with args
-    ++ concatMap (ctorFunction tm) argCtors
+    ++ concatMap (ctorFunctionTC tc tm) argCtors
     -- Property name constants
     ++ (if not (null (tmProperties tm)) then ["-- Property name constants"] else [])
     ++ concatMap propConstant (tmProperties tm)
     -- Typed property accessors
-    ++ concatMap propAccessors (tmProperties tm)
+    ++ concatMap (propAccessorsTC tc) (tmProperties tm)
     -- Methods
-    ++ concatMap (methodWrapper tm) instanceMethods
+    ++ concatMap (methodWrapperTC tc tm) instanceMethods
     -- Static methods
-    ++ concatMap (staticMethodWrapper tm) staticMethods
+    ++ concatMap (staticMethodWrapperTC tc tm) staticMethods
     -- Events
     ++ (if not (null (tmEvents tm)) then ["-- Event name constants"] else [])
     ++ concatMap eventConstant (tmEvents tm)
@@ -264,21 +372,27 @@ propAccessorExports p =
     ++ (if propCanWrite p then ["    set" ++ propName p ++ ","] else [])
 
 createFunction :: TypeMeta -> [String]
-createFunction _tm =
-    [ "create :: DotNet (Ref " ++ tmName _tm ++ ")"
+createFunction = createFunctionTC dotnetConfig
+
+createFunctionTC :: TargetConfig -> TypeMeta -> [String]
+createFunctionTC tc _tm =
+    [ "create :: " ++ tcMonad tc ++ " (Ref " ++ tmName _tm ++ ")"
     , "create = new"
     , ""
     ]
 
 ctorFunction :: TypeMeta -> CtorMeta -> [String]
-ctorFunction tm ctor =
+ctorFunction = ctorFunctionTC dotnetConfig
+
+ctorFunctionTC :: TargetConfig -> TypeMeta -> CtorMeta -> [String]
+ctorFunctionTC tc tm ctor =
     case ctorParams ctor of
         [p] | isStringType (paramType p) ->
-            [ "createWith" ++ upperFirst (paramName p) ++ " :: [Char] -> DotNet (Ref " ++ tmName tm ++ ")"
-            , "createWith" ++ upperFirst (paramName p) ++ " arg = DotNet (dotnetNewStr \"" ++ tmFullName tm ++ "\" arg)"
+            [ "createWith" ++ upperFirst (paramName p) ++ " :: [Char] -> " ++ tcMonad tc ++ " (Ref " ++ tmName tm ++ ")"
+            , "createWith" ++ upperFirst (paramName p) ++ " arg = " ++ tcMonad tc ++ " (" ++ tcNewStrFn tc ++ " \"" ++ tmFullName tm ++ "\" arg)"
             , ""
             ]
-        _ -> [] -- More complex constructors deferred
+        _ -> []
 
 propConstant :: PropMeta -> [String]
 propConstant p =
@@ -288,151 +402,156 @@ propConstant p =
     ]
 
 propAccessors :: PropMeta -> [String]
-propAccessors p = getter ++ setter
+propAccessors = propAccessorsTC dotnetConfig
+
+propAccessorsTC :: TargetConfig -> PropMeta -> [String]
+propAccessorsTC tc p = getter ++ setter
   where
+    mn = tcMonad tc
     getter
         | not (propCanRead p) = []
         | otherwise = case dotnetTypeToHaskell (propType p) of
             ("String", _) ->
-                [ "get" ++ propName p ++ " :: Ref t -> DotNet [Char]"
-                , "get" ++ propName p ++ " obj = DotNet (dotnetGetStr obj \"" ++ propName p ++ "\")"
+                [ "get" ++ propName p ++ " :: Ref t -> " ++ mn ++ " [Char]"
+                , "get" ++ propName p ++ " obj = " ++ mn ++ " (" ++ tcGetStrFn tc ++ " obj \"" ++ propName p ++ "\")"
                 , ""
                 ]
             ("Int", _) ->
-                [ "get" ++ propName p ++ " :: Ref t -> DotNet Int"
-                , "get" ++ propName p ++ " obj = DotNet (dotnetGetInt obj \"" ++ propName p ++ "\")"
+                [ "get" ++ propName p ++ " :: Ref t -> " ++ mn ++ " Int"
+                , "get" ++ propName p ++ " obj = " ++ mn ++ " (" ++ tcGetIntFn tc ++ " obj \"" ++ propName p ++ "\")"
                 , ""
                 ]
             ("Bool", _) ->
-                [ "get" ++ propName p ++ " :: Ref t -> DotNet Bool"
-                , "get" ++ propName p ++ " obj = DotNet (dotnetGetBool obj \"" ++ propName p ++ "\")"
+                [ "get" ++ propName p ++ " :: Ref t -> " ++ mn ++ " Bool"
+                , "get" ++ propName p ++ " obj = " ++ mn ++ " (" ++ tcGetBoolFn tc ++ " obj \"" ++ propName p ++ "\")"
                 , ""
                 ]
             _ ->
-                [ "get" ++ propName p ++ " :: Ref t -> DotNet (Ref a)"
-                , "get" ++ propName p ++ " obj = DotNet (dotnetGet obj \"" ++ propName p ++ "\")"
+                [ "get" ++ propName p ++ " :: Ref t -> " ++ mn ++ " (Ref a)"
+                , "get" ++ propName p ++ " obj = " ++ mn ++ " (" ++ tcGetFn tc ++ " obj \"" ++ propName p ++ "\")"
                 , ""
                 ]
     setter
         | not (propCanWrite p) = []
         | otherwise = case dotnetTypeToHaskell (propType p) of
             ("String", _) ->
-                [ "set" ++ propName p ++ " :: Ref t -> [Char] -> DotNet ()"
-                , "set" ++ propName p ++ " obj val = DotNet (dotnetSetStr obj \"" ++ propName p ++ "\" val)"
+                [ "set" ++ propName p ++ " :: Ref t -> [Char] -> " ++ mn ++ " ()"
+                , "set" ++ propName p ++ " obj val = " ++ mn ++ " (" ++ tcSetStrFn tc ++ " obj \"" ++ propName p ++ "\" val)"
                 , ""
                 ]
             ("Int", _) ->
-                [ "set" ++ propName p ++ " :: Ref t -> Int -> DotNet ()"
-                , "set" ++ propName p ++ " obj val = DotNet (dotnetSetInt obj \"" ++ propName p ++ "\" val)"
+                [ "set" ++ propName p ++ " :: Ref t -> Int -> " ++ mn ++ " ()"
+                , "set" ++ propName p ++ " obj val = " ++ mn ++ " (" ++ tcSetIntFn tc ++ " obj \"" ++ propName p ++ "\" val)"
                 , ""
                 ]
             _ ->
-                [ "set" ++ propName p ++ " :: Settable a => Ref t -> a -> DotNet ()"
+                [ "set" ++ propName p ++ " :: Settable a => Ref t -> a -> " ++ mn ++ " ()"
                 , "set" ++ propName p ++ " obj val = (obj . \"" ++ propName p ++ "\") .= val"
                 , ""
                 ]
 
 methodWrapper :: TypeMeta -> MethodMeta -> [String]
-methodWrapper tm m =
+methodWrapper = methodWrapperTC dotnetConfig
+
+methodWrapperTC :: TargetConfig -> TypeMeta -> MethodMeta -> [String]
+methodWrapperTC tc tm m =
     let name = lowerFirst (methName m)
         typeName = tmName tm
         params = methParams m
         retType = methReturnType m
+        mn = tcMonad tc
+        thn = tcThenFn tc
+        ret = tcReturnFn tc
     in case (params, retType) of
-        -- 0-arg void method
         ([], "System.Void") ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> DotNet ()"
-            , name ++ " obj = DotNet (dotnetCall obj \"" ++ methName m ++ "\") `thenDN` returnDN ()"
+            [ name ++ " :: Ref " ++ typeName ++ " -> " ++ mn ++ " ()"
+            , name ++ " obj = " ++ mn ++ " (" ++ tcCallFn tc ++ " obj \"" ++ methName m ++ "\") `" ++ thn ++ "` " ++ ret ++ " ()"
             , ""
             ]
-        -- 0-arg returning value
         ([], _) | isStringType retType ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> DotNet [Char]"
-            , name ++ " obj = DotNet (dotnetGetStr obj \"" ++ methName m ++ "\")"
+            [ name ++ " :: Ref " ++ typeName ++ " -> " ++ mn ++ " [Char]"
+            , name ++ " obj = " ++ mn ++ " (" ++ tcGetStrFn tc ++ " obj \"" ++ methName m ++ "\")"
             , ""
             ]
         ([], _) | isBoolType retType ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> DotNet Bool"
-            , name ++ " obj = DotNet (dotnetGetBool obj \"" ++ methName m ++ "\")"
+            [ name ++ " :: Ref " ++ typeName ++ " -> " ++ mn ++ " Bool"
+            , name ++ " obj = " ++ mn ++ " (" ++ tcGetBoolFn tc ++ " obj \"" ++ methName m ++ "\")"
             , ""
             ]
         ([], _) | isIntType retType ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> DotNet Int"
-            , name ++ " obj = DotNet (dotnetGetInt obj \"" ++ methName m ++ "\")"
+            [ name ++ " :: Ref " ++ typeName ++ " -> " ++ mn ++ " Int"
+            , name ++ " obj = " ++ mn ++ " (" ++ tcGetIntFn tc ++ " obj \"" ++ methName m ++ "\")"
             , ""
             ]
         ([], _) ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> DotNet (Ref a)"
-            , name ++ " obj = DotNet (dotnetCall obj \"" ++ methName m ++ "\")"
+            [ name ++ " :: Ref " ++ typeName ++ " -> " ++ mn ++ " (Ref a)"
+            , name ++ " obj = " ++ mn ++ " (" ++ tcCallFn tc ++ " obj \"" ++ methName m ++ "\")"
             , ""
             ]
-        -- 1-arg string method
         ([p], _) | isStringType (paramType p) && retType == "System.Void" ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> [Char] -> DotNet ()"
-            , name ++ " obj arg = DotNet (dotnetCallStr obj \"" ++ methName m ++ "\" arg) `thenDN` returnDN ()"
+            [ name ++ " :: Ref " ++ typeName ++ " -> [Char] -> " ++ mn ++ " ()"
+            , name ++ " obj arg = " ++ mn ++ " (" ++ tcCallStrFn tc ++ " obj \"" ++ methName m ++ "\" arg) `" ++ thn ++ "` " ++ ret ++ " ()"
             , ""
             ]
         ([p], _) | isStringType (paramType p) ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> [Char] -> DotNet (Ref a)"
-            , name ++ " obj arg = DotNet (dotnetCallStr obj \"" ++ methName m ++ "\" arg)"
+            [ name ++ " :: Ref " ++ typeName ++ " -> [Char] -> " ++ mn ++ " (Ref a)"
+            , name ++ " obj arg = " ++ mn ++ " (" ++ tcCallStrFn tc ++ " obj \"" ++ methName m ++ "\" arg)"
             , ""
             ]
-        -- 1-arg int method
         ([p], _) | isIntType (paramType p) && retType == "System.Void" ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> Int -> DotNet ()"
-            , name ++ " obj arg = DotNet (dotnetCallInt obj \"" ++ methName m ++ "\" arg) `thenDN` returnDN ()"
+            [ name ++ " :: Ref " ++ typeName ++ " -> Int -> " ++ mn ++ " ()"
+            , name ++ " obj arg = " ++ mn ++ " (" ++ tcCallIntFn tc ++ " obj \"" ++ methName m ++ "\" arg) `" ++ thn ++ "` " ++ ret ++ " ()"
             , ""
             ]
         ([p], _) | isIntType (paramType p) ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> Int -> DotNet (Ref a)"
-            , name ++ " obj arg = DotNet (dotnetCallInt obj \"" ++ methName m ++ "\" arg)"
+            [ name ++ " :: Ref " ++ typeName ++ " -> Int -> " ++ mn ++ " (Ref a)"
+            , name ++ " obj arg = " ++ mn ++ " (" ++ tcCallIntFn tc ++ " obj \"" ++ methName m ++ "\" arg)"
             , ""
             ]
-        -- 1-arg Ref method
         ([_], "System.Void") ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> Ref a -> DotNet ()"
-            , name ++ " obj arg = DotNet (dotnetCallRef obj \"" ++ methName m ++ "\" arg) `thenDN` returnDN ()"
+            [ name ++ " :: Ref " ++ typeName ++ " -> Ref a -> " ++ mn ++ " ()"
+            , name ++ " obj arg = " ++ mn ++ " (" ++ tcCallRefFn tc ++ " obj \"" ++ methName m ++ "\" arg) `" ++ thn ++ "` " ++ ret ++ " ()"
             , ""
             ]
         ([_], _) ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> Ref a -> DotNet (Ref b)"
-            , name ++ " obj arg = DotNet (dotnetCallRef obj \"" ++ methName m ++ "\" arg)"
+            [ name ++ " :: Ref " ++ typeName ++ " -> Ref a -> " ++ mn ++ " (Ref b)"
+            , name ++ " obj arg = " ++ mn ++ " (" ++ tcCallRefFn tc ++ " obj \"" ++ methName m ++ "\" arg)"
             , ""
             ]
-        -- 2-arg Ref method
         ([_, _], "System.Void") ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> Ref a -> Ref b -> DotNet ()"
-            , name ++ " obj a1 a2 = DotNet (dotnetCallArgs obj \"" ++ methName m ++ "\" a1 a2) `thenDN` returnDN ()"
+            [ name ++ " :: Ref " ++ typeName ++ " -> Ref a -> Ref b -> " ++ mn ++ " ()"
+            , name ++ " obj a1 a2 = " ++ mn ++ " (" ++ tcCallArgsFn tc ++ " obj \"" ++ methName m ++ "\" a1 a2) `" ++ thn ++ "` " ++ ret ++ " ()"
             , ""
             ]
         ([_, _], _) ->
-            [ name ++ " :: Ref " ++ typeName ++ " -> Ref a -> Ref b -> DotNet (Ref c)"
-            , name ++ " obj a1 a2 = DotNet (dotnetCallArgs obj \"" ++ methName m ++ "\" a1 a2)"
+            [ name ++ " :: Ref " ++ typeName ++ " -> Ref a -> Ref b -> " ++ mn ++ " (Ref c)"
+            , name ++ " obj a1 a2 = " ++ mn ++ " (" ++ tcCallArgsFn tc ++ " obj \"" ++ methName m ++ "\" a1 a2)"
             , ""
             ]
-        -- 3+ args: skip for now
         _ -> []
 
 staticMethodWrapper :: TypeMeta -> MethodMeta -> [String]
-staticMethodWrapper tm m =
+staticMethodWrapper = staticMethodWrapperTC dotnetConfig
+
+staticMethodWrapperTC :: TargetConfig -> TypeMeta -> MethodMeta -> [String]
+staticMethodWrapperTC tc tm m =
     let name = lowerFirst (methName m)
         className = tmFullName tm
         params = methParams m
         retType = methReturnType m
+        mn = tcMonad tc
     in case (params, retType) of
-        -- 0-arg static
         ([], _) ->
-            [ name ++ " :: DotNet (Ref a)"
-            , name ++ " = DotNet (dotnetCallStatic \"" ++ className ++ "\" \"" ++ methName m ++ "\")"
+            [ name ++ " :: " ++ mn ++ " (Ref a)"
+            , name ++ " = " ++ mn ++ " (" ++ tcCallStaticFn tc ++ " \"" ++ className ++ "\" \"" ++ methName m ++ "\")"
             , ""
             ]
-        -- 1-arg string static
         ([p], _) | isStringType (paramType p) ->
-            [ name ++ " :: [Char] -> DotNet (Ref a)"
-            , name ++ " arg = DotNet (dotnetCallStaticStr \"" ++ className ++ "\" \"" ++ methName m ++ "\" arg)"
+            [ name ++ " :: [Char] -> " ++ mn ++ " (Ref a)"
+            , name ++ " arg = " ++ mn ++ " (" ++ tcCallStaticStrFn tc ++ " \"" ++ className ++ "\" \"" ++ methName m ++ "\" arg)"
             , ""
             ]
-        _ -> [] -- More complex statics deferred
+        _ -> []
 
 eventConstant :: EventMeta -> [String]
 eventConstant e =

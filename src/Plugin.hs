@@ -48,7 +48,8 @@ pass guts = do
     env <- getHscEnv
     let mod = mg_module guts
     let (Just modSum) = mgLookupModule (hsc_mod_graph env) mod
-    let tcs = filter isDataTyCon (mg_tcs guts)
+    -- Include both data TyCons AND class TyCons for class method/superclass selectors
+    let tcs = filter (\tc -> isDataTyCon tc || isClassTyCon tc) (mg_tcs guts)
     let loc   = ms_location modSum
     -- prepping core
     let dflags1 = foldl (\acc flag -> gopt_set acc flag) dflags [Opt_StgCSE,

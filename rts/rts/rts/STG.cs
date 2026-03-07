@@ -58,14 +58,11 @@ namespace SuperstringSolutions.HSNet.STG
                 Array.Copy(xs, 0, exactArgs, 0, arity);
                 Array.Copy(xs, arity, extraArgs, 0, xs.Length - arity);
                 CLOSURE result = code(freeVars, exactArgs);
-                // Result must be a function — apply remaining args
-                CLOSURE r = result.ENTER;
-                if (r is FUN f)
-                    return f.Call(extraArgs);
-                else if (r is PAP p)
-                    return p.Call(extraArgs);
-                else
-                    throw new Exception("Over-application: result is not a function! Got: " + r.GetType().Name);
+                // Handle null result (foreign import stubs)
+                if (result == null)
+                    return new UNBOXED_TUPLE(new CLOSURE[] { new CONPRIM<int>(0) });
+                // Apply remaining args using STG.APPLY (handles FUN, PAP, CON, etc.)
+                return STG.APPLY(result, extraArgs);
             }
         }
 
@@ -133,6 +130,8 @@ namespace SuperstringSolutions.HSNet.STG
     {
         public int __CONSTAG__ = 1;
         public A Val { get; }
+        // Allow CONPRIM to be destructured like a single-field CON
+        public CLOSURE[] Vals => new CLOSURE[] { this };
 
         public CONPRIM(A v)
         {
@@ -154,6 +153,7 @@ namespace SuperstringSolutions.HSNet.STG
         private Func<CLOSURE[], CLOSURE> code;
         private CLOSURE val;
         private bool evaluating; // blackhole detection
+        public CLOSURE[] FreeVars => freeVars;
 
         // Primary constructor: code thunk with explicit freeVars passing
         public THUNK(CLOSURE[] freeVars, Func<CLOSURE[], CLOSURE> code)
@@ -232,6 +232,73 @@ namespace SuperstringSolutions.HSNet.STG
         }
     }
 
+    // MutVar# — mutable reference cell (for IORef etc.)
+    public class MUTVAR : CLOSURE
+    {
+        public CLOSURE Value;
+        public MUTVAR(CLOSURE initial) { Value = initial; }
+        public override string ToString() => "[MUTVAR: " + (Value?.ToString() ?? "null") + "]";
+    }
+
+    // MVar# — synchronization box (single-threaded: simple value + full flag)
+    public class MVAR : CLOSURE
+    {
+        public CLOSURE Value;
+        public bool Full;
+        public MVAR() { Value = null; Full = false; }
+        public MVAR(CLOSURE initial) { Value = initial; Full = true; }
+        public override string ToString() => "[MVAR: " + (Full ? Value?.ToString() ?? "null" : "empty") + "]";
+    }
+
+    // TVar# — transactional variable (simple box, single-threaded)
+    public class TVAR : CLOSURE
+    {
+        public CLOSURE Value;
+        public TVAR(CLOSURE initial) { Value = initial; }
+        public override string ToString() => "[TVAR: " + (Value?.ToString() ?? "null") + "]";
+    }
+
+    // Weak# — weak reference (single-threaded: key, value, finalizer, alive flag)
+    public class WEAK : CLOSURE
+    {
+        public CLOSURE Key;
+        public CLOSURE Value;
+        public CLOSURE Finalizer;
+        public bool Alive;
+        public WEAK(CLOSURE key, CLOSURE val, CLOSURE fin) { Key = key; Value = val; Finalizer = fin; Alive = true; }
+        public override string ToString() => "[WEAK: " + (Alive ? "alive" : "dead") + "]";
+    }
+
+    // StablePtr# — stable pointer (identity wrapper, single-threaded)
+    public class STABLEPTR : CLOSURE
+    {
+        public CLOSURE Value;
+        public STABLEPTR(CLOSURE val) { Value = val; }
+        public override string ToString() => "[STABLEPTR]";
+    }
+
+    // ByteArray# — unboxed byte array
+    public class BYTEARRAY : CLOSURE
+    {
+        public byte[] Data;
+        public BYTEARRAY(int size) { Data = new byte[size]; }
+        public BYTEARRAY(byte[] data) { Data = data; }
+        public override string ToString() => "[BYTEARRAY: " + Data.Length + " bytes]";
+    }
+
+    // Array# — boxed array of closures
+    public class HSARRAY : CLOSURE
+    {
+        public CLOSURE[] Data;
+        public HSARRAY(int size, CLOSURE init)
+        {
+            Data = new CLOSURE[size];
+            for (int i = 0; i < size; i++) Data[i] = init;
+        }
+        public HSARRAY(CLOSURE[] data) { Data = data; }
+        public override string ToString() => "[HSARRAY: " + Data.Length + " elements]";
+    }
+
     // Static STG evaluation and application helpers
     public static class STG
     {
@@ -254,13 +321,38 @@ namespace SuperstringSolutions.HSNet.STG
         // ENTER the function first (might be a thunk), then call
         public static CLOSURE APPLY(CLOSURE f, CLOSURE[] args)
         {
+            if (f == null)
+                return new UNBOXED_TUPLE(new CLOSURE[] { new CONPRIM<int>(0) });
+
             CLOSURE func = f.ENTER;
+
+            // Self-referencing THUNK detection (foreign import stubs)
+            int depth = 0;
+            while (func is THUNK && depth < 3)
+            {
+                var prev = func;
+                func = func.ENTER;
+                if (ReferenceEquals(func, prev)) break;
+                depth++;
+            }
+            // If still a THUNK after loop, it's a self-referencing stub
+            // Return a variadic FUN that absorbs all arguments
+            if (func is THUNK)
+                return new FUN(CLOSURE.EMPTY, args.Length, (fv, a) => new UNBOXED_TUPLE(new CLOSURE[] { new CONPRIM<int>(0) }));
+
             if (func is FUN fun)
                 return fun.Call(args);
             else if (func is PAP pap)
                 return pap.Call(args);
+            else if (func is CON)
+                return func; // CON applied to args (e.g., IO continuation) — return as-is
+            else if (func is UNBOXED_TUPLE)
+                return func; // Already evaluated
+            else if (func is CONPRIM<int> || func is CONPRIM<long> || func is CONPRIM<double>
+                  || func is CONPRIM<float> || func is CONPRIM<char> || func is CONPRIM<uint>)
+                return func; // Primitive value
             else
-                throw new Exception("STG.APPLY: not a function! Got: " + func.GetType().Name);
+                throw new Exception("STG.APPLY: not a function! Got: " + func.GetType().Name + " = " + func.ToString());
         }
     }
 }

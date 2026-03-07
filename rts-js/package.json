@@ -1,0 +1,6 @@
+{
+  "name": "hsdotnet-rts-js",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "JavaScript runtime system for hsdotnet compiler"
+}

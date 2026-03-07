@@ -81,9 +81,9 @@ namespace SuperstringSolutions.HSNet.STG
             if (cl is CONPRIM<int> ci)
                 return ci.Val;
             // Fallback: I# constructor wraps the value
-            if (cl is CON con && con.__FIELDS__.Length > 0)
+            if (cl is CON con && con.Vals.Length > 0)
             {
-                var inner = con.__FIELDS__[0].ENTER;
+                var inner = con.Vals[0].ENTER;
                 if (inner is CONPRIM<int> ci2)
                     return ci2.Val;
             }

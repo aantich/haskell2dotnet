@@ -36,9 +36,9 @@ import Control.Monad.Trans
 import Control.Monad (forM)
 
 import Compiler
-import CSharpGen
-import ILGen (stgToIL, generateILFile)
-import JSGen (stgToJS, stgToJSWithIR, generateJSFile)
+import CSharpGen (irToText)
+import ILGen (generateILFile)
+import JSGen (irToJS, generateJSFile)
 
 import Control.Monad.State
 import System.Environment (getArgs)
@@ -217,8 +217,14 @@ main = do
         liftIO $ putStrLn $ "Generated " ++ show (length classSelectors) ++ " class selectors, "
                          ++ show (length conWrappers) ++ " constructor wrappers"
 
+        -- Build IR once, apply dead code elimination, then pass to all backends
+        let fullIR = stgToIR allStgBinds ++ syntheticIR
+        let trimmedIR = eliminateDeadCode fullIR
+        liftIO $ putStrLn $ "DCE: " ++ show (length fullIR) ++ " -> "
+                          ++ show (length trimmedIR) ++ " bindings"
+
         liftIO $ banner "OUR STG COMPILATION"
-        let csLines = stgToTextWithIR allStgBinds syntheticIR
+        let csLines = irToText trimmedIR
         liftIO $ mapM_ putStrLn csLines
 
         -- Write generated C# to file for end-to-end testing
@@ -227,13 +233,12 @@ main = do
         liftIO $ putStrLn "\n=== Written to output/Generated.cs ==="
 
         -- IL backend: generate .il file alongside .cs
-        let ilProgram = stgToIL allStgBinds ++ syntheticIR
-        let ilText = generateILFile ilProgram
+        let ilText = generateILFile trimmedIR
         liftIO $ writeFile "output/Generated.il" ilText
         liftIO $ putStrLn "=== Written to output/Generated.il ==="
 
         -- JS backend: generate .mjs file
-        let jsLines2 = stgToJSWithIR allStgBinds syntheticIR
+        let jsLines2 = irToJS trimmedIR
         let jsText = generateJSFile jsLines2
         liftIO $ writeFile "output/generated.mjs" jsText
         liftIO $ putStrLn "=== Written to output/generated.mjs ==="

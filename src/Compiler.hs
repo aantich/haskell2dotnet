@@ -5,7 +5,27 @@ This has a Compiler State Monad and converts STG program to intermediary IRObj/I
 Actual code gen happens elsewhere (CSharpGen for C#, ILGen for IL, JSGen for JS).
 -}
 
-module Compiler where
+module Compiler (
+    -- Types
+    CompilerState(..), SM, IdName, Args, IRObj(..), IRExpr(..), IRProgram, BareIRProgram, TextProgram,
+    -- GHC helpers
+    showGhc, showVarType, var2IdName,
+    -- State monad operations
+    initialCompilerState, checkTopLevel, pushFreeVars, popFreeVars, readFreeVars,
+    freshFreeVarsName, getFreeVarsName, resetFreeVarsName, withFreeVars,
+    incTab, decTab, tab, stab,
+    -- STG to IR conversion
+    stgToIR, stgBindingToIR, stgExpr2IRExpr, stgProgram2IRProgram,
+    simplifyStgToBare, convertStgBinding, extractStringLits,
+    -- Synthetic IR generation
+    generateClassSelectors, generateConWrappers,
+    -- IR helpers
+    isACase, isALet, isACaseOrLet,
+    -- Name utilities
+    stripModulePrefix, stripGhcSuffix,
+    -- Dead code elimination
+    eliminateDeadCode
+) where
 
 import GHC
 
@@ -38,6 +58,8 @@ import GHC.Types.Name.Occurrence (occNameString)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as BS
 import Data.List (isPrefixOf)
+import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 
 import Control.Monad.State
 
@@ -406,3 +428,117 @@ stripGhcSuffix s = go s ""
                 go rest (acc ++ ['_', c])
             | otherwise = go rest (acc ++ ['_', c])
         go (c:rest) acc = go rest (acc ++ [c])
+
+------------------------------------------------------------------------
+-- Dead Code Elimination via Reachability Analysis
+------------------------------------------------------------------------
+
+-- | Extract referenced names from a StgArg
+stgArgRef :: StgArg -> [IdName]
+stgArgRef (StgVarArg v) = [var2IdName v]
+stgArgRef _             = []
+
+-- | Extract all referenced names from an IRExpr (recursive)
+irExprRefs :: IRExpr -> [IdName]
+irExprRefs (FUNCALL n args)    = n : concatMap stgArgRef args
+irExprRefs (PAPCALL n args)    = n : concatMap stgArgRef args
+irExprRefs (CONCALL n _ args)  = n : concatMap stgArgRef args
+irExprRefs (PRIMOP _ args)     = concatMap stgArgRef args
+irExprRefs (PRIMCALL _ args)   = concatMap stgArgRef args
+irExprRefs (FOREIGNCALL _ args) = concatMap stgArgRef args
+irExprRefs (VAR v)             = [v]
+irExprRefs (LITERAL _)         = []
+irExprRefs (RAWSTG _)          = []
+irExprRefs (UNBOXED_TUPLE args) = concatMap stgArgRef args
+irExprRefs (LET obj body)      = irObjRefs obj ++ irExprRefs body
+irExprRefs (LETREC objs body)  = concatMap irObjRefs objs ++ irExprRefs body
+irExprRefs (CASEDEFAULT _ e re _) = irExprRefs e ++ irExprRefs re
+irExprRefs (CASESIMPLE _ e (_, _, re) _) = irExprRefs e ++ irExprRefs re
+irExprRefs (CASE _ e def cases _) =
+    irExprRefs e
+    ++ maybe [] irExprRefs def
+    ++ concatMap (\(_, _, ce) -> irExprRefs ce) cases
+
+-- | Extract all referenced names from an IRObj
+-- Note: args are lambda-bound parameters, NOT references to other bindings
+irObjRefs :: IRObj -> [IdName]
+irObjRefs (FUN _ fv _args c)   = map var2IdName fv ++ irExprRefs c
+irObjRefs (THUNK _ fv _args c) = map var2IdName fv ++ irExprRefs c
+irObjRefs (ONCE _ fv _args c)  = map var2IdName fv ++ irExprRefs c
+irObjRefs (CON _ _ _ conAs)   = concatMap stgArgRef conAs
+irObjRefs (STRINGLIT _ _)     = []
+irObjRefs (SELECTOR _ _)      = []
+irObjRefs (CONWRAPPER _ _ _)  = []
+
+type BindingIndex = Map.Map IdName IRObj
+
+-- | Reverse-lookup indexes for fast name resolution
+data NameIndex = NameIndex
+    { niExact    :: Map.Map IdName IdName           -- exact name → canonical name
+    , niStripped :: Map.Map IdName IdName           -- stripGhcSuffix name → canonical name
+    , niBare     :: Map.Map IdName IdName           -- stripGhcSuffix(stripModulePrefix name) → canonical name
+    }
+
+-- | Build all indexes at once
+buildNameIndex :: BindingIndex -> NameIndex
+buildNameIndex idx = NameIndex
+    { niExact    = Map.mapWithKey (\k _ -> k) idx
+    , niStripped = Map.fromList [(stripGhcSuffix k, k) | k <- Map.keys idx]
+    , niBare     = Map.fromList [(stripGhcSuffix (stripModulePrefix k), k) | k <- Map.keys idx]
+    }
+
+-- | Build index: exact name → binding
+buildBindingIndex :: IRProgram -> BindingIndex
+buildBindingIndex = Map.fromList . map (\obj -> (name obj, obj))
+
+-- | Resolve a reference against the index with fallback strategies (O(log n) each)
+resolveRef :: BindingIndex -> NameIndex -> IdName -> Maybe IdName
+resolveRef idx ni n
+    -- 1. Exact match
+    | Map.member n idx = Just n
+    -- 2. Strip GHC suffix
+    | Just canonical <- Map.lookup (stripGhcSuffix n) (niStripped ni) = Just canonical
+    -- 3. Strip module prefix + GHC suffix
+    | Just canonical <- Map.lookup (stripGhcSuffix (stripModulePrefix n)) (niBare ni) = Just canonical
+    | otherwise = Nothing
+
+-- | BFS reachability from root set
+computeReachable :: BindingIndex -> NameIndex -> Set.Set IdName -> Set.Set IdName
+computeReachable idx ni roots = go (Set.toList roots) Set.empty
+  where
+    go [] processed = processed
+    go (n:queue) processed =
+        case resolveRef idx ni n of
+            Nothing -> go queue processed
+            Just resolved
+                | Set.member resolved processed ->
+                    go queue processed
+                | otherwise ->
+                    let obj = idx Map.! resolved
+                        refs = irObjRefs obj
+                        processed' = Set.insert resolved processed
+                        newNames = [ rr | r <- refs
+                                        , Just rr <- [resolveRef idx ni r]
+                                        , not (Set.member rr processed') ]
+                        queue' = queue ++ newNames
+                    in go queue' processed'
+
+-- | Find root bindings (main entry points)
+findRoots :: IRProgram -> [IdName]
+findRoots program =
+    [ name obj | obj <- program
+    , let n = name obj
+    , ":Main.main" `isSuffixOf'` n || "Main.main" `isSuffixOf'` n
+      || stripModulePrefix n == "main"
+    ]
+  where
+    isSuffixOf' suffix s = drop (length s - length suffix) s == suffix
+
+-- | Top-level API: eliminate dead code from an IR program
+eliminateDeadCode :: IRProgram -> IRProgram
+eliminateDeadCode program =
+    let idx = buildBindingIndex program
+        ni  = buildNameIndex idx
+        roots = Set.fromList (findRoots program)
+        reachable = computeReachable idx ni roots
+    in filter (\obj -> Set.member (name obj) reachable) program

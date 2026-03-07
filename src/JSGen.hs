@@ -5,7 +5,7 @@
   Pipeline: STG → IR (Compiler.hs) → JS text (this file) → .mjs → Node.js / browser
 -}
 
-module JSGen (stgToJS, stgToJSWithIR, generateJSFile) where
+module JSGen (stgToJS, stgToJSWithIR, irToJS, generateJSFile) where
 
 import Compiler
 import GHC.Stg.Syntax
@@ -913,6 +913,10 @@ stgToJS stgp = evalState (mapM toJS (stgToIR stgp)) initialCompilerState
 stgToJSWithIR :: [CgStgTopBinding] -> IRProgram -> TextProgram
 stgToJSWithIR stgp extraIR = evalState (mapM toJS (stgToIR stgp ++ extraIR)) initialCompilerState
 
+-- | Compile IR program directly to JS text (post-DCE entry point)
+irToJS :: IRProgram -> TextProgram
+irToJS ir = evalState (mapM toJS ir) initialCompilerState
+
 -- | External package stubs (ghc-prim, ghc-bignum) — symbols from packages we don't compile.
 -- These are injected at the top of the generated file so all references resolve.
 jsExternalStubs :: [String]
@@ -1234,33 +1238,30 @@ findJSMainName (l:ls) =
 jsIOOverrides :: [String]
 jsIOOverrides =
     [ "// Override putStr/putStrLn to bypass Handle buffering (uses foreign imports we can't implement)"
-    , "SystemDotIODotputStr = new FUN([], 1, (fv, args) => {"
+    , "// Declare with var in case DCE removed the original declarations"
+    , "var SystemDotIODotputStr = new FUN([], 1, (fv, args) => {"
     , "    return new FUN([], 1, (fv2, args2) => {"
     , "        PRIMOPS.putStrHash(args[0]);"
     , "        return new UNBOXED_TUPLE([new CON(1, [])]);"
     , "    });"
     , "});"
-    , "SystemDotIODotputStrLn = new FUN([], 1, (fv, args) => {"
+    , "var SystemDotIODotputStrLn = new FUN([], 1, (fv, args) => {"
     , "    return new FUN([], 1, (fv2, args2) => {"
     , "        PRIMOPS.putStrLnHash(args[0]);"
     , "        return new UNBOXED_TUPLE([new CON(1, [])]);"
     , "    });"
     , "});"
     , "// Override hPutStr/hPutStrLn too (called by putStr/putStrLn via compiled code)"
-    , "if (typeof GHCDotIODotHandleDotTextDothPutStr !== 'undefined') {"
-    , "    GHCDotIODotHandleDotTextDothPutStr = new FUN([], 2, (fv, args) => {"
-    , "        return new FUN([], 1, (fv2, args2) => {"
-    , "            PRIMOPS.putStrHash(args[1]);"
-    , "            return new UNBOXED_TUPLE([new CON(1, [])]);"
-    , "        });"
+    , "var GHCDotIODotHandleDotTextDothPutStr = new FUN([], 2, (fv, args) => {"
+    , "    return new FUN([], 1, (fv2, args2) => {"
+    , "        PRIMOPS.putStrHash(args[1]);"
+    , "        return new UNBOXED_TUPLE([new CON(1, [])]);"
     , "    });"
-    , "}"
-    , "if (typeof GHCDotIODotHandleDotTextDothPutStrLn !== 'undefined') {"
-    , "    GHCDotIODotHandleDotTextDothPutStrLn = new FUN([], 2, (fv, args) => {"
-    , "        return new FUN([], 1, (fv2, args2) => {"
-    , "            PRIMOPS.putStrLnHash(args[1]);"
-    , "            return new UNBOXED_TUPLE([new CON(1, [])]);"
-    , "        });"
+    , "});"
+    , "var GHCDotIODotHandleDotTextDothPutStrLn = new FUN([], 2, (fv, args) => {"
+    , "    return new FUN([], 1, (fv2, args2) => {"
+    , "        PRIMOPS.putStrLnHash(args[1]);"
+    , "        return new UNBOXED_TUPLE([new CON(1, [])]);"
     , "    });"
-    , "}"
+    , "});"
     ]

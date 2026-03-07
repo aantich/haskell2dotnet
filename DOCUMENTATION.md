@@ -150,22 +150,33 @@ stgToIR :: [CgStgTopBinding] -> IRProgram
 stgToIR stg = extractStringLits stg ++ (stgProgram2IRProgram . simplifyStgToBare) stg
 ```
 
-### Step 3: Code Generation
+### Step 2.5: Dead Code Elimination (`src/Compiler.hs`)
 
-All three backends are run in parallel from `Main.hs`:
+After building the full IR, the compiler performs dead code elimination (DCE) via reachability analysis from `main`:
 
 ```haskell
--- C# backend
-let csLines = stgToText allStgBinds
-writeFile "output/Generated.cs" (generateCSharpFile csLines)
+let fullIR = stgToIR allStgBinds ++ syntheticIR   -- build IR once
+let trimmedIR = eliminateDeadCode fullIR            -- DCE
+```
 
--- IL backend
-let ilProgram = stgToIL allStgBinds
-writeFile "output/Generated.il" (generateILFile ilProgram)
+DCE works by:
+1. **Building a binding index** — maps each binding name to its `IRObj`
+2. **Finding roots** — identifies `Main.main` and `:Main.main` entry points
+3. **BFS reachability** — starting from roots, recursively follows all references (FUNCALLs, VARs, free variables, constructor args) to discover reachable bindings
+4. **Filtering** — removes unreachable bindings from the IR
 
--- JS backend
-let jsLines = stgToJS allStgBinds
-writeFile "output/generated.mjs" (generateJSFile jsLines)
+Name resolution uses fallback strategies (strip GHC suffixes like `_sXX`, strip module prefixes) to handle cross-module and GHC-mangled references.
+
+For Hello World: **15,937 → ~2,142 bindings** (~7.4x reduction). External stubs (ghc-prim, ghc-bignum) are unaffected — they're hardcoded in each backend's codegen.
+
+### Step 3: Code Generation
+
+All three backends consume the same trimmed IR:
+
+```haskell
+let csLines = irToText trimmedIR                    -- C# from trimmed IR
+let ilText = generateILFile trimmedIR               -- IL from trimmed IR
+let jsLines = irToJS trimmedIR                      -- JS from trimmed IR
 ```
 
 ### Step 4: Execution
@@ -1375,6 +1386,11 @@ The compiler (`app/Main.hs`) includes `bindings/` in GHC's import search paths. 
 - **No concurrency:** No real `forkIO` or `MVar` blocking (single-threaded stubs in both .NET and JS)
 - **No FFI beyond knownFunction:** C FFI calls are stubbed as self-referencing closures; key IO functions (putStr, putStrLn) are overridden with direct RTS calls in both IL and JS backends
 - **No GHC rewrite rules:** RULES pragmas are ignored at STG level
+
+### Dead Code Elimination
+
+- **DCE scope:** Only eliminates compiled IR bindings. External stubs (ghc-prim, ghc-bignum, ~500 entries) are always emitted regardless of reachability — they may be referenced by reachable compiled bindings.
+- **IO overrides:** IL and JS backends emit hardcoded IO override functions (putStr, putStrLn, hPutStr, hPutStrLn) with their own field/variable declarations to ensure they work even if the original compiled bindings are DCE'd.
 
 ### Runtime Limitations
 

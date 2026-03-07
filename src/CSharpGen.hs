@@ -649,6 +649,10 @@ stgToText stgp = evalState (mapM toCSharp (stgToIR stgp)) initialCompilerState
 stgToTextWithIR :: [CgStgTopBinding] -> IRProgram -> TextProgram
 stgToTextWithIR stgp extraIR = evalState (mapM toCSharp (stgToIR stgp ++ extraIR)) initialCompilerState
 
+-- | Compile IR program directly to C# text (post-DCE entry point)
+irToText :: IRProgram -> TextProgram
+irToText ir = evalState (mapM toCSharp ir) initialCompilerState
+
 -- converting illegal function names to proper c#
 funChar2String :: Char -> String
 funChar2String '+' = "Plus"

@@ -2000,8 +2000,8 @@ mkIlOrdTupleDict dictName _arity =
 ------------------------------------------------------------------------
 
 -- | IO overrides for the IL backend
--- Returns (inits, methods) — init code overrides compiled bindings
-ilIOOverrides :: ([String], [String])
+-- Returns (fields, inits, methods) — field declarations + init code + methods
+ilIOOverrides :: ([String], [String], [String])
 ilIOOverrides =
     let
         -- putStr override: FUN(arity=1) → inner FUN(arity=1) → PRIMOPS.putStrHash_IO
@@ -2084,10 +2084,13 @@ ilIOOverrides =
             ++ "  ret\n}\n"
         hPutStrLnInit = mkIOOverrideInit "GHCDotIODotHandleDotTextDothPutStrLn" "GHCDotIODotHandleDotTextDothPutStrLn__outer" 2
 
+        allFields = [ ".field public static " ++ closureType ++ " " ++ ilName n
+                    | n <- ["SystemDotIODotputStr", "SystemDotIODotputStrLn"
+                           , "GHCDotIODotHandleDotTextDothPutStr", "GHCDotIODotHandleDotTextDothPutStrLn"] ]
         allInits = [putStrInit, putStrLnInit, hPutStrInit, hPutStrLnInit]
         allMethods = [putStrInner, putStrOuter, putStrLnInner, putStrLnOuter
                      , hPutStrInner, hPutStrOuter, hPutStrLnInner, hPutStrLnOuter]
-    in (allInits, allMethods)
+    in (allFields, allInits, allMethods)
 
 -- | Helper: generate .cctor init code that constructs a FUN and stores it in a field (overriding)
 mkIOOverrideInit :: String -> String -> Int -> String
@@ -2121,7 +2124,7 @@ generateILFile program =
         mainName = findILMainName program
         -- Get external stubs and IO overrides
         (stubFields, stubInits, stubMethods) = ilExternalStubs
-        (overrideInits, overrideMethods) = ilIOOverrides
+        (overrideFields, overrideInits, overrideMethods) = ilIOOverrides
         -- Deduplicate: only include stub FIELDS not already compiled.
         -- Inits and methods are safe to always include (inits just overwrite, methods are unique).
         -- The three stub lists (fields, inits, methods) are NOT aligned 1:1 since some stubs
@@ -2129,10 +2132,11 @@ generateILFile program =
         compiledILNames = map (ilName . funString2IL . name) program
         extractQuotedName f = let w = words f in if length w >= 5 then last w else ""
         isNewField f = extractQuotedName f `notElem` compiledILNames
-        dedupFields = filter isNewField stubFields
+        dedupStubFields = filter isNewField stubFields
+        dedupOverrideFields = filter isNewField overrideFields
         -- All inits and methods are included (no dedup needed — methods have unique names,
         -- and init code for already-compiled fields is harmless as a re-assignment)
-    in assemblyFile (fields ++ dedupFields) (methods ++ stubMethods ++ overrideMethods) (inits ++ stubInits ++ overrideInits) mainName
+    in assemblyFile (fields ++ dedupStubFields ++ dedupOverrideFields) (methods ++ stubMethods ++ overrideMethods) (inits ++ stubInits ++ overrideInits) mainName
 
 -- | Find the main binding name (module-qualified, e.g., "Example.main")
 findILMainName :: IRProgram -> String

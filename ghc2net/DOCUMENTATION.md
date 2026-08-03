@@ -9,6 +9,10 @@ A compiler that transforms Haskell source code into .NET executables and JavaScr
 > its [staged implementation plan](../IMPLEMENTATION-PLAN.md).
 > The dated [prototype reference matrix](REFERENCE-MATRIX.md) separates
 > verified tests, documented demonstrations, and known semantic gaps.
+> The prototype runtime pins its Avalonia packages to 11.3.17 so runtime and
+> test builds resolve the same assemblies. Avalonia remains prototype-only
+> runtime coupling; production interop is implemented later through static CLR
+> metadata and direct CIL.
 
 ---
 

@@ -110,6 +110,14 @@ HsNet.Interop.Lower
 
 ## 5. Stage 1: GHC Frontend and Module Capture
 
+Status: complete on 2026-08-03. `haskell2net` now drives GHC 9.6.7 through
+its normal module pipeline and captures optimized codegen STG through
+`stgToCmmHook`. The Stage 1 fixture suite covers one and two-module graphs,
+unit-qualified name collisions, an unmodified `hs-boot` cycle, and GHC source
+diagnostics. GHC's native code generator remains a temporary pass-through
+behind the capture hook; Stage 3 replaces that continuation with the direct
+binary CIL backend.
+
 ### Objective
 
 Compile ordinary Haskell modules through GHC's real pipeline while retaining

@@ -17,6 +17,11 @@ dependencies:
 - megaparsec
 - text
 - containers
+- directory
+- filepath
+- ghc == 9.6.7
+- ghc-paths
+- transformers
 
 default-extensions:
 - OverloadedStrings
@@ -28,7 +33,7 @@ library:
   source-dirs: src
 
 executables:
-  haskell2net-exe:
+  haskell2net:
     main:                Main.hs
     source-dirs:         app
     ghc-options:

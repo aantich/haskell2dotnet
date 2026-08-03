@@ -17,13 +17,12 @@ different levels of evidence.
 | `cd ghc2net && stack build` | Pass | The prototype compiler builds with GHC 9.6.7. |
 | `cd haskell2net && stack build` | Pass | The production scaffold builds with GHC 9.6.7. |
 | `cd ghc2net && stack test` | Pass | The Haskell suite currently checks 12 literal-escaping cases only. |
-| `cd haskell2net && stack test` | Pass, placeholder | The test executable prints `Test suite not yet implemented`. |
+| `cd haskell2net && stack test` | Pass, 5 Stage 1 cases | The production suite exercises module capture, dependency identity, `hs-boot`, and diagnostics. |
 | `cd ghc2net/rts/rts/rts.tests && dotnet test --no-restore` | 40 pass | Managed RTS unit tests pass on .NET 10.0. |
 
-The RTS test build reports unresolved Avalonia assembly-version conflicts:
-the tests reference 11.3.12 while the runtime output references 11.3.17. The
-test runner selects 11.3.12 and still passes. Production runtime work must not
-inherit this dependency coupling.
+The prototype runtime's Avalonia references were pinned to 11.3.17 on
+2026-08-03. A fresh restore and test run now resolves one version throughout
+and passes all 40 tests without the previous assembly-version warnings.
 
 The shell end-to-end harness was inspected but not run for this baseline. It
 mutates `Example.hs` and generated output, defaults to the C# backend, supports

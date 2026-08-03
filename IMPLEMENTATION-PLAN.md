@@ -161,6 +161,13 @@ custom parser or source-import rewriting.
 
 ## 6. Stage 2: Target ABI and HsNet IR
 
+Status: complete on 2026-08-03. `haskell2net` now lowers each captured GHC
+module into structured HsNet IR for the versioned `dotnet-cil64` ABI, validates
+the resulting package, and writes deterministic diagnostic IR plus a versioned
+JSON package manifest. The acceptance suite covers the required expression
+forms, exact cross-unit symbols, all validator error classes, target-specific
+`Char#` representation, and manifest schema/ABI rejection.
+
 ### Objective
 
 Define the stable compiler contract before writing the production backend.
@@ -214,6 +221,16 @@ Captured STG for the core test corpus lowers into validated HsNet IR without
 symbol suffix stripping, module-prefix guessing, or backend-specific text.
 
 ## 7. Stage 3: Structured CIL and Binary Emission
+
+Status: complete on 2026-08-03. `haskell2net` owns a structured CLI metadata
+and CIL algebra, validates typed evaluation stacks and control-flow joins, and
+uses a small `System.Reflection.Metadata` helper to serialize deterministic
+PE/CLI images. Tests execute arithmetic, branches, locals, arrays, exception
+handling, and direct `System.Console` calls on CoreCLR, inspect emitted
+metadata, compare byte-identical builds, and reject malformed stacks. The
+normal compiler command emits a package DLL with one metadata owner per
+Haskell module. Phase 4 fills those owners with compiled closure semantics and
+the minimal Haskell runtime.
 
 ### Objective
 

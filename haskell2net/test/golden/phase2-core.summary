@@ -1,0 +1,11 @@
+module=Phase2.Core
+data=Choice,Described
+constructors=C:Described,First,Second
+closures=applyOne/1,captured/2,choose/1,literal/0,partial/1,recursive/1
+has-literal=true
+has-direct-call=true
+has-apply=true
+has-constructor=true
+has-case=true
+has-recursive-group=true
+has-dictionary=true

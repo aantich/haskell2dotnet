@@ -3,10 +3,16 @@ module HsNet.Driver
   ) where
 
 import Control.Monad (forM_)
+import HsNet.CIL.Emit
+import HsNet.CIL.Lower
+import HsNet.CIL.Pretty (renderValidationError)
 import HsNet.Frontend.GHC (compileWithGhc)
 import HsNet.Frontend.Types
+import HsNet.IR.Pretty (prettyValidationError)
+import qualified Data.Text.IO as TextIO
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
+import System.FilePath ((</>))
 
 data CommandLine = CommandLine
   { commandTargets :: [FilePath]
@@ -38,8 +44,22 @@ runCommandLine = do
       forM_ (compiledModules result) $ \capture -> do
         let identity = captureIdentity capture
         putStrLn ("captured " ++ moduleUnitId identity ++ ":" ++ moduleName identity)
+      forM_ (compileValidationErrors result) (TextIO.putStrLn . prettyValidationError)
       if compileSucceeded result
-        then pure ()
+        then case compiledPackage result of
+          Nothing -> do
+            putStrLn "compiler produced no validated HsNet package"
+            exitFailure
+          Just package -> do
+            emitted <- emitAssembly (commandOutputDir command </> packageAssemblyFileName package) (lowerPackageMetadata package)
+            case emitted of
+              Left (CilValidationFailed errors) -> do
+                mapM_ (TextIO.putStrLn . renderValidationError) errors
+                exitFailure
+              Left failure -> do
+                print failure
+                exitFailure
+              Right output -> putStrLn ("emitted " ++ emittedAssemblyPath output)
         else exitFailure
 
 parseCommandLine :: [String] -> Either String (Maybe CommandLine)
@@ -68,7 +88,7 @@ parseCommandLine = go initial
 usage :: String
 usage = unlines
   [ "Usage: haskell2net [OPTIONS] TARGET.hs [TARGET.hs ...]"
-  , "  --dump-hsnet       write one .hsnet capture artifact per compiled module"
+  , "  --dump-hsnet       write STG captures, validated package IR, and a manifest"
   , "  --output DIR       place .hi, object, stub, and capture files in DIR"
   , "  --unit-id ID       compile the targets as the specified GHC unit"
   , "  -i DIR             add a Haskell source import directory"

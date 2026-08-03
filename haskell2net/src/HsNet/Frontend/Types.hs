@@ -12,6 +12,8 @@ module HsNet.Frontend.Types
   ) where
 
 import Data.List (intercalate)
+import HsNet.IR (HsPackage)
+import HsNet.IR.Validate (ValidationError)
 
 data ModuleIdentity = ModuleIdentity
   { moduleUnitId :: String
@@ -74,6 +76,8 @@ data CompileRequest = CompileRequest
 data CompileResult = CompileResult
   { compileSucceeded :: Bool
   , compiledModules :: [ModuleCapture]
+  , compiledPackage :: Maybe HsPackage
+  , compileValidationErrors :: [ValidationError]
   }
   deriving (Eq, Read, Show)
 

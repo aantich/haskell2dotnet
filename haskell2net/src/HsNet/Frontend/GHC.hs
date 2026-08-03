@@ -9,6 +9,11 @@ import Control.Monad.IO.Class (liftIO)
 import Data.IORef (modifyIORef', newIORef, readIORef, writeIORef)
 import Data.List (nub, sort)
 import qualified Data.Map.Strict as Map
+import Data.Maybe (mapMaybe)
+import qualified Data.Set as Set
+import qualified Data.ByteString.Lazy as LazyByteString
+import qualified Data.Text as Text
+import qualified Data.Text.IO as TextIO
 import GHC hiding (moduleName, tyConDataCons)
 import qualified GHC.Core.DataCon as GhcDataCon
 import GHC.Core.TyCon (TyCon)
@@ -36,6 +41,7 @@ import GHC.Unit.Module.Graph (mgModSummaries)
 import GHC.Unit.Module.ModSummary
   ( ModSummary
   , msHsFilePath
+  , ms_hs_hash
   , ms_hsc_src
   , ms_mod
   , ms_srcimps
@@ -50,19 +56,28 @@ import GHC.Utils.Outputable
   , renderWithContext
   )
 import HsNet.Frontend.Types
+import HsNet.IR
+import HsNet.IR.Lower (lowerModule, lowerTypeConstructor, symbolFromName)
+import HsNet.IR.Pretty (prettyPackage)
+import HsNet.IR.Validate (validatePackage)
+import HsNet.Package.Manifest (encodeManifest, manifestFromPackage)
+import HsNet.Target (dotNetCil64, hsNetAbiVersion)
 import System.Directory (createDirectoryIfMissing)
 import System.FilePath ((</>), takeDirectory)
 
 data ModuleBase = ModuleBase
   { baseSourcePath :: FilePath
   , baseSourceKind :: String
+  , baseSourceFingerprint :: Text.Text
   , baseDependencies :: [DependencyInfo]
+  , baseIrDependencies :: [HsModuleDependency]
   }
 
 compileWithGhc :: CompileRequest -> IO CompileResult
 compileWithGhc request = do
   createDirectoryIfMissing True (compileOutputDir request)
   capturesRef <- newIORef Map.empty
+  irModulesRef <- newIORef Map.empty
   basesRef <- newIORef Map.empty
   succeeded <- runGhc (Just libdir) $ do
     initialFlags <- getSessionDynFlags
@@ -72,23 +87,58 @@ compileWithGhc request = do
 
     env <- getSession
     let hooks = hsc_hooks env
-        hook = captureStgHook configuredFlags capturesRef basesRef (hsc_logger env) (hsc_tmpfs env)
+        hook = captureStgHook configuredFlags capturesRef irModulesRef basesRef (hsc_logger env) (hsc_tmpfs env)
     setSession env {hsc_hooks = hooks {stgToCmmHook = Just hook}}
 
     targets <- mapM (\target -> guessTarget target Nothing Nothing) (compileTargets request)
     setTargets targets
     graph <- depanal [] False
     liftIO $ writeIORef basesRef (moduleBases configuredFlags (mgModSummaries graph))
-    load LoadAllTargets
+    loadResult <- load LoadAllTargets
+    case loadResult of
+      Succeeded -> forM_ (mgModSummaries graph) $ \summary -> do
+        moduleInfo <- getModuleInfo (ms_mod summary)
+        let exports = maybe [] (mapMaybe symbolFromName . modInfoExports) moduleInfo
+            interfaceDataTypes =
+              maybe
+                []
+                (mapMaybe (\case ATyCon tyCon -> lowerTypeConstructor dotNetCil64 configuredFlags tyCon; _ -> Nothing) . modInfoTyThings)
+                moduleInfo
+            identity = identityFromModule (ms_mod summary)
+        liftIO $
+          modifyIORef'
+            irModulesRef
+            ( Map.adjust
+                (\hsModule -> hsModule {hsModuleExports = exports, hsModuleDataTypes = mergeDataTypes interfaceDataTypes (hsModuleDataTypes hsModule)})
+                identity
+            )
+      Failed -> pure ()
+    pure loadResult
 
   captures <- Map.elems <$> readIORef capturesRef
+  irModules <- Map.elems <$> readIORef irModulesRef
+  let hsPackage = case irModules of
+        [] -> Nothing
+        firstModule : _ ->
+          Just
+            HsPackage
+              { hsPackageUnit = hsModuleUnit firstModule
+              , hsPackageAbiVersion = hsNetAbiVersion
+              , hsPackageTarget = dotNetCil64
+              , hsPackageModules = irModules
+              }
+      validationErrors = maybe [] validatePackage hsPackage
   if compileDumpHsNet request
-    then writeCaptureArtifacts (compileOutputDir request) captures
+    then do
+      writeCaptureArtifacts (compileOutputDir request) captures
+      mapM_ (writePackageArtifacts (compileOutputDir request)) hsPackage
     else pure ()
   pure
     CompileResult
-      { compileSucceeded = successFlag succeeded
+      { compileSucceeded = successFlag succeeded && null validationErrors
       , compiledModules = captures
+      , compiledPackage = hsPackage
+      , compileValidationErrors = validationErrors
       }
   where
     successFlag Succeeded = True
@@ -119,6 +169,7 @@ configureDynFlags logger request flags = do
 moduleBases :: DynFlags -> [ModSummary] -> Map.Map ModuleIdentity ModuleBase
 moduleBases flags summaries = Map.fromListWith preferSource (map toEntry summaries)
   where
+    homeModules = Set.fromList (map (GhcModule.moduleNameString . GhcModule.moduleName . ms_mod) summaries)
     preferSource first second
       | baseSourceKind first == "HsSrcFile" = first
       | otherwise = second
@@ -127,7 +178,9 @@ moduleBases flags summaries = Map.fromListWith preferSource (map toEntry summari
       , ModuleBase
           { baseSourcePath = msHsFilePath summary
           , baseSourceKind = show (ms_hsc_src summary)
+          , baseSourceFingerprint = Text.pack (show (ms_hs_hash summary))
           , baseDependencies = dependencies summary
+          , baseIrDependencies = irDependencies summary
           }
       )
     dependencies summary =
@@ -140,12 +193,23 @@ moduleBases flags summaries = Map.fromListWith preferSource (map toEntry summari
             , dependencyPackage = if null renderedPackage then Nothing else Just renderedPackage
             , dependencyIsSource = isSource
             }
+    irDependencies summary =
+      map (toIrDependency summary False) (ms_textual_imps summary)
+        ++ map (toIrDependency summary True) (ms_srcimps summary)
+    toIrDependency summary isSource (_, locatedName) =
+      let dependencyName = GhcModule.moduleNameString (unLoc locatedName)
+          currentUnit = HsUnitId (Text.pack (unitIdString (GhcModule.moduleUnitId (ms_mod summary))))
+       in HsModuleDependency
+            { moduleDependencyUnit = if dependencyName `Set.member` homeModules then Just currentUnit else Nothing
+            , moduleDependencyName = HsModuleName (Text.pack dependencyName)
+            , moduleDependencyIsSource = isSource
+            }
 
-captureStgHook flags capturesRef basesRef logger tmpfs config infoTables tyCons costCentres bindings hpcInfo = do
+captureStgHook flags capturesRef irModulesRef basesRef logger tmpfs config infoTables tyCons costCentres bindings hpcInfo = do
   liftIO $ do
     bases <- readIORef basesRef
     let identity = identityFromModule (stgToCmmThisModule config)
-        base = Map.findWithDefault (ModuleBase "<unknown>" "HsSrcFile" []) identity bases
+        base = Map.findWithDefault (ModuleBase "<unknown>" "HsSrcFile" "unknown" [] []) identity bases
         capture =
           ModuleCapture
             { captureIdentity = identity
@@ -157,7 +221,18 @@ captureStgHook flags capturesRef basesRef logger tmpfs config infoTables tyCons 
             , capturePrimOps = sort . nub $ map (render flags) (collectPrimOps bindings)
             , captureStg = renderDoc flags (pprStgTopBindings (StgPprOpts False) bindings)
             }
+        irModule =
+          lowerModule
+            dotNetCil64
+            flags
+            (stgToCmmThisModule config)
+            (baseSourcePath base)
+            (baseSourceFingerprint base)
+            (baseIrDependencies base)
+            tyCons
+            bindings
     modifyIORef' capturesRef (Map.insert identity capture)
+    modifyIORef' irModulesRef (Map.insert identity irModule)
   codeGen logger tmpfs config infoTables tyCons costCentres bindings hpcInfo
 
 identityFromModule :: Module -> ModuleIdentity
@@ -269,3 +344,18 @@ writeCaptureArtifacts output captures = forM_ captures $ \capture -> do
   where
     modulePath = map (\character -> if character == '.' then '/' else character)
     sanitize = map (\character -> if character `elem` ("/\\:" :: String) then '_' else character)
+
+writePackageArtifacts :: FilePath -> HsPackage -> IO ()
+writePackageArtifacts output hsPackage = do
+  TextIO.writeFile (output </> "package.hsnet-ir") (prettyPackage hsPackage)
+  LazyByteString.writeFile
+    (output </> "package.hsnet-manifest.json")
+    (encodeManifest (manifestFromPackage hsPackage))
+
+mergeDataTypes :: [HsDataType] -> [HsDataType] -> [HsDataType]
+mergeDataTypes preferred fallback =
+  Map.elems
+    ( Map.union
+        (Map.fromList [(dataTypeSymbol dataType, dataType) | dataType <- preferred])
+        (Map.fromList [(dataTypeSymbol dataType, dataType) | dataType <- fallback])
+    )

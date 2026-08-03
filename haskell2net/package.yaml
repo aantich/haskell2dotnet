@@ -9,12 +9,17 @@ copyright:           "2026 Author name here"
 extra-source-files:
 - README.md
 - ChangeLog.md
+- tools/HsNet.CilEmitter/HsNet.CilEmitter.csproj
+- tools/HsNet.CilEmitter/Program.cs
 
-description:         Production Haskell-to-.NET compiler scaffold; the current handwritten parser is experimental and will be replaced by the GHC frontend.
+description:         Production GHC-based Haskell-to-.NET compiler with validated HsNet IR and a direct CIL backend under development.
 
 dependencies:
 - base >= 4.7 && < 5
+- aeson
+- bytestring
 - megaparsec
+- process
 - text
 - containers
 - directory

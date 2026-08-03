@@ -33,16 +33,16 @@ import GHC.Unit.Module.Graph (mgModSummaries)
 import GHC.Types.SourceFile (HscSource(..))
 
 import Control.Monad.Trans
-import Control.Monad (forM)
+import Control.Monad (forM, when)
 
 import Compiler
-import CSharpGen (irToText)
+import CSharpGen (csharpExternalStubs, irToText)
 import ILGen (generateILFile)
 import JSGen (irToJS, generateJSFile)
 
 import Control.Monad.State
 import System.Environment (getArgs)
-import System.Directory (doesDirectoryExist, doesFileExist, makeAbsolute)
+import System.Directory (createDirectoryIfMissing, doesDirectoryExist, doesFileExist, makeAbsolute)
 import System.FilePath (takeDirectory, takeFileName, (</>), takeExtension)
 import GHC.Data.StringBuffer ()
 import GHC.Types.SrcLoc (noLoc, GenLocated(..))
@@ -105,20 +105,29 @@ compileModuleToSTG env' dflags' logger modSum = do
 
     return (stg_binds, allTcs)
 
--- | Resolve command-line arguments into (targetFile, importDirs).
+data CompileOptions = CompileOptions
+    { optTargetFile :: FilePath
+    , optImportDirs :: [FilePath]
+    , optDumpCSharp :: Bool
+    }
+
+-- | Resolve command-line arguments into target/imports plus debug output flags.
 -- Usage:
 --   hsdotnet-exe                       -- compiles Example.hs (legacy)
 --   hsdotnet-exe path/to/project/      -- compiles Main.hs in that directory
 --   hsdotnet-exe path/to/Main.hs       -- compiles that file, adds its dir to imports
 --   hsdotnet-exe -i path/to/project/ path/to/Main.hs  -- explicit import dir + file
-resolveTarget :: IO (FilePath, [FilePath])
+--   hsdotnet-exe --dump-csharp ...     -- also print generated C# bindings to stdout
+resolveTarget :: IO CompileOptions
 resolveTarget = do
     args <- getArgs
-    case args of
-        [] -> return ("Example.hs", [])
+    let dumpCSharp = "--dump-csharp" `elem` args || "--verbose" `elem` args
+        positional = filter (`notElem` ["--dump-csharp", "--verbose"]) args
+    case positional of
+        [] -> return $ CompileOptions "Example.hs" [] dumpCSharp
         ["-i", idir, mainFile] -> do
             absDir <- makeAbsolute idir
-            return (mainFile, [absDir])
+            return $ CompileOptions mainFile [absDir] dumpCSharp
         [path] -> do
             isDir <- doesDirectoryExist path
             if isDir
@@ -127,18 +136,20 @@ resolveTarget = do
                     let mainFile = absDir </> "Main.hs"
                     exists <- doesFileExist mainFile
                     if exists
-                        then return (mainFile, [absDir])
+                        then return $ CompileOptions mainFile [absDir] dumpCSharp
                         else error $ "No Main.hs found in " ++ path
                 else do
                     -- It's a file
                     absFile <- makeAbsolute path
                     let dir = takeDirectory absFile
-                    return (absFile, [dir])
-        _ -> error "Usage: hsdotnet-exe [project-dir | Main.hs | -i import-dir Main.hs]"
+                    return $ CompileOptions absFile [dir] dumpCSharp
+        _ -> error "Usage: hsdotnet-exe [--dump-csharp] [project-dir | Main.hs | -i import-dir Main.hs]"
 
 main :: IO ()
 main = do
-    (targetFile, extraImportDirs) <- resolveTarget
+    opts <- resolveTarget
+    let targetFile = optTargetFile opts
+        extraImportDirs = optImportDirs opts
     putStrLn $ "Compiling: " ++ targetFile
     putStrLn $ "Import dirs: " ++ show extraImportDirs
 
@@ -223,9 +234,12 @@ main = do
         liftIO $ putStrLn $ "DCE: " ++ show (length fullIR) ++ " -> "
                           ++ show (length trimmedIR) ++ " bindings"
 
-        liftIO $ banner "OUR STG COMPILATION"
         let csLines = irToText trimmedIR
-        liftIO $ mapM_ putStrLn csLines
+        liftIO $ when (optDumpCSharp opts) $ do
+            banner "OUR STG COMPILATION"
+            mapM_ putStrLn csLines
+
+        liftIO $ createDirectoryIfMissing True "output"
 
         -- Write generated C# to file for end-to-end testing
         let csFile = generateCSharpFile csLines
@@ -256,6 +270,10 @@ generateCSharpFile csLines = unlines $
     , "{"
     , "    public static class Module"
     , "    {"
+    ] ++
+    csharpExternalStubs csLines ++
+    [ ""
+    , "        // --- Compiled bindings ---"
     ] ++
     map (\l -> "        public static CLOSURE " ++ l) csLines ++
     [ ""

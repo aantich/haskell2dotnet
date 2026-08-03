@@ -1,0 +1,50 @@
+name:                haskell2net
+version:             0.1.0.0
+github:              "aantich/haskell2dotnet"
+license:             BSD3
+author:              "Author name here"
+maintainer:          "example@example.com"
+copyright:           "2026 Author name here"
+
+extra-source-files:
+- README.md
+- ChangeLog.md
+
+description:         Production Haskell-to-.NET compiler scaffold; the current handwritten parser is experimental and will be replaced by the GHC frontend.
+
+dependencies:
+- base >= 4.7 && < 5
+- megaparsec
+- text
+- containers
+
+default-extensions:
+- OverloadedStrings
+- DeriveDataTypeable
+- DeriveGeneric
+- DeriveFunctor
+
+library:
+  source-dirs: src
+
+executables:
+  haskell2net-exe:
+    main:                Main.hs
+    source-dirs:         app
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - haskell2net
+
+tests:
+  haskell2net-test:
+    main:                Spec.hs
+    source-dirs:         test
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - haskell2net

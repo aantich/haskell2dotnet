@@ -1,4 +1,14 @@
-collection of base haskell files to try to compile prelude from the ground up into c#
+# Historical baselib Bootstrap Notes
+
+This directory records the `ghc2net` experiment that compiles copied and
+patched `base` sources inside the application build. It is not the production
+boot-package strategy. The accepted design builds reusable target `ghc-prim`,
+`ghc-bignum`, and `base` packages and emits direct CIL; see `../../DESIGN.md`.
+
+The original notes follow.
+
+Collection of base Haskell files used to try compiling Prelude from the ground
+up through the prototype.
 
 some notes on how to handle this
 

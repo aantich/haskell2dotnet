@@ -8,6 +8,7 @@
 module JSGen (stgToJS, stgToJSWithIR, irToJS, generateJSFile) where
 
 import Compiler
+import LiteralEscapes (escapeJSChar, escapeJSString)
 import GHC.Stg.Syntax
 import GHC.Core (AltCon(..))
 import GHC.Types.Var
@@ -877,29 +878,6 @@ escapeJSKeyword :: String -> String
 escapeJSKeyword s
     | s `elem` jsKeywords = "$" ++ s
     | otherwise = s
-
-------------------------------------------------------------------------
--- String escaping
-------------------------------------------------------------------------
-
-escapeJSString :: String -> String
-escapeJSString [] = []
-escapeJSString ('\\':cs) = '\\' : '\\' : escapeJSString cs
-escapeJSString ('"':cs) = '\\' : '"' : escapeJSString cs
-escapeJSString ('\n':cs) = '\\' : 'n' : escapeJSString cs
-escapeJSString ('\r':cs) = '\\' : 'r' : escapeJSString cs
-escapeJSString ('\t':cs) = '\\' : 't' : escapeJSString cs
-escapeJSString ('\0':cs) = '\\' : '0' : escapeJSString cs
-escapeJSString (c:cs) = c : escapeJSString cs
-
-escapeJSChar :: Char -> String
-escapeJSChar '\\' = "\\\\"
-escapeJSChar '"' = "\\\""
-escapeJSChar '\n' = "\\n"
-escapeJSChar '\r' = "\\r"
-escapeJSChar '\t' = "\\t"
-escapeJSChar '\0' = "\\0"
-escapeJSChar c = [c]
 
 ------------------------------------------------------------------------
 -- Main entry points

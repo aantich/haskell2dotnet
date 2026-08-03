@@ -1,6 +1,14 @@
-# hsdotnet — Haskell-to-.NET & JavaScript Compiler Documentation
+# ghc2net Prototype Documentation
 
 A compiler that transforms Haskell source code into .NET executables and JavaScript via GHC's STG intermediate representation. It uses GHC 9.6.7 as the frontend for parsing, typechecking, desugaring, and optimization, then generates C# source code, .NET CIL (Common Intermediate Language) assembly, and ES module JavaScript (Node.js + browser).
+
+> **Project direction:** This document describes the current `ghc2net`
+> prototype, including experimental mechanisms that are intentionally not part
+> of the production architecture. The authoritative direction is the
+> [production compiler design](../DESIGN.md), implemented in `haskell2net`, and
+> its [staged implementation plan](../IMPLEMENTATION-PLAN.md).
+> The dated [prototype reference matrix](REFERENCE-MATRIX.md) separates
+> verified tests, documented demonstrations, and known semantic gaps.
 
 ---
 
@@ -45,7 +53,7 @@ stack build
 # Write your Haskell program in Example.hs, then:
 stack exec hsdotnet-exe
 
-# Run via C# backend
+# Run via C# backend (debug/reference; generated C# compiles, full-base runtime still WIP)
 cd output && dotnet run
 
 # Run via IL backend
@@ -67,7 +75,7 @@ cd output && bash run-js.sh
    - `output/Generated.cs` — C# source (for debugging and the C# backend)
    - `output/Generated.il` — CIL assembly text (for the IL backend)
    - `output/generated.mjs` — ES module JavaScript (for Node.js and browser)
-5. Any backend can produce a working executable
+5. The JS and IL backends run the current Hello World program end-to-end. The C# backend is useful as a readable debug backend and now compiles the generated base-heavy C# program, but still has runtime semantic gaps around compiled `base` IO/encoding paths.
 
 ---
 
@@ -181,7 +189,7 @@ let jsLines = irToJS trimmedIR                      -- JS from trimmed IR
 
 ### Step 4: Execution
 
-**C# backend:** `cd output && dotnet run` — compiles Generated.cs + RTS library, runs executable.
+**C# backend:** `cd output && dotnet run` — compiles Generated.cs + RTS library. This currently reaches runtime execution but can fail in compiled `base` IO/encoding paths.
 
 **IL backend:** `cd output && bash build-il.sh` — assembles Generated.il with `ilasm`, links with rts.dll, runs with `dotnet exec`.
 
@@ -317,6 +325,20 @@ new CONPRIM<int>(42)
 // Haskell: C# 'x'
 new CONPRIM<char>('x')
 ```
+
+Large `Int#` and `Word#` literals are widened only when required by the literal value, so ordinary 32-bit-sized literals still use `CONPRIM<int>`/`CONPRIM<uint>` while values such as `minBound :: Int` and `maxBound :: Word` use `CONPRIM<long>`/`CONPRIM<ulong>`.
+
+### Current C# Status
+
+As of 2026-06-05, the C# backend:
+
+- emits ASCII-safe escaped char and string literals via `LiteralEscapes`
+- injects filtered external stubs for GHC.Types, GHC.Classes, ghc-prim, ghc-bignum, type constructor reps, and common dictionaries
+- deduplicates repeated void-style lambda arguments before emitting local variables
+- normalizes `IntRep` and `WordRep` case scrutinees through generated helper functions (`PrimLong`, `PrimUInt`)
+- compiles the full generated Hello World C# output successfully
+
+It does **not** yet run Hello World end-to-end. The current runtime failure is deeper than syntax/name generation: an algebraic `Bool`/list case in compiled `base` can receive an `UNBOXED_TUPLE`, which points to incomplete IO/action and FFI-stub semantics in the C# path.
 
 ---
 
@@ -655,6 +677,12 @@ This is the single most common source of bugs when adding new IO operations.
 
 The compiler supports calling .NET APIs from Haskell via a reflection-based dispatch system. The V2 API provides a type-safe, idiomatic Haskell interface with typeclasses and operators.
 
+This section documents prototype behavior. Production interop replaces class
+and member strings with compiler-imported CLR metadata, resolves calls before
+STG type erasure, emits direct CIL member references, and confines observable
+CLR behavior to a typed `DotNet` effect. See
+[Native .NET Interop](../DESIGN.md#13-native-net-interop).
+
 ### V2 API — Type-Safe Monadic Interface (`DotNet.hs`)
 
 The V2 API introduces:
@@ -961,6 +989,32 @@ Three compiler layers enable base library compilation with zero GHC runtime depe
 | **Layer 2** | `dsForeignsHook` | Replaces `foreign import` with self-recursive NOINLINE stubs |
 | **Layer 3** | `parsedResultAction` plugin | Converts `{-# SOURCE #-}` imports to regular imports |
 
+### Current Bootstrap Shape
+
+The current compiler does not build `base` as a reusable package. Instead, it invokes GHC with patched `baselib` sources and the user's program in one home-unit-style compilation run, then DCE trims the merged IR from the discovered `Main.main` roots. This is productive for exploration because it gives the backends real GHC STG for `Prelude`, but it has structural costs:
+
+- every application compile recompiles the patched base closure
+- backend-specific stubs and overrides are mixed into app generation instead of being linked as library artifacts
+- circular dependencies are handled by patching boot/source imports enough for this one compilation strategy, not by modeling package interfaces
+- generated output contains library code, app code, synthetic selectors/wrappers, external stubs, and runtime shims in one namespace
+
+### Proper Architecture Plan
+
+The accepted production architecture treats boot libraries and applications as
+real separate packages. It defines a `dotnet-cil64` target ABI, builds
+`HsNet.Runtime.dll`, provides a synthetic target `ghc-prim`, compiles
+`ghc-bignum` against a .NET bignum backend, and then compiles upstream `base`
+with a small versioned target overlay.
+
+Applications consume `.hi` interfaces, package manifests, and package DLLs;
+they never read or compile boot-library source. GHC owns `hs-boot` processing,
+and foreign imports are lowered to target implementations, P/Invoke, or hard
+link errors. They are never replaced with fake recursive bindings.
+
+See [Boot Package Strategy](../DESIGN.md#10-boot-package-strategy) and
+[Stages 5 through 7](../IMPLEMENTATION-PLAN.md#9-stage-5-separate-package-compilation)
+for the complete artifact model and acceptance gates.
+
 ### Modules Compiled
 
 All core modules compile: GHC.Base, GHC.Show, GHC.Num, GHC.Real, GHC.Enum, GHC.List, GHC.Float, GHC.IO, GHC.Ptr, GHC.ForeignPtr, Data.Maybe, Data.Either, Data.Char, Data.Typeable, Control.Monad, Control.Exception, System.IO, Foreign.*, Prelude, and 150+ more.
@@ -1115,7 +1169,7 @@ The `{-# NOINLINE #-}` pragma is critical. Without it, GHC may inline the stub b
 ### E2E Tests
 
 ```bash
-# Run all tests (C# backend)
+# Run all tests (legacy C# backend harness)
 ./test/run-tests.sh
 
 # Run all tests (JS backend)
@@ -1442,7 +1496,7 @@ The IL/.NET backend now runs Hello World end-to-end, producing `Hello, World!` a
 
 - **No incremental compilation:** Recompiles everything on each run
 - **IL backend requires Mono:** `ilasm` is from Mono, not .NET SDK (but Hello World runs E2E as of Phase 12)
-- **C# backend:** External stubs not yet added (IL and JS backends are the primary test targets)
+- **C# backend:** Generated output compiles with external stubs, literal escaping, and primitive case normalization, but full Hello World still fails at runtime in compiled `base` IO/encoding semantics. IL and JS remain the primary passing E2E targets.
 - **Reflection overhead:** .NET interop uses runtime reflection (cached via TypeCache, but still slower than static dispatch)
 
 ### Type Representation Gaps (Deferred Optimizations)
@@ -1535,7 +1589,10 @@ The IL/.NET backend now runs Hello World end-to-end, producing `Hello, World!` a
 |------|-------------|
 | `DOCUMENTATION.md` | This file |
 | `CLAUDE.md` | Concise project reference for AI assistants |
-| `DESIGN-DOTNET-INTEROP.md` | Detailed .NET interop design document |
+| `DESIGN-DOTNET-INTEROP.md` | Historical prototype note and links to the production design |
+| `REFERENCE-MATRIX.md` | Dated prototype baseline and test migration inventory |
+| `../DESIGN.md` | Authoritative production compiler and interop design |
+| `../IMPLEMENTATION-PLAN.md` | Gate-based production implementation plan |
 
 ### Binding Generator Tools
 

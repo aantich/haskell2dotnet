@@ -19,38 +19,34 @@ cabal.sandbox.config
 *.eventlog
 cabal.project.local
 .HTF/
-hsdotnet.cabal
+*.cabal
 
 # .NET build artifacts
-rts/**/bin/
-rts/**/obj/
-output/bin/
-output/obj/
+**/bin/
+**/obj/
 *.user
 *.suo
 .vs/
 
 # Generated compiler output (large, regenerated every build)
-output/Generated.cs
-output/Generated.il
-output/Generated.dll
-output/Generated.runtimeconfig.json
-output/generated.mjs
-output/lib/
-output/rts.dll
+**/output/Generated.cs
+**/output/Generated.il
+**/output/Generated.dll
+**/output/Generated.runtimeconfig.json
+**/output/generated.mjs
+**/output/lib/
+**/output/rts.dll
 
 # JS runtime copies (copied by run-js.sh from rts-js/)
-output/stg.mjs
-output/primops.mjs
-output/jsops.mjs
-output/marshal.mjs
+**/output/stg.mjs
+**/output/primops.mjs
+**/output/jsops.mjs
+**/output/marshal.mjs
 
 # GHC compilation artifacts
 *.hi-boot
 *.o-boot
 *.imports
-Example.hi
-Example.o
 
 # Node
 node_modules/

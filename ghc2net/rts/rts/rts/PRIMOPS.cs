@@ -605,9 +605,21 @@ namespace SuperstringSolutions.HSNet.STG
             return result;
         }
 
+        public static CLOSURE unpackCStringHash(CLOSURE s)
+        {
+            // Some bootstrap paths already model Addr# literals as packed
+            // [Char] closures. Treat those as already unpacked.
+            return s.ENTER;
+        }
+
         public static CLOSURE unpackCStringUtf8Hash(string s)
         {
             // C# strings are already Unicode, so same as unpackCStringHash
+            return unpackCStringHash(s);
+        }
+
+        public static CLOSURE unpackCStringUtf8Hash(CLOSURE s)
+        {
             return unpackCStringHash(s);
         }
 
@@ -669,6 +681,11 @@ namespace SuperstringSolutions.HSNet.STG
         {
             Console.Out.Flush();
             return new UNBOXED_TUPLE(new CLOSURE[] { new CON(1, CLOSURE.EMPTY) /* () */ });
+        }
+
+        public static CLOSURE hFlushHash_IO(CLOSURE handle)
+        {
+            return new FUN(CLOSURE.EMPTY, 1, (fv, args) => hFlushHash_IO(handle, args[0]));
         }
 
         // appendString — concatenate two [Char] lists (implements ++)

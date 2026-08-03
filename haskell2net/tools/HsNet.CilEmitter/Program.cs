@@ -46,10 +46,19 @@ static int Inspect(string assemblyPath)
         })
         .Where(type => type.Name != "<Module>")
         .ToArray();
+    string[] references = reader.AssemblyReferences
+        .Select(handle => reader.GetString(reader.GetAssemblyReference(handle).Name))
+        .ToArray();
+    string[] members = reader.MemberReferences
+        .Select(handle => reader.GetMemberReference(handle))
+        .Select(member => reader.GetString(member.Name))
+        .ToArray();
     Console.WriteLine(JsonSerializer.Serialize(new
     {
         Assembly = reader.GetString(assembly.Name),
         EntryPointToken = peReader.PEHeaders.CorHeader?.EntryPointTokenOrRelativeVirtualAddress ?? 0,
+        AssemblyReferences = references,
+        MemberReferences = members,
         Types = types
     }));
     return 0;
@@ -64,7 +73,10 @@ sealed class CilEmitter
     private readonly Dictionary<string, AssemblyReferenceHandle> _assemblyRefs = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TypeReferenceHandle> _typeRefs = new(StringComparer.Ordinal);
     private readonly Dictionary<string, MemberReferenceHandle> _memberRefs = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, MemberReferenceHandle> _fieldRefs = new(StringComparer.Ordinal);
     private readonly Dictionary<string, MethodDefinitionHandle> _methodDefs = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, MethodDefinitionHandle> _methodDefinitionRefs = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, FieldDefinitionHandle> _fieldDefinitionRefs = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TypeDefinitionHandle> _typeDefs = new(StringComparer.Ordinal);
 
     public CilEmitter(JsonElement assembly, byte[] modelBytes)
@@ -92,9 +104,9 @@ sealed class CilEmitter
 
         CollectReferences(types);
         AddAssemblyReferences();
+        PlanDefinitionHandles(types);
         AddTypeReferences();
         AddMemberReferences();
-        PlanDefinitionHandles(types);
         AddFields(types);
         MethodDefinitionHandle entryPoint = AddMethods(types);
         AddTypeDefinitions(types);
@@ -122,8 +134,6 @@ sealed class CilEmitter
         {
             if (IsTypeRef(element))
                 RememberType(element);
-            if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty("declaringType", out _) && element.TryGetProperty("signature", out _))
-                _memberRefs.TryAdd(MethodKey(element), default);
             if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty("op", out JsonElement op) && op.GetString() == "newarr")
                 RememberTokenType(element.Required("type"));
         });
@@ -133,6 +143,7 @@ sealed class CilEmitter
     {
         foreach ((string key, JsonElement reference) in ReferencedAssemblies().OrderBy(pair => pair.Key, StringComparer.Ordinal))
         {
+            if (reference.String("name") == _assembly.String("name")) continue;
             byte[] token = reference.OptionalString("publicKeyToken") is { } text ? Convert.FromHexString(text) : [];
             _assemblyRefs[key] = _metadata.AddAssemblyReference(
                 S(reference.String("name")), reference.Version("version"), default,
@@ -143,6 +154,7 @@ sealed class CilEmitter
     private readonly Dictionary<string, JsonElement> _assemblyModels = new(StringComparer.Ordinal);
     private readonly Dictionary<string, JsonElement> _typeModels = new(StringComparer.Ordinal);
     private readonly Dictionary<string, JsonElement> _methodModels = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, JsonElement> _fieldModels = new(StringComparer.Ordinal);
 
     private IEnumerable<KeyValuePair<string, JsonElement>> ReferencedAssemblies() => _assemblyModels;
 
@@ -188,6 +200,7 @@ sealed class CilEmitter
     {
         foreach ((string key, JsonElement typeRef) in _typeModels.OrderBy(pair => pair.Key, StringComparer.Ordinal))
         {
+            if (IsCurrentDefinedType(typeRef)) continue;
             EntityHandle scope = _assemblyRefs[AssemblyKey(typeRef.Required("assembly"))];
             _typeRefs[key] = _metadata.AddTypeReference(scope, S(typeRef.String("namespace")), S(typeRef.String("name")));
         }
@@ -199,12 +212,23 @@ sealed class CilEmitter
         {
             if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty("declaringType", out _) && element.TryGetProperty("signature", out _))
                 _methodModels.TryAdd(MethodKey(element), element);
+            else if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty("declaringType", out _) && element.TryGetProperty("type", out _) && element.TryGetProperty("name", out _))
+                _fieldModels.TryAdd(FieldKey(element), element);
         });
         foreach ((string key, JsonElement method) in _methodModels.OrderBy(pair => pair.Key, StringComparer.Ordinal))
         {
+            if (IsCurrentAssemblyMember(method) && _methodDefinitionRefs.ContainsKey(MethodDefinitionReferenceKey(method))) continue;
             EntityHandle parent = TypeHandle(method.Required("declaringType"));
             BlobHandle signature = MethodSignature(method.Required("signature"));
             _memberRefs[key] = _metadata.AddMemberReference(parent, S(method.String("name")), signature);
+        }
+        foreach ((string key, JsonElement field) in _fieldModels.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (IsCurrentAssemblyMember(field) && _fieldDefinitionRefs.ContainsKey(FieldDefinitionReferenceKey(field))) continue;
+            var blob = new BlobBuilder();
+            EncodeType(new BlobEncoder(blob).FieldSignature(), field.Required("type"));
+            _fieldRefs[key] = _metadata.AddMemberReference(
+                TypeHandle(field.Required("declaringType")), S(field.String("name")), _metadata.GetOrAddBlob(blob));
         }
     }
 
@@ -212,11 +236,18 @@ sealed class CilEmitter
     {
         int typeRow = 2;
         int methodRow = 1;
+        int fieldRow = 1;
         foreach (JsonElement type in types)
         {
             _typeDefs[DefinedTypeKey(type)] = MetadataTokens.TypeDefinitionHandle(typeRow++);
+            foreach (JsonElement field in SortedFields(type))
+                _fieldDefinitionRefs[FieldDefinitionReferenceKey(type, field)] = MetadataTokens.FieldDefinitionHandle(fieldRow++);
             foreach (JsonElement method in SortedMethods(type))
-                _methodDefs[DefinedMethodKey(type, method)] = MetadataTokens.MethodDefinitionHandle(methodRow++);
+            {
+                MethodDefinitionHandle handle = MetadataTokens.MethodDefinitionHandle(methodRow++);
+                _methodDefs[DefinedMethodKey(type, method)] = handle;
+                _methodDefinitionRefs[MethodDefinitionReferenceKey(type, method)] = handle;
+            }
         }
     }
 
@@ -229,7 +260,9 @@ sealed class CilEmitter
             if (field.Bool("static")) attributes |= FieldAttributes.Static;
             var blob = new BlobBuilder();
             EncodeType(new BlobEncoder(blob).FieldSignature(), field.Required("type"));
-            _metadata.AddFieldDefinition(attributes, S(field.String("name")), _metadata.GetOrAddBlob(blob));
+            FieldDefinitionHandle actual = _metadata.AddFieldDefinition(attributes, S(field.String("name")), _metadata.GetOrAddBlob(blob));
+            if (actual != _fieldDefinitionRefs[FieldDefinitionReferenceKey(type, field)])
+                throw new InvalidDataException("field definition ordering changed during emission");
         }
     }
 
@@ -315,6 +348,8 @@ sealed class CilEmitter
             case "starg": encoder.StoreArgument(instruction.Int("index")); break;
             case "ldloc": encoder.LoadLocal(instruction.Int("index")); break;
             case "stloc": encoder.StoreLocal(instruction.Int("index")); break;
+            case "ldsfld": encoder.OpCode(ILOpCode.Ldsfld); encoder.Token(FieldToken(instruction.Required("field"))); break;
+            case "stsfld": encoder.OpCode(ILOpCode.Stsfld); encoder.Token(FieldToken(instruction.Required("field"))); break;
             case "dup": encoder.OpCode(ILOpCode.Dup); break;
             case "pop": encoder.OpCode(ILOpCode.Pop); break;
             case "add": encoder.OpCode(ILOpCode.Add); break;
@@ -335,14 +370,17 @@ sealed class CilEmitter
                 break;
             case "call":
                 JsonElement called = instruction.Required("method");
-                if (instruction.Bool("virtual")) { encoder.OpCode(ILOpCode.Callvirt); encoder.Token(_memberRefs[MethodKey(called)]); }
-                else encoder.Call(_memberRefs[MethodKey(called)]);
+                if (instruction.Bool("virtual")) { encoder.OpCode(ILOpCode.Callvirt); encoder.Token(MethodToken(called)); }
+                else encoder.Call(MethodToken(called));
                 break;
-            case "newobj": encoder.OpCode(ILOpCode.Newobj); encoder.Token(_memberRefs[MethodKey(instruction.Required("method"))]); break;
+            case "newobj": encoder.OpCode(ILOpCode.Newobj); encoder.Token(MethodToken(instruction.Required("method"))); break;
+            case "ldftn": encoder.OpCode(ILOpCode.Ldftn); encoder.Token(MethodToken(instruction.Required("method"))); break;
             case "newarr": encoder.OpCode(ILOpCode.Newarr); encoder.Token(TypeToken(instruction.Required("type"))); break;
             case "ldlen": encoder.OpCode(ILOpCode.Ldlen); break;
             case "ldelem.i4": encoder.OpCode(ILOpCode.Ldelem_i4); break;
             case "stelem.i4": encoder.OpCode(ILOpCode.Stelem_i4); break;
+            case "ldelem.ref": encoder.OpCode(ILOpCode.Ldelem_ref); break;
+            case "stelem.ref": encoder.OpCode(ILOpCode.Stelem_ref); break;
             case "throw": encoder.OpCode(ILOpCode.Throw); break;
             case "leave": encoder.Branch(ILOpCode.Leave, labels[instruction.String("label")]); break;
             case "endfinally": encoder.OpCode(ILOpCode.Endfinally); break;
@@ -519,11 +557,25 @@ sealed class CilEmitter
 
     private EntityHandle TypeHandle(JsonElement typeRef)
     {
+        string defined = $"{typeRef.String("namespace")}.{typeRef.String("name")}";
+        if (typeRef.Required("assembly").String("name") == _assembly.String("name") && _typeDefs.TryGetValue(defined, out TypeDefinitionHandle definition)) return definition;
         string key = TypeKey(typeRef);
         if (_typeRefs.TryGetValue(key, out TypeReferenceHandle reference)) return reference;
-        string defined = $"{typeRef.String("namespace")}.{typeRef.String("name")}";
-        if (_typeDefs.TryGetValue(defined, out TypeDefinitionHandle definition)) return definition;
         throw new InvalidDataException($"unknown type reference: {key}");
+    }
+
+    private EntityHandle MethodToken(JsonElement method)
+    {
+        if (IsCurrentAssemblyMember(method) && _methodDefinitionRefs.TryGetValue(MethodDefinitionReferenceKey(method), out MethodDefinitionHandle definition)) return definition;
+        if (_memberRefs.TryGetValue(MethodKey(method), out MemberReferenceHandle reference)) return reference;
+        throw new InvalidDataException($"unknown method reference: {method.GetRawText()}");
+    }
+
+    private EntityHandle FieldToken(JsonElement field)
+    {
+        if (IsCurrentAssemblyMember(field) && _fieldDefinitionRefs.TryGetValue(FieldDefinitionReferenceKey(field), out FieldDefinitionHandle definition)) return definition;
+        if (_fieldRefs.TryGetValue(FieldKey(field), out MemberReferenceHandle reference)) return reference;
+        throw new InvalidDataException($"unknown field reference: {field.GetRawText()}");
     }
 
     private StringHandle S(string value) => _metadata.GetOrAddString(value);
@@ -543,6 +595,20 @@ sealed class CilEmitter
     private static string DefinedMethodKey(JsonElement type, JsonElement method) => $"{DefinedTypeKey(type)}::{method.String("name")}|{method.Required("parameters").GetRawText()}";
     private static string MethodDefinitionSortKey(JsonElement method) => $"{method.Required("parameters").GetRawText()}|{method.Required("returnType").GetRawText()}";
     private static string MethodKey(JsonElement method) => $"{TypeKey(method.Required("declaringType"))}::{method.String("name")}|{method.Required("signature").GetRawText()}";
+    private static string FieldKey(JsonElement field) => $"{TypeKey(field.Required("declaringType"))}::{field.String("name")}|{field.Required("type").GetRawText()}";
+    private bool IsCurrentDefinedType(JsonElement typeRef) =>
+        typeRef.Required("assembly").String("name") == _assembly.String("name") && _typeDefs.ContainsKey($"{typeRef.String("namespace")}.{typeRef.String("name")}");
+    private bool IsCurrentAssemblyMember(JsonElement member) =>
+        member.Required("declaringType").Required("assembly").String("name") == _assembly.String("name");
+    private static string MethodDefinitionReferenceKey(JsonElement type, JsonElement method) =>
+        $"{DefinedTypeKey(type)}::{method.String("name")}|{!method.Bool("static")}|{method.Array("genericParameters").Count()}|{TypeList(method.Array("parameters").Select(parameter => parameter.Required("type")))}|{method.Required("returnType").GetRawText()}";
+    private static string MethodDefinitionReferenceKey(JsonElement method) =>
+        $"{method.Required("declaringType").String("namespace")}.{method.Required("declaringType").String("name")}::{method.String("name")}|{method.Required("signature").Bool("hasThis")}|{method.Required("signature").Int("genericArity")}|{TypeList(method.Required("signature").Array("parameters"))}|{method.Required("signature").Required("returnType").GetRawText()}";
+    private static string FieldDefinitionReferenceKey(JsonElement type, JsonElement field) =>
+        $"{DefinedTypeKey(type)}::{field.String("name")}|{field.Required("type").GetRawText()}";
+    private static string FieldDefinitionReferenceKey(JsonElement field) =>
+        $"{field.Required("declaringType").String("namespace")}.{field.Required("declaringType").String("name")}::{field.String("name")}|{field.Required("type").GetRawText()}";
+    private static string TypeList(IEnumerable<JsonElement> types) => string.Join(",", types.Select(type => type.GetRawText()));
     private static bool IsTypeRef(JsonElement value) => value.ValueKind == JsonValueKind.Object && value.TryGetProperty("assembly", out _) && value.TryGetProperty("namespace", out _) && value.TryGetProperty("name", out _);
     private static BlobContentId DeterministicId(IEnumerable<Blob> blobs)
     {

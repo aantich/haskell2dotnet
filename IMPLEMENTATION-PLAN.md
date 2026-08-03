@@ -229,8 +229,8 @@ PE/CLI images. Tests execute arithmetic, branches, locals, arrays, exception
 handling, and direct `System.Console` calls on CoreCLR, inspect emitted
 metadata, compare byte-identical builds, and reject malformed stacks. The
 normal compiler command emits a package DLL with one metadata owner per
-Haskell module. Phase 4 fills those owners with compiled closure semantics and
-the minimal Haskell runtime.
+Haskell module. Stage 4 runtime lowering can fill those owners with compiled
+closure semantics and the minimal Haskell runtime.
 
 ### Objective
 
@@ -272,6 +272,19 @@ Emit verifiable .NET assemblies without C# or Mono `ilasm`.
 with no generated C#, textual assembler dependency, or runtime reflection.
 
 ## 8. Stage 4: Minimal Haskell Runtime Vertical Slice
+
+Status: complete on 2026-08-03. `HsNet.Runtime.dll` now provides UI-free
+managed closures, exact/partial/over-application, explicit free-variable
+arrays, memoizing blackhole-detecting thunks, constructors, primitive boxes,
+unboxed tuples, state tokens, and backpatchable top-level indirections. The
+compiler lowers top-level HsNet functions, thunks, constructors, applications,
+constructor/primitive cases, initial PrimOps, and a console intrinsic into
+direct CIL with two-phase package initialization. Tests cover direct and
+mutual recursion, higher-order/partial/over-application, lazy sharing,
+recursive data and indirection cycles, primitive groups, and Hello World. A
+real GHC-produced `Int#` function runs through STG, HsNet IR, direct CIL, and
+CoreCLR. Nested local closure allocation remains an explicit lowering error
+and expands with the runtime surface in later semantic coverage.
 
 ### Objective
 
@@ -323,6 +336,18 @@ without copying `ILGen.hs`, external stub tables, or IO overrides from
 
 ## 9. Stage 5: Separate Package Compilation
 
+Status: complete on 2026-08-03. The compiler emits reusable package DLLs,
+schema-2 manifests, GHC interface artifacts, and direct cross-assembly metadata
+references. Dependency fingerprints and ABI versions are checked before
+lowering, package initializers run dependency-first and idempotently, and
+debug/release artifacts are indexed in an HsNet package database. A derived GHC
+package database lets downstream packages consume registered `.hi` files with
+the dependency source absent. `haskell2net build` discovers normal Cabal or
+Stack workspaces and drives the same package pipeline in local dependency
+order. Full Cabal flag solving, exact project package globs, all component
+kinds, and incremental scheduling remain Stage 12 hardening rather than part
+of this first project entry point.
+
 ### Objective
 
 Prove the package architecture before attempting boot libraries.
@@ -339,6 +364,16 @@ Prove the package architecture before attempting boot libraries.
 - Add a target package database prototype.
 - Make application compilation consume package interfaces and manifests only.
 - Add separate debug and release artifact directories.
+- Add basic Cabal project discovery using `cabal.project` and `.cabal` package
+  descriptions; rely on Cabal for component and dependency semantics rather
+  than inventing another project format.
+- Add basic Stack project discovery using `stack.yaml` plus its referenced
+  Cabal package descriptions.
+- Provide a project build command that selects package components and target
+  roots without requiring users to spell out source files, include paths,
+  units, runtime entries, or output directories manually.
+- Keep the project driver and package database interfaces compatible with the
+  eventual `hsnet-ghc` and `hsnet-ghc-pkg` tools.
 
 ### Tests
 
@@ -359,11 +394,15 @@ Verify:
 - class dictionaries survive package boundaries
 - initialization is deterministic
 - ABI mismatch is rejected before execution
+- a Cabal project and a Stack project can invoke the same package pipeline
+  without compiler-internal command-line flags
 
 ### Acceptance gate
 
 A three-assembly application compiles and runs from interfaces, manifests, and
-DLLs alone. This gate is the prerequisite for all boot package claims.
+DLLs alone. The same package pipeline is reachable from normal Cabal and Stack
+project descriptions. This gate is the prerequisite for all boot package
+claims.
 
 ## 10. Stage 6: Synthetic `ghc-prim`
 
@@ -667,7 +706,7 @@ Turn the compiler and runtime into a distributable toolchain.
 
 - Provide `hsnet-ghc`, `hsnet-ghc-pkg`, `hsnet-link`, and
   `hsnet-import-dotnet` commands.
-- Integrate target package builds with Cabal.
+- Complete and harden the Cabal and Stack integrations introduced in Stage 5.
 - Define package database installation and discovery.
 - Package the compiler, runtime, boot libraries, importer, and verifier.
 - Add deterministic build and cache behavior.

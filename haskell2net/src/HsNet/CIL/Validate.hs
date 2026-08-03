@@ -226,6 +226,8 @@ transferInstruction method labels index stack instruction = case instruction of
     localType' <- indexType InvalidLocalIndex "local" localIndex (map localType (methodLocals method))
     remaining <- popExpected localType' stack
     next remaining
+  LoadStaticField field -> next (fieldRefType field : stack)
+  StoreStaticField field -> popExpected (fieldRefType field) stack >>= next
   Duplicate -> case stack of
     value : rest -> next (value : value : rest)
     [] -> underflow
@@ -252,6 +254,7 @@ transferInstruction method labels index stack instruction = case instruction of
   NewObject constructor -> do
     remaining <- popParameters (signatureParameters (methodRefSignature constructor)) stack
     next (CliNamed (methodRefDeclaringType constructor) : remaining)
+  LoadFunctionPointer {} -> next (CliNativeInt : stack)
   NewArray elementType -> do
     remaining <- popExpected CliInt32 stack
     next (CliArray elementType : remaining)
@@ -264,6 +267,16 @@ transferInstruction method labels index stack instruction = case instruction of
   StoreElementInt32 -> case stack of
     CliInt32 : indexType' : CliArray CliInt32 : remaining | indexType' `elem` [CliInt32, CliNativeInt] -> next remaining
     _ -> mismatch "stelem.i4 requires int32 value, index, and array"
+  LoadElementReference -> case stack of
+    indexType' : CliArray element : remaining
+      | indexType' `elem` [CliInt32, CliNativeInt] && isReferenceType element -> next (element : remaining)
+    _ -> mismatch "ldelem.ref requires a reference array and index"
+  StoreElementReference -> case stack of
+    value : indexType' : CliArray element : remaining
+      | indexType' `elem` [CliInt32, CliNativeInt]
+      , isReferenceType element
+      , compatible element value -> next remaining
+    _ -> mismatch "stelem.ref requires a compatible reference value, index, and array"
   Throw -> case stack of
     value : _ | isReferenceType value -> pure []
     _ -> mismatch "throw requires an object reference"
@@ -354,6 +367,7 @@ pushReturn returnType stack = returnType : stack
 compatible :: CliType -> CliType -> Bool
 compatible expected actual
   | expected == actual = True
+compatible CliBoolean CliInt32 = True
 compatible CliObject actual = isReferenceType actual
 compatible (CliNamed expected) (CliNamed actual) = expected == actual
 compatible _ _ = False

@@ -67,6 +67,8 @@ data CompileRequest = CompileRequest
   { compileTargets :: [FilePath]
   , compileOutputDir :: FilePath
   , compileIncludePaths :: [FilePath]
+  , compilePackageDatabases :: [FilePath]
+  , compilePackageNames :: [String]
   , compileUnitId :: Maybe String
   , compileDumpHsNet :: Bool
   , compileForceRecomp :: Bool
@@ -87,6 +89,8 @@ defaultCompileRequest targets =
     { compileTargets = targets
     , compileOutputDir = ".hsnet"
     , compileIncludePaths = []
+    , compilePackageDatabases = []
+    , compilePackageNames = []
     , compileUnitId = Nothing
     , compileDumpHsNet = False
     , compileForceRecomp = False

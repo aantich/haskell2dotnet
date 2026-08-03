@@ -13,15 +13,20 @@ module HsNet.Package.Manifest
   , decodeManifest
   , encodeManifest
   , manifestFromPackage
+  , manifestFromPackageWithDependencies
+  , manifestSymbol
+  , validateManifestDependencies
   ) where
 
 import Data.Aeson
 import qualified Data.ByteString.Lazy as LazyByteString
-import Data.List (nub, sort)
+import Data.List (find, nub, sort)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import GHC.Generics (Generic)
+import GHC.Fingerprint (fingerprintString)
 import HsNet.IR
+import HsNet.Package.Naming
 import HsNet.Target (AbiVersion (..), TargetDescription (targetName), hsNetAbiVersion)
 
 data ManifestSymbol = ManifestSymbol
@@ -66,6 +71,10 @@ data PackageManifest = PackageManifest
   , manifestCompilerVersion :: Text
   , manifestTarget :: Text
   , manifestUnit :: Text
+  , manifestPackageFingerprint :: Text
+  , manifestAssemblyName :: Text
+  , manifestInitializerType :: Text
+  , manifestInitializerMember :: Text
   , manifestModules :: [ManifestModule]
   , manifestExportedSymbols :: [ManifestSymbol]
   , manifestDependencyUnits :: [Text]
@@ -85,10 +94,14 @@ data ManifestError
   = ManifestDecodeError String
   | UnsupportedManifestSchema Int
   | IncompatibleAbiVersion AbiVersion AbiVersion
+  | MissingDependencyManifest Text
+  | DependencyFingerprintMismatch Text Text Text
+  | DependencyTargetMismatch Text Text Text
+  | DependencyAbiMismatch Text AbiVersion AbiVersion
   deriving (Eq, Ord, Read, Show)
 
 currentManifestSchema :: Int
-currentManifestSchema = 1
+currentManifestSchema = 2
 
 encodeManifest :: PackageManifest -> LazyByteString.ByteString
 encodeManifest = encode
@@ -113,6 +126,10 @@ manifestFromPackage package =
     , manifestCompilerVersion = "0.1.0.0"
     , manifestTarget = Text.pack (targetName (hsPackageTarget package))
     , manifestUnit = unHsUnitId (hsPackageUnit package)
+    , manifestPackageFingerprint = packageFingerprint package
+    , manifestAssemblyName = packageAssemblyName (hsPackageUnit package)
+    , manifestInitializerType = "HsNet.Program"
+    , manifestInitializerMember = "Initialize"
     , manifestModules = sort (map manifestModule modules)
     , manifestExportedSymbols = sort . nub $ map manifestSymbol exportedSymbols
     , manifestDependencyUnits =
@@ -125,8 +142,8 @@ manifestFromPackage package =
     , manifestConstructors = sort (concatMap moduleManifestConstructors modules)
     , manifestRequiredPrimOps = sort . nub $ concatMap modulePrimOps modules
     , manifestRequiredRuntimeCapabilities = runtimeCapabilities modules
-    , manifestAssemblyReferences = []
-    , manifestClrMappings = []
+    , manifestAssemblyReferences = ["HsNet.Runtime"]
+    , manifestClrMappings = exportedClosureMappings package
     , manifestInitializers = sort (mapMaybeInitializer modules)
     , manifestUnsupportedFeatures = sort . nub $ concatMap moduleUnsupported modules
     , manifestDynamicFeatures = []
@@ -136,6 +153,84 @@ manifestFromPackage package =
     modules = hsPackageModules package
     exportedSymbols = concatMap hsModuleExports modules
     externalSymbols = concatMap hsModuleExternalReferences modules
+
+manifestFromPackageWithDependencies :: HsPackage -> [PackageManifest] -> Either ManifestError PackageManifest
+manifestFromPackageWithDependencies package dependencies = do
+  let base = manifestFromPackage package
+      resolved =
+        [ dependency
+        | dependency <- dependencies
+        , manifestUnit dependency `elem` manifestDependencyUnits base
+        ]
+  let manifest =
+        base
+          { manifestDependencyUnits = sort . nub $ map manifestUnit resolved
+          , manifestDependencyFingerprints =
+              sort [ManifestFingerprint (manifestUnit dependency) (manifestPackageFingerprint dependency) | dependency <- resolved]
+          , manifestAssemblyReferences =
+              sort . nub $ "HsNet.Runtime" : map manifestAssemblyName resolved
+          }
+  validateManifestDependencies manifest dependencies
+  pure manifest
+
+validateManifestDependencies :: PackageManifest -> [PackageManifest] -> Either ManifestError ()
+validateManifestDependencies manifest available = mapM_ validate expected
+  where
+    expected = manifestDependencyFingerprints manifest
+    validate fingerprint = do
+      dependency <- requireDependency available (manifestFingerprintUnit fingerprint)
+      if manifestTarget dependency /= manifestTarget manifest
+        then Left (DependencyTargetMismatch (manifestUnit dependency) (manifestTarget manifest) (manifestTarget dependency))
+        else pure ()
+      let expectedAbi = AbiVersion (manifestAbiMajor manifest) (manifestAbiMinor manifest)
+          actualAbi = AbiVersion (manifestAbiMajor dependency) (manifestAbiMinor dependency)
+      if abiMajor expectedAbi /= abiMajor actualAbi
+        then Left (DependencyAbiMismatch (manifestUnit dependency) expectedAbi actualAbi)
+        else pure ()
+      if manifestFingerprintValue fingerprint /= manifestPackageFingerprint dependency
+        then
+          Left
+            ( DependencyFingerprintMismatch
+                (manifestUnit dependency)
+                (manifestFingerprintValue fingerprint)
+                (manifestPackageFingerprint dependency)
+            )
+        else pure ()
+
+requireDependency :: [PackageManifest] -> Text -> Either ManifestError PackageManifest
+requireDependency manifests unit =
+  maybe (Left (MissingDependencyManifest unit)) Right (find ((== unit) . manifestUnit) manifests)
+
+packageFingerprint :: HsPackage -> Text
+packageFingerprint package =
+  Text.pack . show . fingerprintString . show $
+    ( hsPackageUnit package
+    , hsPackageAbiVersion package
+    , targetName (hsPackageTarget package)
+    , [ (hsModuleName hsModule, hsModuleSourceFingerprint hsModule, hsModuleExports hsModule, hsModuleDataTypes hsModule)
+      | hsModule <- sort (hsPackageModules package)
+      ]
+    )
+
+exportedClosureMappings :: HsPackage -> [ManifestClrMapping]
+exportedClosureMappings package = sort
+  [ ManifestClrMapping
+      { manifestClrHaskellSymbol = manifestSymbol symbol
+      , manifestClrAssembly = packageAssemblyName (hsPackageUnit package)
+      , manifestClrType = generatedModuleNamespace <> "." <> moduleOwnerName (symbolModule symbol)
+      , manifestClrMember = Just (closureFieldName (ExternalBinder symbol))
+      }
+  | hsModule <- hsPackageModules package
+  , symbol <- hsModuleExports hsModule
+  , ExternalBinder defined <- map closureBinder (moduleDeclarations hsModule)
+  , defined == symbol
+  ]
+
+moduleDeclarations :: HsModule -> [ClosureDecl]
+moduleDeclarations = concatMap groupDeclarations . hsModuleBindingGroups
+  where
+    groupDeclarations (NonRecursive declaration) = [declaration]
+    groupDeclarations (Recursive declarations) = declarations
 
 manifestModule :: HsModule -> ManifestModule
 manifestModule hsModule =

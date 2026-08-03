@@ -9,6 +9,7 @@ module HsNet.CIL
   , ExceptionHandlerKind (..)
   , ExceptionRegion (..)
   , FieldDef (..)
+  , FieldRef (..)
   , GenericParameterDef (..)
   , InterfaceImpl (..)
   , Label (..)
@@ -126,6 +127,8 @@ data CilInstruction
   | StoreArgument Int
   | LoadLocal Int
   | StoreLocal Int
+  | LoadStaticField FieldRef
+  | StoreStaticField FieldRef
   | Duplicate
   | Pop
   | Add
@@ -142,10 +145,13 @@ data CilInstruction
   | Switch [Label]
   | Call CallSite
   | NewObject MethodRef
+  | LoadFunctionPointer MethodRef
   | NewArray CliType
   | LoadArrayLength
   | LoadElementInt32
   | StoreElementInt32
+  | LoadElementReference
+  | StoreElementReference
   | Throw
   | Leave Label
   | EndFinally
@@ -190,6 +196,13 @@ data FieldDef = FieldDef
   , fieldType :: CliType
   , fieldIsStatic :: Bool
   , fieldIsPublic :: Bool
+  }
+  deriving (Eq, Ord, Read, Show, Generic)
+
+data FieldRef = FieldRef
+  { fieldRefDeclaringType :: TypeRef
+  , fieldRefName :: Text
+  , fieldRefType :: CliType
   }
   deriving (Eq, Ord, Read, Show, Generic)
 

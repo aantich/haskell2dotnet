@@ -3,11 +3,11 @@ module HsNet.CIL.Lower
   , packageAssemblyFileName
   ) where
 
-import Data.Char (isAlphaNum)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import HsNet.CIL
 import HsNet.IR
+import HsNet.Package.Naming
 
 lowerPackageMetadata :: HsPackage -> AssemblyDef
 lowerPackageMetadata package =
@@ -20,16 +20,16 @@ lowerPackageMetadata package =
     , assemblyTypes = map lowerModule (hsPackageModules package)
     }
   where
-    unitName = sanitize (unHsUnitId (hsPackageUnit package))
+    unitName = packageAssemblyName (hsPackageUnit package)
 
 packageAssemblyFileName :: HsPackage -> FilePath
-packageAssemblyFileName package = Text.unpack (sanitize (unHsUnitId (hsPackageUnit package))) <> ".dll"
+packageAssemblyFileName package = Text.unpack (packageAssemblyName (hsPackageUnit package)) <> ".dll"
 
 lowerModule :: HsModule -> TypeDef
 lowerModule hsModule =
   TypeDef
-    { typeNamespace = "HsNet.Modules"
-    , typeName = sanitize (unHsModuleName (hsModuleName hsModule))
+    { typeNamespace = generatedModuleNamespace
+    , typeName = moduleOwnerName (hsModuleName hsModule)
     , typeVisibility = PublicType
     , typeIsAbstract = True
     , typeIsSealed = True
@@ -41,8 +41,3 @@ lowerModule hsModule =
     , typeProperties = []
     , typeEvents = []
     }
-
-sanitize :: Text -> Text
-sanitize value =
-  let cleaned = Text.map (\character -> if isAlphaNum character || character == '_' then character else '_') value
-   in if Text.null cleaned then "HsNetAssembly" else cleaned

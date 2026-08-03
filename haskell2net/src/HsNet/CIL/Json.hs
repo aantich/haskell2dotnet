@@ -163,6 +163,8 @@ instructionJson = \case
   StoreArgument index -> op "starg" ["index" .= index]
   LoadLocal index -> op "ldloc" ["index" .= index]
   StoreLocal index -> op "stloc" ["index" .= index]
+  LoadStaticField field -> op "ldsfld" ["field" .= fieldRefJson field]
+  StoreStaticField field -> op "stsfld" ["field" .= fieldRefJson field]
   Duplicate -> op "dup" []
   Pop -> op "pop" []
   Add -> op "add" []
@@ -179,10 +181,13 @@ instructionJson = \case
   Switch labels -> op "switch" ["labels" .= map unLabel labels]
   Call callSite -> op "call" ["method" .= methodRefJson (callMethod callSite), "virtual" .= callVirtual callSite]
   NewObject constructor -> op "newobj" ["method" .= methodRefJson constructor]
+  LoadFunctionPointer method -> op "ldftn" ["method" .= methodRefJson method]
   NewArray element -> op "newarr" ["type" .= cliTypeJson element]
   LoadArrayLength -> op "ldlen" []
   LoadElementInt32 -> op "ldelem.i4" []
   StoreElementInt32 -> op "stelem.i4" []
+  LoadElementReference -> op "ldelem.ref" []
+  StoreElementReference -> op "stelem.ref" []
   Throw -> op "throw" []
   Leave label -> branch "leave" label
   EndFinally -> op "endfinally" []
@@ -197,6 +202,14 @@ methodRefJson methodRef =
     [ "declaringType" .= typeRefJson (methodRefDeclaringType methodRef)
     , "name" .= methodRefName methodRef
     , "signature" .= signatureJson (methodRefSignature methodRef)
+    ]
+
+fieldRefJson :: FieldRef -> Value
+fieldRefJson fieldRef =
+  object
+    [ "declaringType" .= typeRefJson (fieldRefDeclaringType fieldRef)
+    , "name" .= fieldRefName fieldRef
+    , "type" .= cliTypeJson (fieldRefType fieldRef)
     ]
 
 signatureJson :: MethodSignature -> Value

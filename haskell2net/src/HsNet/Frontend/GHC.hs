@@ -18,7 +18,7 @@ import GHC hiding (moduleName, tyConDataCons)
 import qualified GHC.Core.DataCon as GhcDataCon
 import GHC.Core.TyCon (TyCon)
 import qualified GHC.Core.TyCon as GhcTyCon
-import GHC.Driver.Env (hsc_hooks, hsc_logger, hsc_tmpfs)
+import GHC.Driver.Env (hsc_hooks, hsc_logger, hsc_tmpfs, hsc_unit_env)
 import GHC.Driver.Hooks (Hooks (stgToCmmHook))
 import GHC.Driver.Session (DynFlags, initSDocContext)
 import GHC.Paths (libdir)
@@ -48,6 +48,7 @@ import GHC.Unit.Module.ModSummary
   , ms_textual_imps
   )
 import GHC.Unit.Types (unitIdString)
+import GHC.Unit.Env (ue_setUnitDbs)
 import GHC.Utils.Logger (Logger)
 import GHC.Utils.Outputable
   ( Outputable (ppr)
@@ -83,6 +84,9 @@ compileWithGhc request = do
     initialFlags <- getSessionDynFlags
     logger <- getLogger
     configuredFlags <- configureDynFlags logger request initialFlags
+    initialEnv <- getSession
+    let resetEnv = initialEnv {hsc_unit_env = ue_setUnitDbs Nothing (hsc_unit_env initialEnv)}
+    setSession resetEnv
     _ <- setSessionDynFlags configuredFlags
 
     env <- getSession
@@ -153,6 +157,10 @@ configureDynFlags logger request flags = do
   where
     output = compileOutputDir request
     includeFlags = map ("-i" ++) (compileIncludePaths request)
+    packageDatabaseFlags =
+      (if null (compilePackageDatabases request) then [] else ["-package-env", "-"])
+        ++ concatMap (\path -> ["-package-db", path]) (compilePackageDatabases request)
+    packageFlags = concatMap (\packageName -> ["-package", packageName]) (compilePackageNames request)
     unitFlags = maybe [] (\unitId -> ["-this-unit-id", unitId]) (compileUnitId request)
     forceFlags = ["-fforce-recomp" | compileForceRecomp request]
     options =
@@ -163,6 +171,8 @@ configureDynFlags logger request flags = do
       , "-no-link"
       ]
         ++ includeFlags
+        ++ packageDatabaseFlags
+        ++ packageFlags
         ++ unitFlags
         ++ forceFlags
 

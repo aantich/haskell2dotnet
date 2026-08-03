@@ -27,6 +27,8 @@ import System.Directory
 import System.FilePath ((</>), takeDirectory)
 import System.Exit (ExitCode (..))
 import System.Process (readProcessWithExitCode)
+import Phase4 (runPhase4Tests)
+import Phase5 (runPhase5Tests)
 
 main :: IO ()
 main = do
@@ -41,7 +43,9 @@ main = do
   run "Phase 2 manifest versioning" testManifestVersioning
   run "Phase 3 CIL validation rejection" testCilValidationRejection
   run "Phase 3 direct PE/CLI emission" testDirectCilEmission
-  putStrLn "All Phase 1, Phase 2, and Phase 3 tests passed"
+  run "Phase 4 runtime semantic vertical slice" runPhase4Tests
+  run "Phase 5 separate package compilation" runPhase5Tests
+  putStrLn "All Phase 1 through Phase 5 tests passed"
 
 run :: String -> IO () -> IO ()
 run label test = do

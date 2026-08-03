@@ -11,6 +11,10 @@ extra-source-files:
 - ChangeLog.md
 - tools/HsNet.CilEmitter/HsNet.CilEmitter.csproj
 - tools/HsNet.CilEmitter/Program.cs
+- runtime/HsNet.Runtime/HsNet.Runtime.csproj
+- runtime/HsNet.Runtime/Runtime.cs
+- runtime/HsNet.Runtime.Tests/HsNet.Runtime.Tests.csproj
+- runtime/HsNet.Runtime.Tests/Program.cs
 
 description:         Production GHC-based Haskell-to-.NET compiler with validated HsNet IR and a direct CIL backend under development.
 
@@ -27,6 +31,7 @@ dependencies:
 - ghc == 9.6.7
 - ghc-paths
 - transformers
+- Cabal == 3.10.3.0
 
 default-extensions:
 - OverloadedStrings

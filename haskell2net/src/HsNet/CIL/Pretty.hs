@@ -62,6 +62,8 @@ renderInstruction = \case
   StoreArgument index -> "starg " <> tshow index
   LoadLocal index -> "ldloc " <> tshow index
   StoreLocal index -> "stloc " <> tshow index
+  LoadStaticField field -> "ldsfld " <> renderFieldRef field
+  StoreStaticField field -> "stsfld " <> renderFieldRef field
   Duplicate -> "dup"
   Pop -> "pop"
   Add -> "add"
@@ -78,10 +80,13 @@ renderInstruction = \case
   Switch labels -> "switch (" <> Text.intercalate ", " (map unLabel labels) <> ")"
   Call callSite -> (if callVirtual callSite then "callvirt " else "call ") <> renderMethodRef (callMethod callSite)
   NewObject constructor -> "newobj " <> renderMethodRef constructor
+  LoadFunctionPointer method -> "ldftn " <> renderMethodRef method
   NewArray element -> "newarr " <> cilTypeDisplay element
   LoadArrayLength -> "ldlen"
   LoadElementInt32 -> "ldelem.i4"
   StoreElementInt32 -> "stelem.i4"
+  LoadElementReference -> "ldelem.ref"
+  StoreElementReference -> "stelem.ref"
   Throw -> "throw"
   Leave label -> "leave " <> unLabel label
   EndFinally -> "endfinally"
@@ -96,6 +101,16 @@ renderMethodRef methodRef =
     <> methodRefName methodRef
   where
     declaringType = methodRefDeclaringType methodRef
+
+renderFieldRef :: FieldRef -> Text
+renderFieldRef fieldRef =
+  typeRefNamespace declaringType
+    <> "."
+    <> typeRefName declaringType
+    <> "::"
+    <> fieldRefName fieldRef
+  where
+    declaringType = fieldRefDeclaringType fieldRef
 
 renderValidationError :: CilValidationError -> Text
 renderValidationError validation =
